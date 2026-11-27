@@ -18,7 +18,9 @@ import {
   ShieldCheck,
   Check,
   X,
+  Image as ImageIcon,
 } from "lucide-react";
+import MultiImageUpload, { VenueImageItem } from "@/components/ui/MultiImageUpload";
 
 export default function AdminVenuesPage() {
   const [venues, setVenues] = useState<any[]>([]);
@@ -30,6 +32,7 @@ export default function AdminVenuesPage() {
 
   // Create Modal state
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newImages, setNewImages] = useState<VenueImageItem[]>([]);
   const [newVenue, setNewVenue] = useState({
     name: "",
     type: "Kalyan Mandap",
@@ -116,11 +119,24 @@ export default function AdminVenuesPage() {
       const res = await fetch("/api/admin/venues", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newVenue),
+        body: JSON.stringify({
+          ...newVenue,
+          images: newImages,
+        }),
       });
       const json = await res.json();
       if (json.success) {
         setShowCreateModal(false);
+        setNewImages([]);
+        setNewVenue({
+          name: "",
+          type: "Kalyan Mandap",
+          cityId: cities[0]?.id || "",
+          address: "",
+          capacity: 500,
+          startingPrice: 100000,
+          description: "",
+        });
         fetchVenues();
       } else {
         alert(json.error?.message || "Failed to create venue");
@@ -214,19 +230,43 @@ export default function AdminVenuesPage() {
                 {venues.map((v) => (
                   <tr key={v.id} className="hover:bg-gray-50/60 transition-colors">
                     <td className="py-4 px-4 sm:px-6">
-                      <div className="font-bold text-gray-900">{v.name}</div>
-                      <div className="text-gray-500 text-[11px] mt-0.5 truncate max-w-xs">
-                        {v.address}, {v.city?.name}
-                      </div>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="flex items-center gap-1 text-amber-500 font-bold text-[11px]">
-                          ★ {v.rating} <span className="text-gray-400 font-normal">({v.reviewCount})</span>
-                        </span>
-                        {v.isFeatured && (
-                          <span className="px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 font-semibold text-[10px]">
-                            Featured
-                          </span>
-                        )}
+                      <div className="flex items-center gap-3">
+                        <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-200 shadow-2xs">
+                          <img
+                            src={
+                              v.images?.find((img: any) => img.isPrimary)?.url ||
+                              v.images?.[0]?.url ||
+                              "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=200"
+                            }
+                            alt={v.name}
+                            className="w-full h-full object-cover"
+                          />
+                          {(v.images?.length > 1 || v._count?.images > 1) && (
+                            <span className="absolute bottom-0 right-0 bg-black/75 text-white text-[9px] font-bold px-1 rounded-tl-md">
+                              +{ (v.images?.length || v._count?.images) - 1 }
+                            </span>
+                          )}
+                        </div>
+                        <div>
+                          <div className="font-bold text-gray-900">{v.name}</div>
+                          <div className="text-gray-500 text-[11px] mt-0.5 truncate max-w-xs">
+                            {v.address}, {v.city?.name}
+                          </div>
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className="flex items-center gap-1 text-amber-500 font-bold text-[11px]">
+                              ★ {v.rating} <span className="text-gray-400 font-normal">({v.reviewCount})</span>
+                            </span>
+                            {v.isFeatured && (
+                              <span className="px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 font-semibold text-[10px]">
+                                Featured
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1 text-[10px] text-gray-500">
+                              <ImageIcon className="w-3 h-3 text-gray-400" />
+                              {v.images?.length || v._count?.images || 0} photos
+                            </span>
+                          </div>
+                        </div>
                       </div>
                     </td>
 
@@ -332,10 +372,19 @@ export default function AdminVenuesPage() {
       {/* Add New Venue Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-              <h2 className="text-lg font-bold text-gray-900">Add New Venue Listing</h2>
-              <button onClick={() => setShowCreateModal(false)} className="text-gray-400 hover:text-gray-600">
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">Add New Venue Listing</h2>
+                <p className="text-xs text-gray-500">Create a new listing and upload Cloudinary photos.</p>
+              </div>
+              <button
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setNewImages([]);
+                }}
+                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -348,8 +397,8 @@ export default function AdminVenuesPage() {
                   required
                   value={newVenue.name}
                   onChange={(e) => setNewVenue({ ...newVenue, name: e.target.value })}
-                  placeholder="e.g. Grand Celebration Lawn"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500"
+                  placeholder="e.g. Grand Celebration Lawn & Banquet"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 font-medium text-gray-900"
                 />
               </div>
 
@@ -413,22 +462,47 @@ export default function AdminVenuesPage() {
                     type="number"
                     value={newVenue.startingPrice}
                     onChange={(e) => setNewVenue({ ...newVenue, startingPrice: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 font-semibold"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Description</label>
+                <textarea
+                  rows={3}
+                  value={newVenue.description}
+                  onChange={(e) => setNewVenue({ ...newVenue, description: e.target.value })}
+                  placeholder="Describe venue highlights, lawns, catering policies, etc."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 leading-relaxed"
+                />
+              </div>
+
+              {/* Multi-Image Cloudinary Upload */}
+              <div className="pt-2 border-t border-gray-100">
+                <MultiImageUpload
+                  value={newImages}
+                  onChange={setNewImages}
+                  maxFiles={12}
+                  label="Venue Photos (Cloudinary)"
+                  description="Upload multiple venue photos. Choose one as Cover photo to showcase in search results."
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4 border-t border-gray-100 sticky bottom-0 bg-white py-2">
                 <button
                   type="button"
-                  onClick={() => setShowCreateModal(false)}
+                  onClick={() => {
+                    setShowCreateModal(false);
+                    setNewImages([]);
+                  }}
                   className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold"
+                  className="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold shadow-sm"
                 >
                   Create Venue
                 </button>

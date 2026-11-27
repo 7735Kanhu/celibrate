@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Celibrate Live Web Walkthrough</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #e11d48;
+      --primary-dark: #be123c;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: var(--slate-800);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge-icon {
+      background: var(--primary);
+      color: white;
+      font-weight: 900;
+      font-size: 18px;
+      padding: 6px 14px;
+      border-radius: 8px;
+    }
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+    .nav-links a {
+      color: var(--slate-700);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      margin-left: 20px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover {
+      background: var(--slate-100);
+      color: var(--primary);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 50%, #ffffff 100%);
+      border: 1px solid #fecdd3;
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 40px;
+    }
+    .hero-banner h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 10px;
+    }
+    .hero-banner p {
+      font-size: 15px;
+      color: var(--slate-700);
+      max-width: 800px;
+    }
+    .section-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin: 40px 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 8px;
+    }
+    .step-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      margin-bottom: 30px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      transition: transform 0.2s;
+    }
+    .step-header {
+      padding: 18px 24px;
+      background: #fafafa;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .step-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .step-num {
+      background: var(--primary);
+      color: white;
+      font-weight: 800;
+      font-size: 14px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .step-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+    .step-url {
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--primary);
+      background: #fff1f2;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #fecdd3;
+      text-decoration: none;
+    }
+    .step-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 24px;
+      align-items: start;
+    }
+    .step-instructions {
+      font-size: 14px;
+      color: var(--slate-700);
+    }
+    .step-instructions ol {
+      padding-left: 20px;
+      margin: 12px 0;
+    }
+    .step-instructions li {
+      margin-bottom: 8px;
+    }
+    .instruction-callout {
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: #166534;
+    }
+    .img-wrap {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.3s;
+    }
+    .img-wrap img:hover {
+      transform: scale(1.02);
+    }
+    @media (max-width: 900px) {
+      .step-body {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="badge-icon">C</div>
+      <div class="brand-title">Celibrate Live Web Walkthrough</div>
+    </div>
+    <div class="nav-links">
+      <a href="http://localhost:3000" target="_blank">🌐 Open Web Home</a>
+      <a href="http://localhost:3000/login" target="_blank">🔑 Sign In</a>
+      <a href="http://localhost:3000/owner/dashboard" target="_blank">🏢 Owner Portal</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero-banner">
+      <h1>Step-by-Step Live Web Walkthrough</h1>
+      <p>
+        Follow this visual walkthrough to see exactly how customers discover venues and submit zero-friction bookings, and how venue owners manage their properties, leads, itemized quotations, calendar slots, and payment receipts on the live platform.
+      </p>
+    </div>
+
+    <!-- PART 1: CUSTOMER -->
+    <h2 class="section-title">👤 Part 1: Customer Step-by-Step Experience</h2>
+
+    <!-- Step 1 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">1</div>
+          <div class="step-name">Discover Venues on the Home Landing Page</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000" target="_blank">http://localhost:3000</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>What to do:</strong></p>
+          <ol>
+            <li>Open the Celibrate Home page in your browser.</li>
+            <li>Use the <strong>Hero Search Bar</strong> to choose your preferred City, Celebration Category, Guest Count, and Event Date.</li>
+            <li>Scroll down to inspect curated sections: <em>Popular Celebration Cities</em>, <em>Top Categories</em> (Kalyan Mandap, Banquet Hall, Resort, Lawn), and <em>Featured Venues</em>.</li>
+          </ol>
+          <div class="instruction-callout">
+            <strong>Pro Tip:</strong> Click directly on any category card or featured venue card to jump straight into matching listings.
+          </div>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/01_customer_home.png" alt="Home Landing Page">
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">2</div>
+          <div class="step-name">Search & Dynamic Real-Time Filters</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000/venues?city=bhubaneswar&category=banquet-hall" target="_blank">/venues</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>What to do:</strong></p>
+          <ol>
+            <li>Navigate to <code>/venues</code>.</li>
+            <li>Select <strong>City: Bhubaneswar</strong> and <strong>Category: Banquet Hall</strong>.</li>
+            <li>Adjust the guest capacity slider (50 to 1,000+) and select essential amenities such as <em>AC</em>, <em>Parking</em>, and <em>Generator</em>.</li>
+            <li>The venue list updates dynamically with verified prices, capacities, and customer rating badges.</li>
+          </ol>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/02_venues_filtered.png" alt="Filtered Venues">
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">3</div>
+          <div class="step-name">Inspect Venue Showcase & Specifications</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000/venues/royal-celebration-mandap-bhubaneswar" target="_blank">/venues/royal-celebration-mandap...</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>What to do:</strong></p>
+          <ol>
+            <li>Click on <strong>Royal Celebration Mandap</strong>.</li>
+            <li>Inspect the categorized photo galleries (Exterior, Main Hall, Mandap Stage, Dining Hall).</li>
+            <li>Review venue specs: 500 Indoor Capacity, 300 Outdoor Lawn, 100 Car Parking, and 10 AC Deluxe Rooms.</li>
+            <li>Compare standard packages: <em>Basic</em> (₹1,00,000), <em>Premium</em> (₹1,75,000), and <em>Luxury</em> (₹2,75,000).</li>
+          </ol>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/03_venue_details.png" alt="Venue Showcase">
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">4</div>
+          <div class="step-name">Submit a Zero-Friction Booking Enquiry</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000/enquiry" target="_blank">/enquiry</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>What to do:</strong></p>
+          <ol>
+            <li>Click <strong>"Book / Enquire Now"</strong> on the venue page or open <code>/enquiry</code>.</li>
+            <li>Select your event type (Wedding, Reception), event date, and evening slot.</li>
+            <li>Input your Name, Mobile Number, and Email Address.</li>
+          </ol>
+          <div class="instruction-callout">
+            <strong>Zero-Friction Account Magic:</strong><br>
+            You don't need to register beforehand! Submitting the form automatically creates your verified customer account with your <strong>Email as Login ID</strong> and your <strong>Phone Number as your initial Password</strong>.
+          </div>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/04_enquiry_form.png" alt="Enquiry Form">
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">5</div>
+          <div class="step-name">Track Enquiries & Review Formal Quotations</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000/my-enquiries" target="_blank">/my-enquiries</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>What to do:</strong></p>
+          <ol>
+            <li>Sign in at <code>/login</code> with your Email and Mobile Phone.</li>
+            <li>Open <strong>/my-enquiries</strong> to see your live pipeline status: <code>NEW</code> ➔ <code>CONTACTED</code> ➔ <code>SITE_VISIT</code> ➔ <code>QUOTATION_SENT</code> ➔ <code>BOOKED</code>.</li>
+            <li>Click into any enquiry to view formal line-item quotations from the venue owner and accept online!</li>
+          </ol>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/13_customer_my_enquiries.png" alt="My Enquiries">
+        </div>
+      </div>
+    </div>
+
+    <!-- PART 2: VENUE OWNER -->
+    <h2 class="section-title">🏢 Part 2: Venue Owner Management Portal</h2>
+
+    <!-- Step 6 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">6</div>
+          <div class="step-name">Venue Owner Authentication</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000/login" target="_blank">/login</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>Demo Owner Credentials:</strong></p>
+          <ul>
+            <li><strong>Email:</strong> <code>owner@celibrate.demo</code></li>
+            <li><strong>Password:</strong> <code>Owner@123</code></li>
+          </ul>
+          <p style="margin-top: 10px;">
+            Signing in automatically detects the <code>VENUE_OWNER</code> role and redirects directly to the Venue Owner Dashboard.
+          </p>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/05_login_screen.png" alt="Owner Login">
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 7 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">7</div>
+          <div class="step-name">Operational Dashboard & Multi-Venue Switcher</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000/owner/dashboard" target="_blank">/owner/dashboard</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>Key Operations:</strong></p>
+          <ol>
+            <li>Inspect live KPIs: <em>New Enquiries</em>, <em>Confirmed Bookings</em>, <em>Gross Revenue</em>, and <em>Pending Receivables</em>.</li>
+            <li>Use the <strong>Top Venue Dropdown</strong> to switch between managed properties:
+              <ul>
+                <li>Royal Celebration Mandap</li>
+                <li>Silver Oak Celebration Mandap</li>
+                <li>Divine Celebration Hall</li>
+              </ul>
+            </li>
+            <li>Review <em>Today's Follow-ups</em> and scheduled customer walkthroughs.</li>
+          </ol>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/06_owner_dashboard.png" alt="Owner Dashboard">
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 8 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">8</div>
+          <div class="step-name">Lead CRM Pipeline & 1-Click WhatsApp</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000/owner/enquiries" target="_blank">/owner/enquiries</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>Key Operations:</strong></p>
+          <ol>
+            <li>Filter incoming leads across all properties by event date and status.</li>
+            <li>Click the green <strong>WhatsApp Button</strong> to launch a pre-populated greeting with the customer's name and enquiry ID.</li>
+            <li>Click the blue <strong>Phone Button</strong> to call immediately and discuss dates.</li>
+          </ol>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/07_owner_enquiries.png" alt="Enquiries CRM">
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 9 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">9</div>
+          <div class="step-name">Itemized Quotation Builder</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000/owner/quotations" target="_blank">/owner/quotations</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>Key Operations:</strong></p>
+          <ol>
+            <li>Create formal commercial estimates with line items for Hall Rental, Catering per plate, Floral Stage, and DJ.</li>
+            <li>Apply seasonal discounts and set payment terms (e.g. 25% advance to lock).</li>
+            <li>Set quotation validity deadlines (e.g. valid for 15 days).</li>
+          </ol>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/08_owner_quotations.png" alt="Owner Quotations">
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 10 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">10</div>
+          <div class="step-name">Event Calendar & Availability Slots</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000/owner/calendar" target="_blank">/owner/calendar</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>Key Operations:</strong></p>
+          <ol>
+            <li>View monthly and weekly availability across Morning, Evening, and Full-Day slots.</li>
+            <li>Inspect color coding: Green (Available), Orange (Partially booked), Red (Confirmed event).</li>
+            <li>Click any date to manually lock it for maintenance or private family celebrations.</li>
+          </ol>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/09_owner_calendar.png" alt="Owner Calendar">
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 11 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">11</div>
+          <div class="step-name">Confirmed Bookings & Double-Booking Lock</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000/owner/bookings" target="_blank">/owner/bookings</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>Key Operations:</strong></p>
+          <ol>
+            <li>Transform accepted quotations into confirmed reservations.</li>
+            <li>Celibrate's intelligent conflict guard automatically prevents double-booking collisions by rejecting conflicting reservations with <code>409 DOUBLE_BOOKING_CONFLICT</code>.</li>
+            <li>View client contact details, guest counts, advance deposits, and outstanding balance amounts.</li>
+          </ol>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/10_owner_bookings.png" alt="Owner Bookings">
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 12 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">12</div>
+          <div class="step-name">Payments Ledger & Immutable Receipts</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000/owner/payments" target="_blank">/owner/payments</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>Key Operations:</strong></p>
+          <ol>
+            <li>Record customer installments via Cash, UPI (PhonePe, GPay, Paytm), Bank Transfer, or Cheque.</li>
+            <li>Generates official serial receipts (<code>RCP-YYYYMM-XXX</code>) with automatic balance recalculation.</li>
+            <li>Print or export receipts for accounting and customer verification.</li>
+          </ol>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/11_owner_payments.png" alt="Owner Payments">
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 13 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-title-wrap">
+          <div class="step-num">13</div>
+          <div class="step-name">Packages & Tiered Offerings Manager</div>
+        </div>
+        <a class="step-url" href="http://localhost:3000/owner/packages" target="_blank">/owner/packages</a>
+      </div>
+      <div class="step-body">
+        <div class="step-instructions">
+          <p><strong>Key Operations:</strong></p>
+          <ol>
+            <li>Create custom tiered packages: <em>Silver Package</em>, <em>Gold Package</em>, <em>Royal Platinum Wedding</em>.</li>
+            <li>Set guest capacity limits and pricing.</li>
+            <li>Itemize included facilities (e.g. 10 Deluxe AC Rooms, Generator backup, Valet parking, Concert sound).</li>
+          </ol>
+        </div>
+        <div class="img-wrap">
+          <img src="public/walkthrough/12_owner_packages.png" alt="Owner Packages">
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

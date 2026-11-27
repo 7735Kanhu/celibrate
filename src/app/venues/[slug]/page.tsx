@@ -6,6 +6,7 @@ import { MapPin, Users, CheckCircle, Heart, Star, Phone, MessageCircle, Info, Wi
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
 import VenueCard from "@/components/ui/VenueCard";
+import VenueGallery from "@/components/venues/VenueGallery";
 
 export async function generateMetadata(
   props: { params: Promise<{ slug: string }> }
@@ -48,11 +49,8 @@ export default async function VenueDetailPage(props: { params: Promise<{ slug: s
       type: venue.type,
     },
     take: 4,
-    include: { city: true, images: { where: { isPrimary: true } } },
+    include: { city: true, images: true },
   });
-
-  const primaryImage = venue.images.find(img => img.isPrimary)?.url || venue.images[0]?.url;
-  const otherImages = venue.images.filter(img => !img.isPrimary).slice(0, 4);
 
   const getAmenityIcon = (name: string) => {
     const n = name.toLowerCase();
@@ -94,21 +92,7 @@ export default async function VenueDetailPage(props: { params: Promise<{ slug: s
 
       {/* Image Gallery */}
       <div className="container mx-auto px-4 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-2 rounded-2xl overflow-hidden aspect-[16/9] lg:aspect-[21/9]">
-          <div className="lg:col-span-2 lg:row-span-2 relative bg-gray-200">
-            <Image src={primaryImage} alt={venue.name} fill className="object-cover hover:scale-105 transition-transform duration-500" />
-          </div>
-          {otherImages.map((img, idx) => (
-            <div key={img.id} className="hidden lg:block relative bg-gray-200">
-              <Image src={img.url} alt={`${venue.name} - view ${idx+1}`} fill className="object-cover hover:scale-105 transition-transform duration-500" />
-              {idx === 3 && venue.images.length > 5 && (
-                <div className="absolute inset-0 bg-black/50 flex items-center justify-center backdrop-blur-sm cursor-pointer hover:bg-black/60 transition-colors">
-                  <span className="text-white font-bold text-lg">+{venue.images.length - 5} Photos</span>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+        <VenueGallery venueName={venue.name} images={venue.images} />
       </div>
 
       {/* Main Content */}

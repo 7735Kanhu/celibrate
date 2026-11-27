@@ -13,6 +13,7 @@ const OwnerRegisterSchema = z.object({
   address: z.string().min(5, "Please enter the physical address"),
   venueName: z.string().min(2, "Please enter the primary venue name"),
   venueType: z.string().min(2, "Please select or enter the venue type"),
+  images: z.array(z.any()).optional(),
 });
 
 export async function POST(request: Request) {
@@ -109,15 +110,33 @@ export async function POST(request: Request) {
         },
       });
 
-      await tx.venueImage.create({
-        data: {
-          venueId: venue.id,
-          url: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1200",
-          category: "Main Hall",
-          isPrimary: true,
-          caption: `${venue.name} Main Hall`,
-        },
-      });
+      if (Array.isArray(data.images) && data.images.length > 0) {
+        for (let idx = 0; idx < data.images.length; idx++) {
+          const img = data.images[idx];
+          if (img.url) {
+            await tx.venueImage.create({
+              data: {
+                venueId: venue.id,
+                url: img.url,
+                category: img.category || "Main Hall",
+                isPrimary: img.isPrimary !== undefined ? Boolean(img.isPrimary) : idx === 0,
+                caption: img.caption || `${venue.name} ${img.category || "Main Hall"}`,
+                sortOrder: idx,
+              },
+            });
+          }
+        }
+      } else {
+        await tx.venueImage.create({
+          data: {
+            venueId: venue.id,
+            url: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1200",
+            category: "Main Hall",
+            isPrimary: true,
+            caption: `${venue.name} Main Hall`,
+          },
+        });
+      }
 
       // 6. Create Admin Notification
       await tx.notification.create({

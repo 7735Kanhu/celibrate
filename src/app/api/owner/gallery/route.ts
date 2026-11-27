@@ -44,10 +44,43 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { venueId, url, category = "Main Hall", caption, isPrimary = false } = body;
+    const { venueId, url, images, category = "Main Hall", caption, isPrimary = false } = body;
 
-    if (!venueId || !url) {
-      return NextResponse.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Venue ID and Image URL required" } }, { status: 400 });
+    if (!venueId) {
+      return NextResponse.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Venue ID required" } }, { status: 400 });
+    }
+
+    // Support multiple images upload in a single request
+    if (Array.isArray(images) && images.length > 0) {
+      const existingCount = await prisma.venueImage.count({ where: { venueId } });
+      const createdImages = [];
+
+      for (let i = 0; i < images.length; i++) {
+        const img = images[i];
+        if (img.url) {
+          const created = await prisma.venueImage.create({
+            data: {
+              venueId,
+              url: img.url,
+              category: img.category || "Main Hall",
+              caption: img.caption || `${img.category || "Main Hall"} view`,
+              isPrimary: Boolean(img.isPrimary),
+              sortOrder: existingCount + i,
+            },
+          });
+          createdImages.push(created);
+        }
+      }
+
+      return NextResponse.json({
+        success: true,
+        data: { images: createdImages },
+        message: `${createdImages.length} image(s) added to gallery`,
+      });
+    }
+
+    if (!url) {
+      return NextResponse.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Image URL or images array required" } }, { status: 400 });
     }
 
     const image = await prisma.venueImage.create({

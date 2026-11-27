@@ -38,6 +38,10 @@ export async function GET(request: Request) {
       include: {
         city: { select: { id: true, name: true } },
         area: { select: { id: true, name: true } },
+        images: {
+          select: { id: true, url: true, isPrimary: true, category: true, caption: true },
+          orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+        },
         owner: {
           select: {
             id: true,
@@ -52,6 +56,7 @@ export async function GET(request: Request) {
             enquiries: true,
             bookings: true,
             reviews: true,
+            images: true,
           },
         },
       },
@@ -78,7 +83,7 @@ export async function POST(request: Request) {
     if (!auth.authenticated) return auth.errorResponse!;
 
     const body = await request.json();
-    const { name, type, address, cityId, areaId, capacity, startingPrice, description, ownerId } = body;
+    const { name, type, address, cityId, areaId, capacity, startingPrice, description, ownerId, images } = body;
 
     if (!name || !type || !cityId || !startingPrice) {
       return NextResponse.json(
@@ -104,6 +109,19 @@ export async function POST(request: Request) {
         ownerId: ownerId || null,
         status: "APPROVED",
         isVerified: true,
+        images: Array.isArray(images) && images.length > 0 ? {
+          create: images.map((img: any, idx: number) => ({
+            url: img.url,
+            caption: img.caption || `${img.category || "Main Hall"} view`,
+            category: img.category || "Main Hall",
+            isPrimary: img.isPrimary !== undefined ? Boolean(img.isPrimary) : idx === 0,
+            sortOrder: idx,
+          })),
+        } : undefined,
+      },
+      include: {
+        images: true,
+        city: true,
       },
     });
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Heart, MapPin, Users, Star, BadgeCheck } from "lucide-react";
+import { Heart, MapPin, Users, Star, BadgeCheck, Camera } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { useState } from "react";
 
@@ -13,7 +13,12 @@ interface VenueCardProps {
 
 export default function VenueCard({ venue, isFavorite = false }: VenueCardProps) {
   const [favorite, setFavorite] = useState(isFavorite);
-  const primaryImage = venue.images?.find((img: any) => img.isPrimary)?.url || venue.images?.[0]?.url || "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=800";
+  const [imgSrc, setImgSrc] = useState(
+    venue.images?.find((img: any) => img.isPrimary)?.url ||
+      venue.images?.[0]?.url ||
+      "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=800"
+  );
+  const imageCount = venue.images?.length || venue._count?.images || 0;
 
   const toggleFavorite = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -36,9 +41,11 @@ export default function VenueCard({ venue, isFavorite = false }: VenueCardProps)
       {/* Image Container */}
       <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
         <Image 
-          src={primaryImage} 
+          src={imgSrc} 
           alt={venue.name}
           fill
+          unoptimized={imgSrc.startsWith("/uploads/")}
+          onError={() => setImgSrc("https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=800")}
           className="object-cover transition-transform duration-500 group-hover:scale-105"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
@@ -62,6 +69,14 @@ export default function VenueCard({ venue, isFavorite = false }: VenueCardProps)
         >
           <Heart className={`w-5 h-5 transition-colors ${favorite ? 'fill-brand-500 text-brand-500' : 'text-gray-600 hover:text-brand-500'}`} />
         </button>
+
+        {/* Total Photos Badge */}
+        {imageCount > 1 && (
+          <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-sm">
+            <Camera className="w-3 h-3" />
+            <span>{imageCount} Photos</span>
+          </div>
+        )}
       </div>
 
       {/* Content Container */}

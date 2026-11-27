@@ -11,7 +11,9 @@ import {
   Building2,
   Tag,
   Upload,
+  X,
 } from "lucide-react";
+import MultiImageUpload, { VenueImageItem } from "@/components/ui/MultiImageUpload";
 
 export default function OwnerGalleryPage() {
   const [venues, setVenues] = useState<any[]>([]);
@@ -32,6 +34,7 @@ export default function OwnerGalleryPage() {
 
   // Add Image Modal
   const [showModal, setShowModal] = useState(false);
+  const [uploadedImages, setUploadedImages] = useState<VenueImageItem[]>([]);
   const [newUrl, setNewUrl] = useState("");
   const [newCategory, setNewCategory] = useState("Main Hall");
   const [newCaption, setNewCaption] = useState("");
@@ -112,24 +115,38 @@ export default function OwnerGalleryPage() {
 
   const handleAddImage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newUrl.trim() || !selectedVenueId) return;
+    if (!selectedVenueId) {
+      alert("Please select a venue first.");
+      return;
+    }
+
+    if (uploadedImages.length === 0 && !newUrl.trim()) {
+      alert("Please select at least one photo to upload or enter a URL.");
+      return;
+    }
 
     try {
       setSubmitting(true);
+      const payload: any = { venueId: selectedVenueId };
+
+      if (uploadedImages.length > 0) {
+        payload.images = uploadedImages;
+      } else {
+        payload.url = newUrl.trim();
+        payload.category = newCategory;
+        payload.caption = newCaption || `${newCategory} view`;
+        payload.isPrimary = isPrimary;
+      }
+
       const res = await fetch("/api/owner/gallery", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          venueId: selectedVenueId,
-          url: newUrl.trim(),
-          category: newCategory,
-          caption: newCaption || `${newCategory} view`,
-          isPrimary,
-        }),
+        body: JSON.stringify(payload),
       });
       const json = await res.json();
       if (json.success) {
         setShowModal(false);
+        setUploadedImages([]);
         setNewUrl("");
         setNewCaption("");
         setIsPrimary(false);
@@ -282,68 +299,102 @@ export default function OwnerGalleryPage() {
 
       {/* UPLOAD / ADD IMAGE MODAL */}
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
-            <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="font-bold text-slate-800 text-base">Add Photo to Gallery</h3>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-4 text-xs max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="font-bold text-slate-800 text-base">Add Photos to Gallery</h3>
+                <p className="text-[11px] text-slate-400">Upload multiple photos directly to Cloudinary or enter an image URL.</p>
+              </div>
+              <button
+                onClick={() => {
+                  setShowModal(false);
+                  setUploadedImages([]);
+                }}
+                className="text-slate-400 hover:text-slate-600 p-1"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
 
             <form onSubmit={handleAddImage} className="space-y-4">
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Photo Image URL *</label>
-                <input
-                  type="url"
-                  required
-                  placeholder="https://images.unsplash.com/photo-..."
-                  value={newUrl}
-                  onChange={(e) => setNewUrl(e.target.value)}
-                  className="w-full border border-slate-200 rounded-xl px-3 py-2 focus:outline-rose-500"
-                />
-                <p className="text-[10px] text-slate-400 mt-1">Ready for S3/Cloudinary direct links or Unsplash URLs</p>
-              </div>
-
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Category *</label>
-                <select
-                  value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value)}
-                  className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50"
-                >
-                  {categories.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Caption / Title</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Grand Banquet Hall with Chandeliers"
-                  value={newCaption}
-                  onChange={(e) => setNewCaption(e.target.value)}
-                  className="w-full border border-slate-200 rounded-xl px-3 py-2"
+              {/* Multi-Image Cloudinary Uploader */}
+              <div className="bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200">
+                <MultiImageUpload
+                  value={uploadedImages}
+                  onChange={setUploadedImages}
+                  maxFiles={10}
+                  label="Upload Photos (Cloudinary)"
+                  description="Select multiple images from your computer to store directly on Cloudinary."
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-1">
-                <input
-                  type="checkbox"
-                  id="primaryCheck"
-                  checked={isPrimary}
-                  onChange={(e) => setIsPrimary(e.target.checked)}
-                  className="rounded text-rose-500 focus:ring-rose-400"
-                />
-                <label htmlFor="primaryCheck" className="text-slate-700 font-medium">
-                  Set as venue primary cover photo
-                </label>
-              </div>
+              {/* Or URL input fallback */}
+              {uploadedImages.length === 0 && (
+                <div className="space-y-3 pt-2 border-t border-slate-100">
+                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    Or Enter an Image URL
+                  </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t">
+                  <div>
+                    <label className="font-semibold text-slate-700 block mb-1">Photo Image URL</label>
+                    <input
+                      type="url"
+                      placeholder="https://images.unsplash.com/photo-..."
+                      value={newUrl}
+                      onChange={(e) => setNewUrl(e.target.value)}
+                      className="w-full border border-slate-200 rounded-xl px-3 py-2 focus:outline-brand-500"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="font-semibold text-slate-700 block mb-1">Category</label>
+                      <select
+                        value={newCategory}
+                        onChange={(e) => setNewCategory(e.target.value)}
+                        className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white"
+                      >
+                        {categories.map((c) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="font-semibold text-slate-700 block mb-1">Caption / Title</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Grand Banquet Hall"
+                        value={newCaption}
+                        onChange={(e) => setNewCaption(e.target.value)}
+                        className="w-full border border-slate-200 rounded-xl px-3 py-2"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <input
+                      type="checkbox"
+                      id="primaryCheck"
+                      checked={isPrimary}
+                      onChange={(e) => setIsPrimary(e.target.checked)}
+                      className="rounded text-brand-500 focus:ring-brand-400"
+                    />
+                    <label htmlFor="primaryCheck" className="text-slate-700 font-medium">
+                      Set as venue primary cover photo
+                    </label>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 sticky bottom-0 bg-white py-1">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
+                  onClick={() => {
+                    setShowModal(false);
+                    setUploadedImages([]);
+                  }}
                   className="px-4 py-2 border rounded-xl font-semibold text-slate-600 hover:bg-slate-50"
                 >
                   Cancel
@@ -351,9 +402,13 @@ export default function OwnerGalleryPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-xl font-bold shadow-md shadow-rose-200"
+                  className="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold shadow-md shadow-brand-200 disabled:opacity-50"
                 >
-                  {submitting ? "Adding..." : "Add to Gallery"}
+                  {submitting
+                    ? "Adding..."
+                    : uploadedImages.length > 0
+                    ? `Add ${uploadedImages.length} Photo(s) to Gallery`
+                    : "Add to Gallery"}
                 </button>
               </div>
             </form>
