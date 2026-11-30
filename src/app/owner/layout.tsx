@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Venue } from "@/models";
 import OwnerLayoutClient from "@/components/owner/OwnerLayoutClient";
 
 export default async function OwnerLayout({
@@ -14,17 +15,22 @@ export default async function OwnerLayout({
     return <>{children}</>;
   }
 
-  // Fetch owner's managed venues
-  const venues = await prisma.venue.findMany({
-    where: user.role === "ADMIN" ? { isArchived: false } : { ownerId: user.id, isArchived: false },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      status: true,
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  await connectMongo();
+
+  const ownerIds = [user.id, user._id].filter(Boolean);
+  const where: any = { isArchived: { $ne: true } };
+  if (user.role !== "ADMIN") {
+    where.ownerId = { $in: ownerIds };
+  }
+
+  const rawVenues = await Venue.find(where).sort({ createdAt: -1 }).lean();
+
+  const venues = rawVenues.map((v: any) => ({
+    id: v._id,
+    name: v.name,
+    slug: v.slug,
+    status: v.status,
+  }));
 
   return (
     <OwnerLayoutClient

@@ -1,8 +1,11 @@
 import { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Vendor } from "@/models";
 import VendorFilters from "@/components/vendors/VendorFilters";
 import VendorCard from "@/components/ui/VendorCard";
 import Link from "next/link";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Search Vendors | Celibrate",
@@ -17,45 +20,43 @@ export default async function VendorsPage(props: { searchParams: Promise<{ [key:
   const limit = 12;
   const skip = (page - 1) * limit;
 
-  // Build Prisma where filter
-  const where: any = {};
+  await connectMongo();
 
-  if (city) where.city = { equals: city };
-  
-  if (category) {
-    where.category = { equals: category };
-  }
+  // Build Mongoose query
+  const query: any = {};
+
+  if (city) query.city = new RegExp(`^${city}$`, "i");
+  if (category) query.category = new RegExp(`^${category}$`, "i");
   
   if (minRating) {
     const rating = parseFloat(minRating);
-    if (!isNaN(rating)) where.rating = { gte: rating };
+    if (!isNaN(rating)) query.rating = { $gte: rating };
   }
   
   if (search) {
-    where.OR = [
-      { name: { contains: search } },
-      { description: { contains: search } },
-      { category: { contains: search } },
+    const regex = new RegExp(search, "i");
+    query.$or = [
+      { name: regex },
+      { description: regex },
+      { category: regex },
     ];
   }
 
   // Determine sorting order
-  let orderBy: any = { rating: "desc" };
-  if (sort === "popular") orderBy = { reviewCount: "desc" };
-  else if (sort === "newest") orderBy = { createdAt: "desc" };
+  let sortOption: any = { rating: -1 };
+  if (sort === "popular") sortOption = { reviewCount: -1 };
+  else if (sort === "newest") sortOption = { createdAt: -1 };
 
-  const [vendors, total] = await Promise.all([
-    prisma.vendor.findMany({
-      where,
-      orderBy,
-      skip,
-      take: limit,
-      include: {
-        services: true,
-      },
-    }),
-    prisma.vendor.count({ where }),
+  const [rawVendors, total] = await Promise.all([
+    Vendor.find(query).sort(sortOption).skip(skip).limit(limit).lean(),
+    Vendor.countDocuments(query),
   ]);
+
+  const vendors = rawVendors.map((v: any) => ({
+    ...v,
+    id: String(v._id),
+    services: (v.services || []).map((s: any) => ({ ...s, id: String(s._id) })),
+  }));
 
   const totalPages = Math.ceil(total / limit);
 

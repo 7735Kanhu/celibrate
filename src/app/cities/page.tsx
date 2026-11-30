@@ -1,7 +1,10 @@
 import { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { City } from "@/models";
 import Link from "next/link";
 import Image from "next/image";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Cities | Celibrate",
@@ -9,9 +12,12 @@ export const metadata: Metadata = {
 };
 
 export default async function CitiesPage() {
-  const cities = await prisma.city.findMany({
-    orderBy: { venueCount: "desc" }
-  });
+  await connectMongo();
+  const rawCities = await City.find().sort({ venueCount: -1 }).lean();
+  const cities = rawCities.map((city: any) => ({
+    ...city,
+    id: String(city._id),
+  }));
 
   return (
     <div className="bg-gray-50 min-h-screen py-16">

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Favorite, Venue } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
+import crypto from "crypto";
 
 export async function GET() {
   try {
@@ -8,22 +10,39 @@ export async function GET() {
     if (!user) {
       return NextResponse.json({ favorites: [] });
     }
-    const userId = user.id;
 
-    const favorites = await prisma.favorite.findMany({
-      where: { userId },
-      include: {
-        venue: {
-          include: {
-            city: true,
-            images: { where: { isPrimary: true } },
-          },
-        },
-      },
-      orderBy: { createdAt: "desc" },
+    await connectMongo();
+
+    const userIds = [user.id, user._id].filter(Boolean);
+    const favorites = await Favorite.find({ userId: { $in: userIds } })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const venueIds = favorites.map((f: any) => f.venueId);
+    const venues = await Venue.find({ _id: { $in: venueIds } }).lean();
+
+    const venueMap: Record<string, any> = {};
+    venues.forEach((v: any) => {
+      venueMap[v._id] = v;
     });
 
-    return NextResponse.json({ favorites });
+    const formattedFavorites = favorites.map((f: any) => {
+      const v = venueMap[f.venueId];
+      return {
+        ...f,
+        id: f._id,
+        venue: v
+          ? {
+              ...v,
+              id: v._id,
+              city: { name: v.cityId },
+              images: (v.images || []).filter((img: any) => img.isCover),
+            }
+          : null,
+      };
+    });
+
+    return NextResponse.json({ favorites: formattedFavorites });
   } catch (error: any) {
     console.error("GET /api/favorites error:", error);
     return NextResponse.json({ error: "Failed to fetch favorites" }, { status: 500 });
@@ -43,32 +62,34 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json({ error: "Please log in to save favorites" }, { status: 401 });
     }
-    const userId = user.id;
 
-    const existing = await prisma.favorite.findUnique({
-      where: {
-        userId_venueId: {
-          userId,
-          venueId,
-        },
-      },
+    await connectMongo();
+
+    const userId = user.id;
+    const userIds = [user.id, user._id].filter(Boolean);
+
+    const existing = await Favorite.findOne({
+      userId: { $in: userIds },
+      venueId,
     });
 
     if (existing) {
-      await prisma.favorite.delete({
-        where: { id: existing.id },
-      });
+      await Favorite.deleteOne({ _id: existing._id });
       return NextResponse.json({ success: true, isFavorite: false });
     }
 
-    const favorite = await prisma.favorite.create({
-      data: {
-        userId,
-        venueId,
-      },
+    const favoriteId = crypto.randomUUID();
+    const favorite = await Favorite.create({
+      _id: favoriteId,
+      userId,
+      venueId,
     });
 
-    return NextResponse.json({ success: true, isFavorite: true, favorite });
+    return NextResponse.json({
+      success: true,
+      isFavorite: true,
+      favorite: { ...favorite.toJSON(), id: favoriteId },
+    });
   } catch (error: any) {
     console.error("POST /api/favorites error:", error);
     return NextResponse.json({ error: "Failed to update favorite" }, { status: 500 });

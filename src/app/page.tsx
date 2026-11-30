@@ -3,26 +3,60 @@ import Link from "next/link";
 import { ArrowRight, Sparkles, MapPin, Search as SearchIcon, Calendar, CheckCircle2 } from "lucide-react";
 import HeroSearch from "@/components/home/HeroSearch";
 import VenueCard from "@/components/ui/VenueCard";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { City, EventCategory, Venue } from "@/models";
+
+export const revalidate = 60;
 
 export default async function Home() {
+  await connectMongo();
+
   // Fetch data for homepage
-  const [categories, popularVenues, cities] = await Promise.all([
-    prisma.eventCategory.findMany({ take: 8 }),
-    prisma.venue.findMany({
-      where: { isFeatured: true },
-      take: 6,
-      include: {
-        city: true,
-        images: { orderBy: { sortOrder: "asc" } },
-      },
-    }),
-    prisma.city.findMany({
-      where: { isPopular: true },
-      take: 6,
-      orderBy: { venueCount: "desc" },
-    }),
+  const [categoriesRaw, popularVenuesRaw, citiesRaw, allCities] = await Promise.all([
+    EventCategory.find().limit(8).lean(),
+    Venue.find({ isFeatured: true }).limit(6).lean(),
+    City.find({ isPopular: true }).sort({ venueCount: -1 }).limit(6).lean(),
+    City.find().lean(),
   ]);
+
+  const cityMap: Record<string, any> = {};
+  allCities.forEach((c: any) => {
+    cityMap[c._id] = c;
+    cityMap[c.slug] = c;
+    cityMap[c.name.toLowerCase()] = c;
+  });
+
+  const categories = categoriesRaw.map((category: any) => ({
+    ...category,
+    id: String(category._id),
+  }));
+
+  const popularVenues = popularVenuesRaw.map((v: any) => {
+    const c = cityMap[v.cityId] || { name: v.cityId, id: v.cityId, areas: [] };
+    const matchingArea = c.areas?.find((a: any) => a._id === v.areaId || a.id === v.areaId || a.slug === v.areaId);
+
+    return {
+      ...v,
+      id: String(v._id),
+      type: v.venueType,
+      capacity: v.maxCapacity,
+      startingPrice: v.rentPerDay || (v.pricePerPlateVeg ? v.pricePerPlateVeg * 100 : 50000),
+      city: { id: c._id || c.id || v.cityId, name: c.name || v.cityId, slug: c.slug || v.cityId },
+      area: matchingArea ? { id: matchingArea._id || matchingArea.id, name: matchingArea.name, slug: matchingArea.slug } : null,
+      images: (v.images || []).map((img: any) => ({
+        ...img,
+        id: img._id || img.id,
+        isPrimary: img.isCover,
+      })),
+      amenities: (v.amenities || []).map((a: any) => ({ ...a, id: a._id || a.id })),
+      packages: (v.packages || []).map((p: any) => ({ ...p, id: p._id || p.id })),
+    };
+  });
+
+  const cities = citiesRaw.map((city: any) => ({
+    ...city,
+    id: String(city._id),
+  }));
 
   return (
     <>

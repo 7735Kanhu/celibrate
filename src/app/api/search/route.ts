@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Venue, City, EventCategory } from "@/models";
 
 export async function GET(request: Request) {
   try {
@@ -14,40 +15,42 @@ export async function GET(request: Request) {
       });
     }
 
-    const [venues, cities, categories] = await Promise.all([
-      prisma.venue.findMany({
-        where: {
-          OR: [
-            { name: { contains: q } },
-            { type: { contains: q } },
-            { address: { contains: q } },
-          ],
-        },
-        take: 5,
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          type: true,
-          startingPrice: true,
-          city: { select: { name: true } },
-        },
-      }),
-      prisma.city.findMany({
-        where: {
-          name: { contains: q },
-        },
-        take: 5,
-        select: { id: true, name: true, slug: true, venueCount: true },
-      }),
-      prisma.eventCategory.findMany({
-        where: {
-          name: { contains: q },
-        },
-        take: 5,
-        select: { id: true, name: true, slug: true },
-      }),
+    await connectMongo();
+
+    const regex = new RegExp(q, "i");
+
+    const [venuesRaw, citiesRaw, categoriesRaw] = await Promise.all([
+      Venue.find({
+        $or: [{ name: regex }, { venueType: regex }, { address: regex }],
+        isArchived: { $ne: true },
+      })
+        .limit(5)
+        .lean(),
+      City.find({ name: regex }).limit(5).lean(),
+      EventCategory.find({ name: regex }).limit(5).lean(),
     ]);
+
+    const venues = venuesRaw.map((v: any) => ({
+      id: v._id,
+      name: v.name,
+      slug: v.slug,
+      type: v.venueType,
+      startingPrice: v.rentPerDay,
+      city: { name: v.cityId },
+    }));
+
+    const cities = citiesRaw.map((c: any) => ({
+      id: c._id || c.id,
+      name: c.name,
+      slug: c.slug,
+      venueCount: c.areas?.length || 0,
+    }));
+
+    const categories = categoriesRaw.map((cat: any) => ({
+      id: cat._id || cat.id,
+      name: cat.name,
+      slug: cat.slug,
+    }));
 
     return NextResponse.json({ venues, cities, categories });
   } catch (error: any) {

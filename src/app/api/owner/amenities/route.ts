@@ -1,18 +1,25 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Venue } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
+import crypto from "crypto";
 
 export async function GET(request: Request) {
   try {
+    await connectMongo();
+
     const { searchParams } = new URL(request.url);
     const venueId = searchParams.get("venueId");
     if (!venueId) {
       return NextResponse.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Venue ID is required" } }, { status: 400 });
     }
 
-    const amenities = await prisma.venueAmenity.findMany({
-      where: { venueId },
-    });
+    const venue = await Venue.findOne({ $or: [{ _id: venueId }, { id: venueId }] }).lean();
+
+    const amenities = (venue?.amenities || []).map((a: any) => ({
+      ...a,
+      id: a._id || a.id,
+    }));
 
     const standardAmenities = [
       "AC",
@@ -30,7 +37,7 @@ export async function GET(request: Request) {
       "Wheelchair Access",
     ];
 
-    const currentNames = amenities.map((a) => a.name);
+    const currentNames = amenities.map((a: any) => a.name);
 
     return NextResponse.json({
       success: true,
@@ -53,24 +60,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: { code: "FORBIDDEN", message: "Unauthorized" } }, { status: 403 });
     }
 
+    await connectMongo();
+
     const body = await request.json();
-    const { venueId, selectedAmenities } = body; // Array of strings e.g. ["AC", "Parking", ...]
+    const { venueId, selectedAmenities } = body;
 
     if (!venueId || !Array.isArray(selectedAmenities)) {
       return NextResponse.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Invalid payload" } }, { status: 400 });
     }
 
-    await prisma.$transaction(async (tx) => {
-      // Remove existing
-      await tx.venueAmenity.deleteMany({ where: { venueId } });
+    const venue = await Venue.findOne({ $or: [{ _id: venueId }, { id: venueId }] });
+    if (!venue) {
+      return NextResponse.json({ success: false, error: { code: "NOT_FOUND", message: "Venue not found" } }, { status: 404 });
+    }
 
-      // Add selected
-      for (const name of selectedAmenities) {
-        await tx.venueAmenity.create({
-          data: { venueId, name },
-        });
-      }
-    });
+    venue.amenities = selectedAmenities.map((name: string) => ({
+      _id: crypto.randomUUID(),
+      name,
+      category: "General",
+    }));
+
+    await venue.save();
 
     return NextResponse.json({
       success: true,

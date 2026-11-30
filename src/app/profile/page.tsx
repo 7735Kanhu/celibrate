@@ -1,9 +1,10 @@
 import { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Enquiry, Favorite, Venue } from "@/models";
 import Link from "next/link";
 import Image from "next/image";
-import { User, Phone, MapPin, Mail, LogOut, ChevronRight, Heart, MessageSquareText, FileText, Calendar, CheckCircle } from "lucide-react";
+import { User, Phone, MapPin, Mail, ChevronRight, Heart, MessageSquareText, FileText } from "lucide-react";
 import ProfileClient from "./ProfileClient";
 import { formatDate } from "@/lib/utils";
 
@@ -31,32 +32,10 @@ export default async function ProfilePage() {
     );
   }
 
-  const displayUser = user;
+  await connectMongo();
 
-  // If customer is logged in, link any matching enquiries by email or phone to this user
-  try {
-    const linkConditions: any[] = [];
-    if (user.email) {
-      linkConditions.push({ customerEmail: user.email.trim() });
-      linkConditions.push({ customerEmail: user.email.trim().toLowerCase() });
-    }
-    if (user.phone) {
-      linkConditions.push({ customerPhone: user.phone.trim() });
-    }
-    if (linkConditions.length > 0) {
-      await prisma.enquiry.updateMany({
-        where: {
-          OR: linkConditions,
-          userId: { not: user.id },
-        },
-        data: { userId: user.id },
-      });
-    }
-  } catch (err) {
-    console.warn("Auto-linking customer enquiries warning in profile:", err);
-  }
-
-  const enquiryConditions: any[] = [{ userId: user.id }];
+  const userIds = [user.id, user._id].filter(Boolean);
+  const enquiryConditions: any[] = [{ userId: { $in: userIds } }];
   if (user.email) {
     enquiryConditions.push({ customerEmail: user.email.trim() });
     enquiryConditions.push({ customerEmail: user.email.trim().toLowerCase() });
@@ -64,25 +43,40 @@ export default async function ProfilePage() {
   if (user.phone) {
     enquiryConditions.push({ customerPhone: user.phone.trim() });
   }
-  const enquiryWhere = { OR: enquiryConditions };
+  const enquiryWhere = { $or: enquiryConditions };
 
-  const [enquiryCount, favoriteCount, recentEnquiries] = await Promise.all([
-    prisma.enquiry.count({ where: enquiryWhere }),
-    prisma.favorite.count({ where: { userId: user.id } }),
-    prisma.enquiry.findMany({
-      where: enquiryWhere,
-      orderBy: { createdAt: "desc" },
-      take: 5,
-      include: {
-        venue: {
-          include: {
-            city: true,
-            images: true,
-          },
-        },
-      },
-    }),
+  const [enquiryCount, favoriteCount, rawEnquiries] = await Promise.all([
+    Enquiry.countDocuments(enquiryWhere),
+    Favorite.countDocuments({ userId: { $in: userIds } }),
+    Enquiry.find(enquiryWhere).sort({ createdAt: -1 }).limit(5).lean(),
   ]);
+
+  const venueIds = rawEnquiries.map((e: any) => e.venueId);
+  const venues = await Venue.find({ _id: { $in: venueIds } }).lean();
+  const venueMap: Record<string, any> = {};
+  venues.forEach((v: any) => {
+    venueMap[v._id] = v;
+  });
+
+  const recentEnquiries = rawEnquiries.map((enq: any) => {
+    const v = venueMap[enq.venueId];
+    return {
+      ...enq,
+      id: enq.prismaEnquiryId || String(enq._id),
+      venue: v
+        ? {
+            ...v,
+            id: v._id,
+            city: { name: v.cityId },
+            images: (v.images || []).map((img: any) => ({
+              ...img,
+              id: img._id,
+              isPrimary: img.isCover,
+            })),
+          }
+        : { name: enq.venueName || "Venue", city: { name: "City" }, images: [] },
+    };
+  });
 
   return (
     <div className="bg-gray-50 min-h-screen py-8 md:py-12">
@@ -94,12 +88,12 @@ export default async function ProfilePage() {
           <div className="w-full md:w-1/3 space-y-6">
             <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm text-center">
               <div className="w-24 h-24 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-bold text-3xl mx-auto mb-4 border-4 border-white shadow-soft">
-                {displayUser.name.charAt(0)}
+                {user.name.charAt(0)}
               </div>
-              <h2 className="text-xl font-bold text-gray-900">{displayUser.name}</h2>
-              <p className="text-gray-500 text-sm mb-4">{displayUser.email}</p>
+              <h2 className="text-xl font-bold text-gray-900">{user.name}</h2>
+              <p className="text-gray-500 text-sm mb-4">{user.email}</p>
               <div className="flex justify-center items-center gap-2 text-sm text-gray-600 mb-6">
-                <MapPin className="w-4 h-4" /> {displayUser.city || "Add your city"}
+                <MapPin className="w-4 h-4" /> {user.city || "Add your city"}
               </div>
 
               <div className="grid grid-cols-2 gap-4 border-t border-gray-100 pt-6">
@@ -149,14 +143,14 @@ export default async function ProfilePage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
                     <div className="relative">
                       <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                      <input type="text" defaultValue={displayUser.name} className="input-field pl-11" />
+                      <input type="text" defaultValue={user.name} className="input-field pl-11" />
                     </div>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
                     <div className="relative">
                       <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                      <input type="email" defaultValue={displayUser.email} disabled className="input-field pl-11 bg-gray-100 text-gray-500 cursor-not-allowed" />
+                      <input type="email" defaultValue={user.email} disabled className="input-field pl-11 bg-gray-100 text-gray-500 cursor-not-allowed" />
                     </div>
                   </div>
                 </div>
@@ -166,14 +160,14 @@ export default async function ProfilePage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">Mobile Number</label>
                     <div className="relative">
                       <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                      <input type="tel" defaultValue={displayUser.phone || ""} className="input-field pl-11" />
+                      <input type="tel" defaultValue={user.phone || ""} className="input-field pl-11" />
                     </div>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">City</label>
                     <div className="relative">
                       <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                      <input type="text" defaultValue={displayUser.city || ""} className="input-field pl-11" />
+                      <input type="text" defaultValue={user.city || ""} className="input-field pl-11" />
                     </div>
                   </div>
                 </div>
@@ -221,7 +215,7 @@ export default async function ProfilePage() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {recentEnquiries.map((enq) => {
+                  {recentEnquiries.map((enq: any) => {
                     const statusColor = (status: string) => {
                       const s = status?.toUpperCase();
                       if (s === "BOOKED" || s === "CONFIRMED" || s === "COMPLETED") return "bg-emerald-50 text-emerald-700 border-emerald-200";
@@ -233,7 +227,7 @@ export default async function ProfilePage() {
                     };
 
                     const venueImageUrl =
-                      enq.venue?.images?.find((img) => img.isPrimary)?.url ||
+                      enq.venue?.images?.find((img: any) => img.isPrimary)?.url ||
                       enq.venue?.images?.[0]?.url ||
                       "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=800";
 

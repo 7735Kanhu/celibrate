@@ -1,5 +1,6 @@
 import { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Favorite, Venue } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
 import Link from "next/link";
 import { Heart, Search } from "lucide-react";
@@ -15,18 +16,40 @@ export default async function FavoritesPage() {
 
   let favorites: any[] = [];
   if (userId) {
-    favorites = await prisma.favorite.findMany({
-      where: { userId },
-      orderBy: { createdAt: "desc" },
-      include: {
-        venue: {
-          include: {
-            city: true,
-            images: { where: { isPrimary: true } },
-          },
-        },
-      },
+    await connectMongo();
+    const userIds = [userId, user?._id].filter(Boolean);
+    const favs = await Favorite.find({ userId: { $in: userIds } })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const venueIds = favs.map((f: any) => f.venueId);
+    const venues = await Venue.find({ _id: { $in: venueIds } }).lean();
+    const venueMap: Record<string, any> = {};
+    venues.forEach((v: any) => {
+      venueMap[v._id] = v;
     });
+
+    favorites = favs.map((f: any) => {
+      const v = venueMap[f.venueId];
+      return {
+        ...f,
+        id: f._id,
+        venue: v
+          ? {
+              ...v,
+              id: v._id,
+              type: v.venueType,
+              startingPrice: v.rentPerDay,
+              city: { name: v.cityId },
+              images: (v.images || []).map((img: any) => ({
+                ...img,
+                id: img._id,
+                isPrimary: img.isCover,
+              })),
+            }
+          : null,
+      };
+    }).filter((f: any) => f.venue);
   }
 
   return (

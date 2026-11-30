@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Booking, Venue, Quotation, BookingPayment } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
 import { convertOrDirectBooking } from "@/lib/bookingService";
 
@@ -13,64 +14,109 @@ export async function GET(request: Request) {
       );
     }
 
+    await connectMongo();
+
     const { searchParams } = new URL(request.url);
     const venueId = searchParams.get("venueId");
     const status = searchParams.get("status");
     const search = searchParams.get("search");
 
-    const where: any = {};
+    const query: any = {};
 
     if (currentUser.role === "VENUE_OWNER") {
-      where.venue = { ownerId: currentUser.id };
-      if (venueId && venueId !== "ALL") where.venueId = venueId;
+      const ownerIds = [currentUser.id, currentUser._id].filter(Boolean);
+      const ownedVenues = await Venue.find({ ownerId: { $in: ownerIds } }).select("_id").lean();
+      const ownedIds = ownedVenues.map((v: any) => v._id);
+
+      if (venueId && venueId !== "ALL") {
+        query.venueId = venueId;
+      } else {
+        query.venueId = { $in: ownedIds };
+      }
     } else if (currentUser.role === "ADMIN") {
-      if (venueId && venueId !== "ALL") where.venueId = venueId;
+      if (venueId && venueId !== "ALL") {
+        query.venueId = venueId;
+      }
     } else if (currentUser.role === "CUSTOMER") {
-      where.customerEmail = currentUser.email;
+      query.$or = [
+        { customerEmail: currentUser.email.toLowerCase().trim() },
+        { customerId: currentUser.id },
+      ];
+      if (currentUser._id) query.$or.push({ customerId: currentUser._id });
     }
 
     if (status && status !== "ALL") {
-      where.status = status;
+      query.status = status;
     }
 
     if (search) {
-      where.OR = [
-        { bookingNumber: { contains: search } },
-        { customerName: { contains: search } },
-        { customerPhone: { contains: search } },
-        { customerEmail: { contains: search } },
-        { venue: { name: { contains: search } } },
+      const regex = new RegExp(search, "i");
+      const searchConditions = [
+        { bookingNumber: regex },
+        { customerName: regex },
+        { customerPhone: regex },
+        { customerEmail: regex },
       ];
+      if (query.$or) {
+        query.$and = [{ $or: query.$or }, { $or: searchConditions }];
+        delete query.$or;
+      } else {
+        query.$or = searchConditions;
+      }
     }
 
-    const bookings = await prisma.booking.findMany({
-      where,
-      orderBy: { eventDate: "asc" },
-      include: {
+    const bookings = await Booking.find(query).sort({ eventDate: 1 }).lean();
+
+    const venueIds = bookings.map((b: any) => b.venueId);
+    const bookingIds = bookings.map((b: any) => b._id);
+    const quotationIds = bookings.map((b: any) => b.quotationId).filter(Boolean);
+
+    const [venues, quotations, payments] = await Promise.all([
+      Venue.find({ _id: { $in: venueIds } }).select("name slug address cityId").lean(),
+      Quotation.find({ _id: { $in: quotationIds } }).select("quotationNumber grandTotal").lean(),
+      BookingPayment.find({ bookingId: { $in: bookingIds } }).sort({ paymentDate: -1 }).lean(),
+    ]);
+
+    const venueMap: Record<string, any> = {};
+    venues.forEach((v: any) => {
+      venueMap[v._id] = v;
+    });
+
+    const quotationMap: Record<string, any> = {};
+    quotations.forEach((q: any) => {
+      quotationMap[q._id] = q;
+    });
+
+    const paymentMap: Record<string, any[]> = {};
+    payments.forEach((p: any) => {
+      if (!paymentMap[p.bookingId]) paymentMap[p.bookingId] = [];
+      paymentMap[p.bookingId].push({ ...p, id: p._id });
+    });
+
+    const formattedBookings = bookings.map((b: any) => {
+      const v = venueMap[b.venueId] || { name: "Venue", slug: "", address: "", cityId: "" };
+      const q = quotationMap[b.quotationId];
+
+      return {
+        ...b,
+        id: b._id,
         venue: {
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            address: true,
-            city: { select: { name: true } },
-          },
+          id: b.venueId,
+          name: v.name,
+          slug: v.slug,
+          address: v.address,
+          city: { name: v.cityId },
         },
-        quotation: {
-          select: { id: true, quotationNumber: true, total: true },
-        },
-        payments: {
-          orderBy: { paymentDate: "desc" },
-        },
-        schedules: {
-          orderBy: { dueDate: "asc" },
-        },
-      },
+        quotation: q ? { id: q._id, quotationNumber: q.quotationNumber, total: q.grandTotal } : null,
+        payments: paymentMap[b._id] || [],
+        schedules: (b.schedules || []).map((s: any) => ({ ...s, id: s._id || s.id })),
+      };
     });
 
     return NextResponse.json({
       success: true,
-      data: { bookings },
+      data: { bookings: formattedBookings },
+      bookings: formattedBookings,
     });
   } catch (error) {
     console.error("GET /api/bookings error:", error);
@@ -150,7 +196,7 @@ export async function POST(request: Request) {
     });
   } catch (error: any) {
     console.error("POST /api/bookings error:", error);
-    if (error.message.includes("already booked")) {
+    if (error.message?.includes("already booked")) {
       return NextResponse.json(
         { success: false, error: { code: "DOUBLE_BOOKING_CONFLICT", message: error.message } },
         { status: 409 }

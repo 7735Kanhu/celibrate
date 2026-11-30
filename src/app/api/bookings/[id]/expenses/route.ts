@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Booking, Venue, Event, EventExpense } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
+import crypto from "crypto";
 
 export async function POST(
   request: Request,
@@ -17,11 +19,9 @@ export async function POST(
       );
     }
 
-    const booking = await prisma.booking.findUnique({
-      where: { id },
-      include: { venue: true, eventDetails: true },
-    });
+    await connectMongo();
 
+    const booking = await Booking.findOne({ $or: [{ _id: id }, { id }] });
     if (!booking) {
       return NextResponse.json(
         { success: false, error: { code: "NOT_FOUND", message: "Booking not found" } },
@@ -29,26 +29,30 @@ export async function POST(
       );
     }
 
-    if (currentUser.role === "VENUE_OWNER" && booking.venue.ownerId !== currentUser.id) {
-      return NextResponse.json(
-        { success: false, error: { code: "FORBIDDEN", message: "Unauthorized access to this booking" } },
-        { status: 403 }
-      );
+    if (currentUser.role === "VENUE_OWNER") {
+      const venue = await Venue.findOne({ $or: [{ _id: booking.venueId }, { id: booking.venueId }] });
+      if (
+        venue &&
+        venue.ownerId !== currentUser.id &&
+        venue.ownerId !== currentUser._id
+      ) {
+        return NextResponse.json(
+          { success: false, error: { code: "FORBIDDEN", message: "Unauthorized access to this booking" } },
+          { status: 403 }
+        );
+      }
     }
 
-    // Ensure eventDetails exists
-    let eventId = booking.eventDetails?.id;
-    if (!eventId) {
-      const newEvent = await prisma.event.create({
-        data: {
-          bookingId: booking.id,
-          venueId: booking.venueId,
-          eventType: booking.eventType,
-          eventDate: booking.eventDate,
-          guestCount: booking.guestCount,
-        },
+    let eventDoc = await Event.findOne({ bookingId: booking._id });
+    if (!eventDoc) {
+      eventDoc = await Event.create({
+        _id: crypto.randomUUID(),
+        bookingId: booking._id,
+        venueId: booking.venueId,
+        eventType: booking.eventType,
+        eventDate: booking.eventDate,
+        guestCount: booking.guestCount,
       });
-      eventId = newEvent.id;
     }
 
     const body = await request.json();
@@ -62,22 +66,22 @@ export async function POST(
       );
     }
 
-    const expense = await prisma.eventExpense.create({
-      data: {
-        eventId,
-        bookingId: booking.id,
-        venueId: booking.venueId,
-        category,
-        description: desc,
-        amount: Number(amount),
-        recordedByName: paidTo ? `${currentUser.name} (Paid to ${paidTo})` : currentUser.name,
-        date: date ? new Date(date) : new Date(),
-      },
+    const expenseId = crypto.randomUUID();
+    const expense = await EventExpense.create({
+      _id: expenseId,
+      eventId: eventDoc._id,
+      bookingId: booking._id,
+      venueId: booking.venueId,
+      category,
+      description: desc,
+      amount: Number(amount),
+      recordedByName: paidTo ? `${currentUser.name} (Paid to ${paidTo})` : currentUser.name,
+      date: date ? new Date(date) : new Date(),
     });
 
     return NextResponse.json({
       success: true,
-      data: { expense },
+      data: { expense: { ...expense.toJSON(), id: expense._id } },
       message: "Expense recorded successfully",
     });
   } catch (error: any) {
@@ -94,15 +98,15 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
     const currentUser = await getCurrentUser();
-
     if (!currentUser || (currentUser.role !== "ADMIN" && currentUser.role !== "VENUE_OWNER")) {
       return NextResponse.json(
         { success: false, error: { code: "FORBIDDEN", message: "Unauthorized" } },
         { status: 403 }
       );
     }
+
+    await connectMongo();
 
     const { searchParams } = new URL(request.url);
     const expenseId = searchParams.get("expenseId");
@@ -114,30 +118,7 @@ export async function DELETE(
       );
     }
 
-    const expense = await prisma.eventExpense.findUnique({
-      where: { id: expenseId },
-      include: {
-        venue: true,
-      },
-    });
-
-    if (!expense) {
-      return NextResponse.json(
-        { success: false, error: { code: "NOT_FOUND", message: "Expense not found" } },
-        { status: 404 }
-      );
-    }
-
-    if (currentUser.role === "VENUE_OWNER" && expense.venue.ownerId !== currentUser.id) {
-      return NextResponse.json(
-        { success: false, error: { code: "FORBIDDEN", message: "Unauthorized" } },
-        { status: 403 }
-      );
-    }
-
-    await prisma.eventExpense.delete({
-      where: { id: expenseId },
-    });
+    await EventExpense.findOneAndDelete({ $or: [{ _id: expenseId }, { id: expenseId }] });
 
     return NextResponse.json({
       success: true,

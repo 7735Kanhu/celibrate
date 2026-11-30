@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Venue, City } from "@/models";
 
 export async function GET(request: Request) {
   try {
+    await connectMongo();
+
     const { searchParams } = new URL(request.url);
 
-    const city = searchParams.get("city");
-    const area = searchParams.get("area");
-    const eventType = searchParams.get("eventType");
+    const cityParam = searchParams.get("city");
+    const areaParam = searchParams.get("area");
     const venueType = searchParams.get("venueType");
     const guestCapacity = searchParams.get("guestCapacity");
     const minPrice = searchParams.get("minPrice");
@@ -21,104 +23,96 @@ export async function GET(request: Request) {
     const limit = parseInt(searchParams.get("limit") || "12", 10);
     const skip = (page - 1) * limit;
 
-    // Build Prisma where filter dynamically
-    const where: any = {};
+    const query: any = { isArchived: { $ne: true } };
 
     if (isFeatured) {
-      where.isFeatured = true;
-    }
-
-    if (city) {
-      where.city = {
-        slug: {
-          equals: city.toLowerCase(),
-        },
-      };
-    }
-
-    if (area) {
-      where.area = {
-        slug: {
-          equals: area.toLowerCase(),
-        },
-      };
+      query.isFeatured = true;
     }
 
     if (venueType) {
-      where.type = {
-        equals: venueType,
-      };
+      query.venueType = venueType;
     }
 
     if (guestCapacity) {
       const cap = parseInt(guestCapacity, 10);
       if (!isNaN(cap)) {
-        where.capacity = {
-          gte: cap,
-        };
+        query.maxCapacity = { $gte: cap };
       }
     }
 
     if (minPrice || maxPrice) {
-      where.startingPrice = {};
-      if (minPrice) where.startingPrice.gte = parseFloat(minPrice);
-      if (maxPrice) where.startingPrice.lte = parseFloat(maxPrice);
+      query.rentPerDay = {};
+      if (minPrice) query.rentPerDay.$gte = parseFloat(minPrice);
+      if (maxPrice) query.rentPerDay.$lte = parseFloat(maxPrice);
     }
 
     if (search) {
-      where.OR = [
-        { name: { contains: search } },
-        { description: { contains: search } },
-        { address: { contains: search } },
-        { city: { name: { contains: search } } },
-      ];
+      const regex = new RegExp(search, "i");
+      query.$or = [{ name: regex }, { description: regex }, { address: regex }];
     }
 
     if (amenities && amenities.length > 0) {
-      where.amenities = {
-        some: {
-          name: {
-            in: amenities,
-          },
-        },
-      };
+      query["amenities.name"] = { $in: amenities };
     }
 
-    // Determine sorting order
-    let orderBy: any = { rating: "desc" };
-    if (sort === "price-low") {
-      orderBy = { startingPrice: "asc" };
-    } else if (sort === "price-high") {
-      orderBy = { startingPrice: "desc" };
-    } else if (sort === "rating") {
-      orderBy = { rating: "desc" };
-    } else if (sort === "popular") {
-      orderBy = { reviewCount: "desc" };
-    } else if (sort === "newest") {
-      orderBy = { createdAt: "desc" };
+    // Handle city/area
+    const cities = await City.find().lean();
+    const cityMap: Record<string, any> = {};
+    cities.forEach((c: any) => {
+      cityMap[c._id] = c;
+      cityMap[c.slug] = c;
+      cityMap[c.name.toLowerCase()] = c;
+    });
+
+    if (cityParam) {
+      const matchedCity = cityMap[cityParam.toLowerCase()];
+      if (matchedCity) {
+        query.cityId = matchedCity._id;
+      } else {
+        query.cityId = cityParam;
+      }
     }
 
-    const [venues, total] = await Promise.all([
-      prisma.venue.findMany({
-        where,
-        orderBy,
-        skip,
-        take: limit,
-        include: {
-          city: true,
-          area: true,
-          images: {
-            orderBy: { sortOrder: "asc" },
-          },
-          amenities: true,
-          packages: true,
-        },
-      }),
-      prisma.venue.count({ where }),
+    if (areaParam) {
+      query.areaId = areaParam;
+    }
+
+    let sortOption: any = { rating: -1 };
+    if (sort === "price-low") sortOption = { rentPerDay: 1 };
+    else if (sort === "price-high") sortOption = { rentPerDay: -1 };
+    else if (sort === "rating") sortOption = { rating: -1 };
+    else if (sort === "popular") sortOption = { reviewCount: -1 };
+    else if (sort === "newest") sortOption = { createdAt: -1 };
+
+    const [rawVenues, total] = await Promise.all([
+      Venue.find(query).sort(sortOption).skip(skip).limit(limit).lean(),
+      Venue.countDocuments(query),
     ]);
 
+    const formattedVenues = rawVenues.map((v: any) => {
+      const c = cityMap[v.cityId] || { name: v.cityId, id: v.cityId, areas: [] };
+      const matchingArea = c.areas?.find((a: any) => a._id === v.areaId || a.id === v.areaId || a.slug === v.areaId);
+
+      return {
+        ...v,
+        id: v._id,
+        type: v.venueType,
+        capacity: v.maxCapacity,
+        startingPrice: v.rentPerDay || (v.pricePerPlateVeg ? v.pricePerPlateVeg * 100 : 50000),
+        city: { id: c._id || c.id || v.cityId, name: c.name || v.cityId, slug: c.slug || v.cityId },
+        area: matchingArea ? { id: matchingArea._id || matchingArea.id, name: matchingArea.name, slug: matchingArea.slug } : null,
+        images: (v.images || []).map((img: any) => ({
+          ...img,
+          id: img._id || img.id,
+          isPrimary: img.isCover,
+        })),
+        amenities: (v.amenities || []).map((a: any) => ({ ...a, id: a._id || a.id })),
+        packages: (v.packages || []).map((p: any) => ({ ...p, id: p._id || p.id })),
+      };
+    });
+
     return NextResponse.json({
-      venues,
+      venues: formattedVenues,
       pagination: {
         total,
         page,

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { BookingPayment, Booking, Venue, Commission, AuditLog } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
+import crypto from "crypto";
 
 export async function GET(request: Request) {
   try {
@@ -12,62 +14,95 @@ export async function GET(request: Request) {
       );
     }
 
+    await connectMongo();
+
     const { searchParams } = new URL(request.url);
     const venueId = searchParams.get("venueId");
     const method = searchParams.get("method");
     const search = searchParams.get("search");
 
-    const where: any = {};
+    const query: any = {};
 
     if (currentUser.role === "VENUE_OWNER") {
-      where.venue = { ownerId: currentUser.id };
-      if (venueId && venueId !== "ALL") where.venueId = venueId;
+      const ownerIds = [currentUser.id, currentUser._id].filter(Boolean);
+      const ownedVenues = await Venue.find({ ownerId: { $in: ownerIds } }).select("_id").lean();
+      const ownedIds = ownedVenues.map((v: any) => v._id);
+
+      if (venueId && venueId !== "ALL") {
+        query.venueId = venueId;
+      } else {
+        query.venueId = { $in: ownedIds };
+      }
     } else if (currentUser.role === "ADMIN") {
-      if (venueId && venueId !== "ALL") where.venueId = venueId;
+      if (venueId && venueId !== "ALL") {
+        query.venueId = venueId;
+      }
     } else if (currentUser.role === "CUSTOMER") {
-      where.booking = { customerEmail: currentUser.email };
+      const userBookings = await Booking.find({
+        $or: [
+          { customerEmail: currentUser.email.toLowerCase().trim() },
+          { customerId: currentUser.id },
+        ],
+      }).select("_id").lean();
+      query.bookingId = { $in: userBookings.map((b: any) => b._id) };
     }
 
     if (method && method !== "ALL") {
-      where.paymentMethod = method;
+      query.paymentMethod = method;
     }
 
     if (search) {
-      where.OR = [
-        { receiptNumber: { contains: search } },
-        { referenceNumber: { contains: search } },
-        { booking: { bookingNumber: { contains: search } } },
-        { booking: { customerName: { contains: search } } },
-      ];
+      const regex = new RegExp(search, "i");
+      query.$or = [{ receiptNumber: regex }, { referenceNumber: regex }];
     }
 
-    const payments = await prisma.bookingPayment.findMany({
-      where,
-      orderBy: { paymentDate: "desc" },
-      include: {
-        venue: {
-          select: { id: true, name: true, city: { select: { name: true } } },
-        },
+    const payments = await BookingPayment.find(query).sort({ paymentDate: -1 }).lean();
+
+    const venueIds = payments.map((p: any) => p.venueId);
+    const bookingIds = payments.map((p: any) => p.bookingId);
+
+    const [venues, bookings] = await Promise.all([
+      Venue.find({ _id: { $in: venueIds } }).select("name cityId").lean(),
+      Booking.find({ _id: { $in: bookingIds } }).lean(),
+    ]);
+
+    const venueMap: Record<string, any> = {};
+    venues.forEach((v: any) => {
+      venueMap[v._id] = v;
+    });
+
+    const bookingMap: Record<string, any> = {};
+    bookings.forEach((b: any) => {
+      bookingMap[b._id] = b;
+    });
+
+    const formattedPayments = payments.map((p: any) => {
+      const v = venueMap[p.venueId] || { name: "Venue", cityId: "" };
+      const b = bookingMap[p.bookingId] || {};
+
+      return {
+        ...p,
+        id: p._id,
+        venue: { id: p.venueId, name: v.name, city: { name: v.cityId } },
         booking: {
-          select: {
-            id: true,
-            bookingNumber: true,
-            customerName: true,
-            customerPhone: true,
-            customerEmail: true,
-            eventType: true,
-            eventDate: true,
-            totalAmount: true,
-            balanceAmount: true,
-            paymentStatus: true,
-          },
+          id: b._id,
+          bookingNumber: b.bookingNumber,
+          customerName: b.customerName,
+          customerPhone: b.customerPhone,
+          customerEmail: b.customerEmail,
+          eventType: b.eventType,
+          eventDate: b.eventDate,
+          totalAmount: b.totalAmount,
+          balanceAmount: b.balanceAmount,
+          paymentStatus: b.paymentStatus,
         },
-      },
+      };
     });
 
     return NextResponse.json({
       success: true,
-      data: { payments },
+      data: { payments: formattedPayments },
+      payments: formattedPayments,
     });
   } catch (error) {
     console.error("GET /api/payments error:", error);
@@ -88,6 +123,8 @@ export async function POST(request: Request) {
       );
     }
 
+    await connectMongo();
+
     const body = await request.json();
     const {
       bookingId,
@@ -107,11 +144,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const booking = await prisma.booking.findUnique({
-      where: { id: bookingId },
-      include: { venue: true },
-    });
-
+    const booking = await Booking.findOne({ $or: [{ _id: bookingId }, { id: bookingId }] });
     if (!booking) {
       return NextResponse.json(
         { success: false, error: { code: "NOT_FOUND", message: "Booking not found" } },
@@ -119,90 +152,79 @@ export async function POST(request: Request) {
       );
     }
 
-    if (currentUser.role === "VENUE_OWNER" && booking.venue.ownerId !== currentUser.id) {
-      return NextResponse.json(
-        { success: false, error: { code: "FORBIDDEN", message: "Unauthorized for this venue" } },
-        { status: 403 }
-      );
+    if (currentUser.role === "VENUE_OWNER") {
+      const venue = await Venue.findOne({ $or: [{ _id: booking.venueId }, { id: booking.venueId }] });
+      if (
+        venue &&
+        venue.ownerId !== currentUser.id &&
+        venue.ownerId !== currentUser._id
+      ) {
+        return NextResponse.json(
+          { success: false, error: { code: "FORBIDDEN", message: "Unauthorized for this venue" } },
+          { status: 403 }
+        );
+      }
     }
 
-    // Generate receipt number: RCP-YYYYMM-RANDOM5
     const datePrefix = new Date().toISOString().slice(0, 7).replace("-", "");
-    const count = await prisma.bookingPayment.count();
+    const count = await BookingPayment.countDocuments();
     const receiptNumber = `RCP-${datePrefix}-${500 + count + 1}`;
+    const paymentId = crypto.randomUUID();
 
     const newPaidAmount = booking.paidAmount + paymentAmount;
     const newBalanceAmount = Math.max(0, booking.totalAmount - newPaidAmount);
     const newPaymentStatus = newPaidAmount >= booking.totalAmount ? "PAID" : "PARTIAL";
 
-    const payment = await prisma.$transaction(async (tx) => {
-      // 1. Record payment
-      const p = await tx.bookingPayment.create({
-        data: {
-          receiptNumber,
-          bookingId: booking.id,
-          customerId: booking.customerId,
-          venueId: booking.venueId,
-          amount: paymentAmount,
-          paymentMethod,
-          paymentType,
-          paymentDate: new Date(paymentDate),
-          referenceNumber: referenceNumber || null,
-          notes: notes || null,
-          recordedById: currentUser.id,
-          recordedByName: currentUser.name,
-        },
-      });
+    const payment = await BookingPayment.create({
+      _id: paymentId,
+      receiptNumber,
+      bookingId: booking._id,
+      customerId: booking.customerId,
+      venueId: booking.venueId,
+      amount: paymentAmount,
+      paymentMethod,
+      paymentType,
+      paymentDate: new Date(paymentDate),
+      referenceNumber: referenceNumber || null,
+      notes: notes || null,
+      recordedById: currentUser.id,
+      recordedByName: currentUser.name,
+    });
 
-      // 2. Update booking balances
-      await tx.booking.update({
-        where: { id: booking.id },
-        data: {
-          paidAmount: newPaidAmount,
-          balanceAmount: newBalanceAmount,
-          paymentStatus: newPaymentStatus,
-        },
-      });
+    booking.paidAmount = newPaidAmount;
+    booking.balanceAmount = newBalanceAmount;
+    booking.paymentStatus = newPaymentStatus;
 
-      // 3. Update payment schedule milestone if applicable
-      const milestone = paymentType === "ADVANCE" ? "Advance Payment" : paymentType === "FINAL_PAYMENT" ? "Final Settlement" : "Second Payment";
-      const schedule = await tx.paymentSchedule.findFirst({
-        where: { bookingId: booking.id, milestone },
-      });
-      if (schedule) {
-        await tx.paymentSchedule.update({
-          where: { id: schedule.id },
-          data: { status: "PAID" },
-        });
-      }
+    // Update milestone
+    const milestone = paymentType === "ADVANCE" ? "Advance Payment" : paymentType === "FINAL_PAYMENT" ? "Final Settlement" : "Second Payment";
+    const sched = (booking.schedules || []).find((s: any) => s.milestone === milestone);
+    if (sched) {
+      sched.status = "PAID";
+    }
 
-      // 4. Update commission status if settled
-      if (newPaymentStatus === "PAID") {
-        await tx.commission.updateMany({
-          where: { bookingId: booking.id },
-          data: { status: "SETTLED" },
-        });
-      }
+    await booking.save();
 
-      // 5. Audit Log
-      await tx.auditLog.create({
-        data: {
-          userId: currentUser.id,
-          userName: currentUser.name,
-          userRole: currentUser.role,
-          action: "RECORDED_PAYMENT",
-          entity: "BookingPayment",
-          entityId: p.id,
-          newValue: JSON.stringify({ receiptNumber, amount: paymentAmount, method: paymentMethod, bookingNumber: booking.bookingNumber }),
-        },
-      });
+    if (newPaymentStatus === "PAID") {
+      await Commission.updateMany(
+        { bookingId: booking._id },
+        { $set: { status: "SETTLED" } }
+      );
+    }
 
-      return p;
+    await AuditLog.create({
+      _id: crypto.randomUUID(),
+      userId: currentUser.id,
+      userName: currentUser.name,
+      userRole: currentUser.role,
+      action: "RECORDED_PAYMENT",
+      entity: "BookingPayment",
+      entityId: paymentId,
+      newValue: JSON.stringify({ receiptNumber, amount: paymentAmount, method: paymentMethod, bookingNumber: booking.bookingNumber }),
     });
 
     return NextResponse.json({
       success: true,
-      data: { payment },
+      data: { payment: { ...payment.toJSON(), id: paymentId } },
       message: `Payment of ₹${paymentAmount.toLocaleString("en-IN")} recorded. Receipt: ${receiptNumber}`,
     });
   } catch (error) {

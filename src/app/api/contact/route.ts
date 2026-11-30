@@ -1,20 +1,29 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { ContactMessage } from "@/models";
 import { ContactSchema } from "@/lib/validations";
+import crypto from "crypto";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const validatedData = ContactSchema.parse(body);
 
-    const contactMessage = await prisma.contactMessage.create({
-      data: validatedData,
+    await connectMongo();
+
+    const contactId = crypto.randomUUID();
+    const contactMessage = await ContactMessage.create({
+      _id: contactId,
+      name: validatedData.name,
+      email: validatedData.email,
+      phone: validatedData.phone,
+      message: validatedData.message,
     });
 
     return NextResponse.json({
       success: true,
       message: "Thank you for reaching out! Our team will contact you shortly.",
-      contactId: contactMessage.id,
+      contactId: contactMessage._id,
     });
   } catch (error: any) {
     console.error("POST /api/contact error:", error);

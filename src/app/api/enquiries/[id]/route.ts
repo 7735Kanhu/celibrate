@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Enquiry, Venue, Quotation, Booking } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
+import crypto from "crypto";
 
 export async function GET(
   request: Request,
@@ -10,32 +12,9 @@ export async function GET(
     const { id } = await params;
     const currentUser = await getCurrentUser();
 
-    const enquiry = await prisma.enquiry.findFirst({
-      where: {
-        OR: [{ id }, { enquiryNumber: id }],
-      },
-      include: {
-        venue: {
-          include: {
-            city: true,
-            area: true,
-            images: true,
-          },
-        },
-        services: true,
-        statusHistory: { orderBy: { createdAt: "desc" } },
-        activities: { orderBy: { createdAt: "desc" } },
-        followUps: { orderBy: { date: "asc" } },
-        siteVisits: { orderBy: { date: "asc" } },
-        quotations: {
-          include: { items: true },
-          orderBy: { createdAt: "desc" },
-        },
-        booking: {
-          include: { payments: true, schedules: true, eventDetails: true },
-        },
-      },
-    });
+    await connectMongo();
+
+    const enquiry = await Enquiry.findByIdOrPrismaId(id);
 
     if (!enquiry) {
       return NextResponse.json(
@@ -44,11 +23,14 @@ export async function GET(
       );
     }
 
-    // Role Permission Check (Requirement 55)
+    const venue = await Venue.findOne({ $or: [{ _id: enquiry.venueId }, { id: enquiry.venueId }] }).lean();
+
+    // Role Permission Check
     if (currentUser) {
       if (currentUser.role === "CUSTOMER") {
         const isMatch =
           enquiry.userId === currentUser.id ||
+          enquiry.userId === currentUser._id ||
           (currentUser.email && enquiry.customerEmail?.toLowerCase() === currentUser.email.toLowerCase()) ||
           (currentUser.phone && enquiry.customerPhone === currentUser.phone);
 
@@ -59,15 +41,17 @@ export async function GET(
           );
         }
 
-        // Auto-relink enquiry to customer account if userId was mismatched
         if (enquiry.userId !== currentUser.id) {
-          prisma.enquiry.update({
-            where: { id: enquiry.id },
-            data: { userId: currentUser.id },
-          }).catch(() => {});
+          enquiry.userId = currentUser.id;
+          await enquiry.save();
         }
       }
-      if (currentUser.role === "VENUE_OWNER" && enquiry.venue.ownerId !== currentUser.id) {
+      if (
+        currentUser.role === "VENUE_OWNER" &&
+        venue &&
+        venue.ownerId !== currentUser.id &&
+        venue.ownerId !== currentUser._id
+      ) {
         return NextResponse.json(
           { success: false, error: { code: "FORBIDDEN", message: "Access denied: This enquiry belongs to another venue owner." } },
           { status: 403 }
@@ -75,7 +59,29 @@ export async function GET(
       }
     }
 
-    return NextResponse.json({ success: true, data: { enquiry } });
+    const enqId = enquiry.prismaEnquiryId || String(enquiry._id);
+
+    const [quotationsRaw, bookingRaw] = await Promise.all([
+      Quotation.find({ enquiryId: enqId }).sort({ createdAt: -1 }).lean(),
+      Booking.findOne({ enquiryId: enqId }).lean(),
+    ]);
+
+    const formattedEnquiry = {
+      ...enquiry.toJSON(),
+      id: enqId,
+      venue: venue
+        ? {
+            ...venue,
+            id: venue._id,
+            city: { name: venue.cityId },
+          }
+        : { name: enquiry.venueName || "Venue", city: { name: "City" } },
+      services: (enquiry.services || []).map((s: string) => ({ serviceName: s, name: s })),
+      quotations: quotationsRaw.map((q: any) => ({ ...q, id: q._id })),
+      booking: bookingRaw ? { ...bookingRaw, id: bookingRaw._id } : null,
+    };
+
+    return NextResponse.json({ success: true, data: { enquiry: formattedEnquiry } });
   } catch (error: any) {
     console.error("GET /api/enquiries/[id] error:", error);
     return NextResponse.json(
@@ -100,10 +106,9 @@ export async function PATCH(
       );
     }
 
-    const enquiry = await prisma.enquiry.findUnique({
-      where: { id },
-      include: { venue: true },
-    });
+    await connectMongo();
+
+    const enquiry = await Enquiry.findByIdOrPrismaId(id);
 
     if (!enquiry) {
       return NextResponse.json(
@@ -115,125 +120,95 @@ export async function PATCH(
     const body = await request.json();
     const { status, activityType, activityNote, followUp, siteVisit } = body;
 
-    const result = await prisma.$transaction(async (tx) => {
-      let updatedEnquiry = enquiry;
-
-      // 1. Update Status if changed
-      if (status && status !== enquiry.status) {
-        updatedEnquiry = await tx.enquiry.update({
-          where: { id },
-          data: { status },
-          include: { venue: true },
-        });
-
-        await tx.enquiryStatusHistory.create({
-          data: {
-            enquiryId: id,
-            status,
-            note: activityNote || `Status updated to ${status} by ${currentUser.name}`,
-          },
-        });
-
-        await tx.enquiryActivity.create({
-          data: {
-            enquiryId: id,
-            type: "STATUS_CHANGE",
-            note: `Status changed from ${enquiry.status} to ${status}`,
-            userId: currentUser.id,
-            userName: currentUser.name,
-          },
-        });
-      }
-
-      // 2. Add Activity Note if provided (e.g. Call, WhatsApp, Meeting)
-      if (activityType && activityNote) {
-        await tx.enquiryActivity.create({
-          data: {
-            enquiryId: id,
-            type: activityType,
-            note: activityNote,
-            userId: currentUser.id,
-            userName: currentUser.name,
-          },
-        });
-      }
-
-      // 3. Schedule Follow-up
-      if (followUp) {
-        await tx.enquiryFollowUp.create({
-          data: {
-            enquiryId: id,
-            customerId: enquiry.userId,
-            venueId: enquiry.venueId,
-            customerName: enquiry.customerName,
-            date: new Date(followUp.date),
-            time: followUp.time || "11:00 AM",
-            assignedToId: currentUser.id,
-            assignedToName: currentUser.name,
-            note: followUp.note || "Follow up regarding venue requirements",
-            status: "Pending",
-          },
-        });
-
-        await tx.enquiryActivity.create({
-          data: {
-            enquiryId: id,
-            type: "NOTE",
-            note: `Scheduled follow-up on ${new Date(followUp.date).toLocaleDateString()} at ${followUp.time}: ${followUp.note}`,
-            userId: currentUser.id,
-            userName: currentUser.name,
-          },
-        });
-      }
-
-      // 4. Schedule Site Visit
-      if (siteVisit) {
-        await tx.siteVisit.create({
-          data: {
-            enquiryId: id,
-            customerId: enquiry.userId,
-            venueId: enquiry.venueId,
-            customerName: enquiry.customerName,
-            date: new Date(siteVisit.date),
-            time: siteVisit.time || "04:00 PM",
-            assignedToName: currentUser.name,
-            notes: siteVisit.notes || "Customer site visit inspection",
-            status: "SCHEDULED",
-          },
-        });
-
-        await tx.enquiryActivity.create({
-          data: {
-            enquiryId: id,
-            type: "SITE_VISIT",
-            note: `Scheduled site visit on ${new Date(siteVisit.date).toLocaleDateString()} at ${siteVisit.time}`,
-            userId: currentUser.id,
-            userName: currentUser.name,
-          },
-        });
-      }
-
-      return updatedEnquiry;
-    });
-
-    // Sync updated status to MongoDB
+    // 1. Update Status
     if (status && status !== enquiry.status) {
-      try {
-        const { connectMongo } = await import("@/lib/mongodb");
-        const { MongoEnquiry } = await import("@/models/MongoEnquiry");
-        await connectMongo();
-        await MongoEnquiry.updateOne(
-          { $or: [{ enquiryNumber: enquiry.enquiryNumber }, { prismaEnquiryId: id }] },
-          { $set: { status, updatedAt: new Date() } }
-        );
-      } catch (mongoErr: any) {
-        console.warn("[MongoDB] Status update sync warning:", mongoErr.message);
-      }
+      enquiry.status = status;
+      enquiry.statusHistory.unshift({
+        _id: crypto.randomUUID(),
+        id: crypto.randomUUID(),
+        status,
+        note: activityNote || `Status updated to ${status} by ${currentUser.name}`,
+        createdAt: new Date(),
+      });
+      enquiry.activities.unshift({
+        _id: crypto.randomUUID(),
+        id: crypto.randomUUID(),
+        type: "STATUS_CHANGE",
+        note: `Status changed to ${status}`,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        createdAt: new Date(),
+      });
     }
+
+    // 2. Add Activity Note
+    if (activityType && activityNote) {
+      enquiry.activities.unshift({
+        _id: crypto.randomUUID(),
+        id: crypto.randomUUID(),
+        type: activityType,
+        note: activityNote,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        createdAt: new Date(),
+      });
+    }
+
+    // 3. Schedule Follow-up
+    if (followUp) {
+      enquiry.followUps.push({
+        _id: crypto.randomUUID(),
+        id: crypto.randomUUID(),
+        venueId: enquiry.venueId,
+        customerName: enquiry.customerName,
+        date: new Date(followUp.date),
+        time: followUp.time || "11:00 AM",
+        assignedToName: currentUser.name,
+        note: followUp.note || "Follow up regarding venue requirements",
+        status: "Pending",
+        createdAt: new Date(),
+      });
+      enquiry.activities.unshift({
+        _id: crypto.randomUUID(),
+        id: crypto.randomUUID(),
+        type: "NOTE",
+        note: `Scheduled follow-up on ${new Date(followUp.date).toLocaleDateString()} at ${followUp.time}: ${followUp.note}`,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        createdAt: new Date(),
+      });
+    }
+
+    // 4. Schedule Site Visit
+    if (siteVisit) {
+      enquiry.siteVisits.push({
+        _id: crypto.randomUUID(),
+        id: crypto.randomUUID(),
+        venueId: enquiry.venueId,
+        customerName: enquiry.customerName,
+        date: new Date(siteVisit.date),
+        time: siteVisit.time || "04:00 PM",
+        assignedToName: currentUser.name,
+        notes: siteVisit.notes || "Customer site visit inspection",
+        status: "SCHEDULED",
+        createdAt: new Date(),
+      });
+      enquiry.activities.unshift({
+        _id: crypto.randomUUID(),
+        id: crypto.randomUUID(),
+        type: "SITE_VISIT",
+        note: `Scheduled site visit on ${new Date(siteVisit.date).toLocaleDateString()} at ${siteVisit.time}`,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        createdAt: new Date(),
+      });
+    }
+
+    await enquiry.save();
 
     return NextResponse.json({
       success: true,
-      data: { enquiry: result },
+      data: { enquiry: enquiry.toJSON() },
       message: "Enquiry updated successfully",
     });
   } catch (error: any) {

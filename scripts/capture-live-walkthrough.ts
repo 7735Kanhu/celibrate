@@ -2,7 +2,8 @@ import { spawn } from "child_process";
 import fs from "fs";
 import path from "path";
 import { signToken } from "../src/lib/auth";
-import { prisma } from "../src/lib/prisma";
+import { connectMongo } from "../src/lib/mongodb";
+import { User } from "../src/models";
 
 const SCREENSHOT_DIR = path.join(process.cwd(), "public", "walkthrough");
 if (!fs.existsSync(SCREENSHOT_DIR)) {
@@ -80,25 +81,22 @@ async function run() {
     mobile: false,
   });
 
+  await connectMongo();
   // Get Owner and Customer users for token generation
-  const ownerUser = await prisma.user.findUnique({
-    where: { email: "owner@celibrate.demo" },
-  });
+  const ownerUser: any = await User.findOne({ email: "owner@celibrate.demo" }).lean();
   if (!ownerUser) throw new Error("Owner user not found!");
 
-  const customerUser = await prisma.user.findFirst({
-    where: { role: "CUSTOMER" },
-  });
+  const customerUser: any = await User.findOne({ role: "CUSTOMER" }).lean();
 
   const ownerToken = signToken({
-    userId: ownerUser.id,
+    userId: ownerUser.prismaId || String(ownerUser._id),
     email: ownerUser.email,
     role: "VENUE_OWNER",
   });
 
   const customerToken = customerUser
     ? signToken({
-        userId: customerUser.id,
+        userId: customerUser.prismaId || String(customerUser._id),
         email: customerUser.email,
         role: "CUSTOMER",
       })

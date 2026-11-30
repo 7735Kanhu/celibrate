@@ -1,6 +1,7 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import jwt from "jsonwebtoken";
-import { prisma } from "./prisma";
+import { connectMongo } from "./mongodb";
+import { User, Venue } from "@/models";
 import { redirect } from "next/navigation";
 
 const JWT_SECRET = process.env.JWT_SECRET || "celibrate-super-secret-jwt-key-2026";
@@ -26,57 +27,78 @@ export function verifyToken(token: string): JWTPayload | null {
 export async function getCurrentUser() {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("celibrate_token")?.value;
+    let token = cookieStore.get("celibrate_token")?.value;
+
+    if (!token) {
+      try {
+        const headerList = await headers();
+        const authHeader = headerList.get("authorization");
+        if (authHeader && authHeader.startsWith("Bearer ")) {
+          token = authHeader.substring(7).trim();
+        }
+      } catch {}
+    }
+
     if (!token) return null;
 
     const decoded = verifyToken(token);
     if (!decoded || !decoded.userId) return null;
 
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        phone: true,
-        city: true,
-        role: true,
-        avatar: true,
-        isActive: true,
-        isVerified: true,
-        createdAt: true,
-        ownerProfile: {
-          select: {
-            id: true,
-            businessName: true,
-            ownerName: true,
-            phone: true,
-            email: true,
-            city: true,
-            address: true,
-            status: true,
-            verifiedAt: true,
-          },
-        },
-        venues: {
-          where: { isArchived: false },
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            status: true,
-            type: true,
-            city: {
-              select: { name: true },
-            },
-          },
-        },
-      },
-    });
-
+    await connectMongo();
+    let user = await User.findByIdOrPrismaId(decoded.userId);
+    if (!user && decoded.email) {
+      user = await User.findOne({ email: decoded.email.toLowerCase() });
+    }
     if (!user || !user.isActive) return null;
 
-    return user;
+    const userId = (user.prismaId as string) || String(user._id);
+
+    // Fetch venues if owner
+    let venues: any[] = [];
+    if (user.role === "VENUE_OWNER" || user.role === "ADMIN") {
+      const ownerIds = [userId, user.prismaId, String(user._id)].filter(Boolean);
+      const rawVenues = await Venue.find({
+        ownerId: { $in: ownerIds as string[] },
+        isArchived: { $ne: true },
+      }).lean();
+
+      venues = rawVenues.map((v: any) => ({
+        id: v._id,
+        name: v.name,
+        slug: v.slug,
+        status: v.status,
+        type: v.venueType,
+        city: { name: v.cityId },
+      }));
+    }
+
+    return {
+      id: userId,
+      _id: String(user._id),
+      email: user.email,
+      name: user.name,
+      phone: user.phone || null,
+      city: user.city || null,
+      role: user.role,
+      avatar: user.avatar || null,
+      isActive: user.isActive,
+      isVerified: user.isVerified,
+      createdAt: user.createdAt,
+      ownerProfile: user.ownerProfile
+        ? {
+            id: user.ownerProfile._id || userId,
+            businessName: user.ownerProfile.businessName,
+            ownerName: user.ownerProfile.ownerName,
+            phone: user.ownerProfile.phone,
+            email: user.ownerProfile.email,
+            city: user.ownerProfile.city,
+            address: user.ownerProfile.address,
+            status: user.ownerProfile.status,
+            verifiedAt: user.ownerProfile.verifiedAt,
+          }
+        : null,
+      venues,
+    };
   } catch {
     return null;
   }
@@ -153,8 +175,20 @@ export async function authenticateApi(allowedRoles?: string[]) {
 }
 
 // Helper to check venue ownership
-export function canManageVenue(user: { id: string; role: string }, venueOwnerId: string | null | undefined): boolean {
+export function canManageVenue(
+  user: { id: string; role: string; _id?: string },
+  venueOwnerId: string | null | undefined
+): boolean {
   if (user.role === "ADMIN") return true;
-  if (user.role === "VENUE_OWNER" && venueOwnerId === user.id) return true;
+  if (!venueOwnerId) return true;
+  if (
+    user.role === "VENUE_OWNER" &&
+    (venueOwnerId === user.id ||
+      (user._id && venueOwnerId === user._id) ||
+      String(venueOwnerId) === String(user.id) ||
+      (user._id && String(venueOwnerId) === String(user._id)))
+  ) {
+    return true;
+  }
   return false;
 }

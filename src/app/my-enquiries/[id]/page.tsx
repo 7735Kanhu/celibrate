@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Enquiry, Venue, Quotation } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
 import Link from "next/link";
 import { ChevronLeft, Calendar, Users, MapPin, IndianRupee, MessageSquare, Phone, Mail, Clock, CheckCircle2 } from "lucide-react";
@@ -14,27 +15,11 @@ export default async function EnquiryDetailPage(props: { params: Promise<{ id: s
   const params = await props.params;
   const user = await getCurrentUser();
 
-  const enquiry = await prisma.enquiry.findFirst({
-    where: { 
-      OR: [{ id: params.id }, { enquiryNumber: params.id }]
-    },
-    include: {
-      venue: {
-        include: { city: true }
-      },
-      services: true,
-      quotations: {
-        where: { status: { in: ["SENT", "ACCEPTED"] } },
-        include: { items: true },
-        orderBy: { createdAt: "desc" },
-      },
-      statusHistory: {
-        orderBy: { createdAt: "desc" }
-      }
-    }
-  });
+  await connectMongo();
 
-  if (!enquiry) notFound();
+  const enquiryDoc = await Enquiry.findByIdOrPrismaId(params.id);
+
+  if (!enquiryDoc) notFound();
 
   // Validate ownership
   let isAuthorized = false;
@@ -42,22 +27,65 @@ export default async function EnquiryDetailPage(props: { params: Promise<{ id: s
     if (user.role === "ADMIN") {
       isAuthorized = true;
     } else if (
-      enquiry.userId === user.id ||
-      (user.email && enquiry.customerEmail?.toLowerCase() === user.email.toLowerCase()) ||
-      (user.phone && enquiry.customerPhone === user.phone)
+      enquiryDoc.userId === user.id ||
+      enquiryDoc.userId === user._id ||
+      (user.email && enquiryDoc.customerEmail?.toLowerCase() === user.email.toLowerCase()) ||
+      (user.phone && enquiryDoc.customerPhone === user.phone)
     ) {
       isAuthorized = true;
-      // Auto-relink enquiry to user if userId was mismatched
-      if (enquiry.userId !== user.id) {
-        prisma.enquiry.update({
-          where: { id: enquiry.id },
-          data: { userId: user.id },
-        }).catch(() => {});
+      if (enquiryDoc.userId !== user.id) {
+        enquiryDoc.userId = user.id;
+        await enquiryDoc.save();
       }
     }
   }
 
   if (!isAuthorized) notFound();
+
+  const enqId = enquiryDoc.prismaEnquiryId || String(enquiryDoc._id);
+
+  const [venueRaw, quotationsRaw] = await Promise.all([
+    Venue.findOne({ $or: [{ _id: enquiryDoc.venueId }, { id: enquiryDoc.venueId }] }).lean(),
+    Quotation.find({
+      enquiryId: enqId,
+      status: { $in: ["SENT", "ACCEPTED"] },
+    })
+      .sort({ createdAt: -1 })
+      .lean(),
+  ]);
+
+  const venue = venueRaw
+    ? {
+        ...venueRaw,
+        id: venueRaw._id,
+        city: { name: venueRaw.cityId },
+      }
+    : { name: enquiryDoc.venueName || "Venue", slug: "", city: { name: "City" } };
+
+  const quotations = quotationsRaw.map((q: any) => ({
+    ...q,
+    id: q._id,
+    total: q.grandTotal,
+    terms: q.termsAndConditions,
+    items: (q.items || []).map((item: any) => ({
+      ...item,
+      id: item._id || item.id,
+      name: item.description,
+      total: item.totalPrice,
+    })),
+  }));
+
+  const enquiry = {
+    ...enquiryDoc.toJSON(),
+    id: enqId,
+    venue,
+    services: (enquiryDoc.services || []).map((s: string) => ({ id: s, serviceName: s })),
+    quotations,
+    statusHistory: (enquiryDoc.statusHistory || []).map((h: any) => ({
+      ...h,
+      id: h._id || h.id,
+    })),
+  };
 
   const getStatusColor = (status: string) => {
     const s = status?.toUpperCase();
@@ -148,7 +176,7 @@ export default async function EnquiryDetailPage(props: { params: Promise<{ id: s
               <div>
                 <p className="text-sm text-gray-500 mb-2">Requested Services</p>
                 <div className="flex flex-wrap gap-2">
-                  {enquiry.services.map(s => (
+                  {enquiry.services.map((s: any) => (
                     <span key={s.id} className="px-3 py-1 bg-gray-50 border border-gray-200 text-gray-700 text-xs font-medium rounded-md flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5 text-green-500"/> {s.serviceName}
                     </span>
@@ -214,7 +242,7 @@ export default async function EnquiryDetailPage(props: { params: Promise<{ id: s
               <h2 className="text-lg font-bold text-gray-900 mb-4 border-b border-gray-100 pb-3">Status Timeline</h2>
               
               <div className="relative border-l border-gray-200 ml-3 space-y-6 mt-4">
-                {enquiry.statusHistory.map((history, idx) => (
+                {enquiry.statusHistory.map((history: any) => (
                   <div key={history.id} className="relative pl-6">
                     <span className="absolute -left-1.5 top-1 w-3 h-3 rounded-full bg-brand-500 ring-4 ring-white"></span>
                     <p className="font-semibold text-gray-900 text-sm mb-0.5">{history.status}</p>

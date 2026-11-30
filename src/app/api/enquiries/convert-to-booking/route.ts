@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Enquiry, Venue, Quotation } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
 import { convertOrDirectBooking } from "@/lib/bookingService";
 
@@ -15,6 +16,8 @@ export async function POST(request: Request) {
         { status: 403 }
       );
     }
+
+    await connectMongo();
 
     const body = await request.json();
     const {
@@ -35,10 +38,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const enquiry = await prisma.enquiry.findUnique({
-      where: { id: enquiryId },
-      include: { venue: true, quotations: { where: { status: "ACCEPTED" }, take: 1 } },
-    });
+    const enquiry = await Enquiry.findByIdOrPrismaId(enquiryId);
 
     if (!enquiry) {
       return NextResponse.json(
@@ -47,19 +47,26 @@ export async function POST(request: Request) {
       );
     }
 
+    const enqId = enquiry.prismaEnquiryId || String(enquiry._id);
+
+    const [venue, quotations] = await Promise.all([
+      Venue.findOne({ $or: [{ _id: enquiry.venueId }, { id: enquiry.venueId }] }).lean(),
+      Quotation.find({ enquiryId: enqId, status: "ACCEPTED" }).limit(1).lean(),
+    ]);
+
     // Determine final total amount
     let finalTotal = Number(totalAmount);
     if (!finalTotal || isNaN(finalTotal)) {
-      if (enquiry.quotations.length > 0) {
-        finalTotal = enquiry.quotations[0].total;
+      if (quotations.length > 0) {
+        finalTotal = quotations[0].grandTotal || quotations[0].total || 50000;
       } else {
-        finalTotal = enquiry.venue.startingPrice;
+        finalTotal = venue?.rentPerDay || 50000;
       }
     }
 
     const booking = await convertOrDirectBooking({
-      enquiryId: enquiry.id,
-      quotationId: quotationId || enquiry.quotations[0]?.id,
+      enquiryId: enqId,
+      quotationId: quotationId || (quotations[0] ? quotations[0]._id : undefined),
       venueId: enquiry.venueId,
       customerId: enquiry.userId || undefined,
       customerName: enquiry.customerName,
@@ -86,7 +93,7 @@ export async function POST(request: Request) {
     });
   } catch (error: any) {
     console.error("POST /api/enquiries/convert-to-booking error:", error);
-    if (error.message.includes("already booked")) {
+    if (error.message?.includes("already booked")) {
       return NextResponse.json(
         { success: false, error: { code: "DOUBLE_BOOKING_CONFLICT", message: error.message } },
         { status: 409 }

@@ -1,18 +1,21 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { User, Enquiry } from "@/models";
 import { RegisterSchema } from "@/lib/validations";
 import bcrypt from "bcryptjs";
 import { signToken } from "@/lib/auth";
 import { cookies } from "next/headers";
+import crypto from "crypto";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const validatedData = RegisterSchema.parse(body);
 
-    const existingUser = await prisma.user.findUnique({
-      where: { email: validatedData.email },
-    });
+    await connectMongo();
+    const normalizedEmail = validatedData.email.toLowerCase().trim();
+
+    const existingUser = await User.findOne({ email: normalizedEmail });
 
     if (existingUser) {
       return NextResponse.json(
@@ -22,57 +25,43 @@ export async function POST(request: Request) {
     }
 
     const hashedPassword = await bcrypt.hash(validatedData.password, 10);
+    const userId = crypto.randomUUID();
 
-    const user = await prisma.user.create({
-      data: {
-        name: validatedData.name,
-        email: validatedData.email,
-        phone: validatedData.phone,
-        password: hashedPassword,
-        city: validatedData.city,
-      },
+    const user = await User.create({
+      _id: userId,
+      prismaId: userId,
+      name: validatedData.name,
+      email: normalizedEmail,
+      phone: validatedData.phone,
+      password: hashedPassword,
+      city: validatedData.city,
+      role: "CUSTOMER",
+      isActive: true,
+      isVerified: true,
     });
-
-    // Also persist user to MongoDB
-    try {
-      const { syncUserToMongo } = await import("@/lib/mongodb");
-      await syncUserToMongo({
-        name: user.name,
-        email: user.email,
-        password: hashedPassword,
-        phone: user.phone,
-        city: user.city,
-        role: user.role,
-        prismaId: user.id,
-        isActive: user.isActive,
-        isVerified: user.isVerified,
-      });
-    } catch (mongoErr: any) {
-      console.warn("[MongoDB] Register sync warning:", mongoErr.message);
-    }
 
     // Link any previous enquiries matching email or phone
     try {
       const linkConditions: any[] = [
         { customerEmail: user.email },
-        { customerEmail: user.email.toLowerCase() },
+        { customerEmail: normalizedEmail },
       ];
       if (user.phone) {
         linkConditions.push({ customerPhone: user.phone });
       }
-      await prisma.enquiry.updateMany({
-        where: {
-          OR: linkConditions,
-          userId: { not: user.id },
+      await Enquiry.updateMany(
+        {
+          $or: linkConditions,
+          userId: { $ne: userId },
         },
-        data: { userId: user.id },
-      });
+        { $set: { userId } }
+      );
     } catch (linkErr) {
       console.warn("Failed to relink enquiries on registration:", linkErr);
     }
 
     const token = signToken({
-      userId: user.id,
+      userId,
       email: user.email,
       role: user.role,
     });
@@ -80,7 +69,7 @@ export async function POST(request: Request) {
     const cookieStore = await cookies();
     cookieStore.set("celibrate_token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: process.env.NODE_ENV === "production" && process.env.VERCEL === "1",
       sameSite: "lax",
       maxAge: 30 * 24 * 60 * 60, // 30 days
       path: "/",
@@ -89,7 +78,8 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: true,
-        user: { id: user.id, name: user.name, email: user.email },
+        token,
+        user: { id: userId, name: user.name, email: user.email },
         message: "Registration successful",
       },
       { status: 201 }

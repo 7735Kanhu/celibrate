@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { BookingPayment, Venue, Booking } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET(
@@ -10,24 +11,11 @@ export async function GET(
     const { id } = await params;
     const currentUser = await getCurrentUser();
 
-    const payment = await prisma.bookingPayment.findFirst({
-      where: {
-        OR: [{ id }, { receiptNumber: id }],
-      },
-      include: {
-        venue: {
-          include: {
-            city: true,
-            area: true,
-          },
-        },
-        booking: {
-          include: {
-            payments: { orderBy: { paymentDate: "asc" } },
-          },
-        },
-      },
-    });
+    await connectMongo();
+
+    const payment = await BookingPayment.findOne({
+      $or: [{ _id: id }, { receiptNumber: id }],
+    }).lean();
 
     if (!payment) {
       return NextResponse.json(
@@ -36,14 +24,38 @@ export async function GET(
       );
     }
 
-    if (currentUser?.role === "VENUE_OWNER" && payment.venue.ownerId !== currentUser.id) {
+    const [venue, booking, allPayments] = await Promise.all([
+      Venue.findOne({ $or: [{ _id: payment.venueId }, { id: payment.venueId }] }).lean(),
+      Booking.findOne({ _id: payment.bookingId }).lean(),
+      BookingPayment.find({ bookingId: payment.bookingId }).sort({ paymentDate: 1 }).lean(),
+    ]);
+
+    if (
+      currentUser?.role === "VENUE_OWNER" &&
+      venue &&
+      venue.ownerId !== currentUser.id &&
+      venue.ownerId !== currentUser._id
+    ) {
       return NextResponse.json(
         { success: false, error: { code: "FORBIDDEN", message: "Access denied" } },
         { status: 403 }
       );
     }
 
-    return NextResponse.json({ success: true, data: { payment } });
+    const formattedPayment = {
+      ...payment,
+      id: payment._id,
+      venue: venue ? { ...venue, id: venue._id, city: { name: venue.cityId } } : { name: "Venue" },
+      booking: booking
+        ? {
+            ...booking,
+            id: booking._id,
+            payments: allPayments.map((p: any) => ({ ...p, id: p._id })),
+          }
+        : null,
+    };
+
+    return NextResponse.json({ success: true, data: { payment: formattedPayment } });
   } catch (error) {
     console.error("GET /api/payments/[id] error:", error);
     return NextResponse.json(

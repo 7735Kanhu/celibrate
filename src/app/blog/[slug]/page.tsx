@@ -1,32 +1,33 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { BlogPost } from "@/models";
 import Image from "next/image";
 import Link from "next/link";
 import { Clock, ChevronLeft, Calendar } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 
+export const revalidate = 60;
+
 export async function generateMetadata(
   props: { params: Promise<{ slug: string }> }
 ): Promise<Metadata> {
   const params = await props.params;
-  const post = await prisma.blogPost.findUnique({
-    where: { slug: params.slug },
-  });
+  await connectMongo();
+  const post = await BlogPost.findOne({ slug: params.slug }).lean();
 
   if (!post) return { title: "Post Not Found" };
 
   return {
-    title: `${post.title} | Celibrate Blog`,
-    description: post.excerpt,
+    title: `${(post as any).title} | Celibrate Blog`,
+    description: (post as any).excerpt,
   };
 }
 
 export default async function BlogPostPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
-  const post = await prisma.blogPost.findUnique({
-    where: { slug: params.slug },
-  });
+  await connectMongo();
+  const post = await BlogPost.findOne({ slug: params.slug }).lean();
 
   if (!post) notFound();
 

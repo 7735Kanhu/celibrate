@@ -3,54 +3,93 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin, Users, CheckCircle, Heart, Star, Phone, MessageCircle, Info, Wind, Car, Zap, Coffee, Music, Building, Accessibility } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Venue, City, Review } from "@/models";
 import { formatPrice } from "@/lib/utils";
 import VenueCard from "@/components/ui/VenueCard";
 import VenueGallery from "@/components/venues/VenueGallery";
+
+export const revalidate = 60;
 
 export async function generateMetadata(
   props: { params: Promise<{ slug: string }> }
 ): Promise<Metadata> {
   const params = await props.params;
-  const venue = await prisma.venue.findUnique({
-    where: { slug: params.slug },
-    include: { city: true },
-  });
+  await connectMongo();
+  const venue = await Venue.findOne({ slug: params.slug }).lean();
 
   if (!venue) return { title: "Venue Not Found" };
 
+  const city = await City.findOne({ $or: [{ _id: (venue as any).cityId }, { slug: (venue as any).cityId }] }).lean();
+  const cityName = city?.name || (venue as any).cityName || (venue as any).cityId;
+
   return {
-    title: `${venue.name}, ${venue.city.name} | Celibrate`,
-    description: `Explore ${venue.name} in ${venue.city.name} for weddings, receptions, and events. View photos, capacity, amenities and send an enquiry.`,
+    title: `${(venue as any).name}, ${cityName} | Celibrate`,
+    description: `Explore ${(venue as any).name} in ${cityName} for weddings, receptions, and events. View photos, capacity, amenities and send an enquiry.`,
   };
 }
 
 export default async function VenueDetailPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
-  const venue = await prisma.venue.findUnique({
-    where: { slug: params.slug },
-    include: {
-      city: true,
-      area: true,
-      images: { orderBy: { sortOrder: "asc" } },
-      amenities: true,
-      packages: true,
-      reviews: { orderBy: { createdAt: "desc" }, take: 5 },
-    },
-  });
+  await connectMongo();
 
-  if (!venue) notFound();
+  const venueRaw: any = await Venue.findOne({ slug: params.slug }).lean();
 
-  // Fetch similar venues
-  const similarVenues = await prisma.venue.findMany({
-    where: {
-      id: { not: venue.id },
-      cityId: venue.cityId,
-      type: venue.type,
-    },
-    take: 4,
-    include: { city: true, images: true },
-  });
+  if (!venueRaw) notFound();
+
+  const [city, reviewsRaw, similarVenuesRaw] = await Promise.all([
+    City.findOne({ $or: [{ _id: venueRaw.cityId }, { slug: venueRaw.cityId }] }).lean(),
+    Review.find({ venueId: String(venueRaw._id), status: "APPROVED" }).sort({ createdAt: -1 }).limit(5).lean(),
+    Venue.find({
+      _id: { $ne: venueRaw._id },
+      cityId: venueRaw.cityId,
+    }).limit(4).lean(),
+  ]);
+
+  const matchingArea = city?.areas?.find((a: any) => a._id === venueRaw.areaId || a.id === venueRaw.areaId || a.slug === venueRaw.areaId);
+
+  const cityObj = city
+    ? { id: String(city._id), name: city.name, slug: city.slug }
+    : { id: venueRaw.cityId, name: venueRaw.cityName || venueRaw.cityId, slug: venueRaw.cityId };
+
+  const venue = {
+    ...venueRaw,
+    id: String(venueRaw._id),
+    city: cityObj,
+    area: matchingArea ? { id: String(matchingArea._id || matchingArea.id), name: matchingArea.name, slug: matchingArea.slug } : null,
+    images: (venueRaw.images || []).map((img: any) => ({
+      ...img,
+      id: String(img._id || img.id),
+      isPrimary: img.isCover || img.isPrimary,
+    })),
+    amenities: (venueRaw.amenities || []).map((am: any) => ({
+      ...am,
+      id: String(am._id || am.id),
+    })),
+    packages: (venueRaw.packages || []).map((pkg: any) => ({
+      ...pkg,
+      id: String(pkg._id || pkg.id),
+      includes: typeof pkg.includes === "string" ? pkg.includes : JSON.stringify(pkg.includes || []),
+    })),
+    reviews: reviewsRaw.map((r: any) => ({ ...r, id: String(r._id) })),
+    startingPrice: venueRaw.rentPerDay || (venueRaw.pricePerPlateVeg ? venueRaw.pricePerPlateVeg * 100 : 50000),
+    capacity: venueRaw.maxCapacity || venueRaw.capacity || 500,
+    type: venueRaw.venueType || venueRaw.type || "Banquet Hall",
+  };
+
+  const similarVenues = similarVenuesRaw.map((sim: any) => ({
+    ...sim,
+    id: String(sim._id),
+    type: sim.venueType || sim.type,
+    capacity: sim.maxCapacity || sim.capacity,
+    startingPrice: sim.rentPerDay || (sim.pricePerPlateVeg ? sim.pricePerPlateVeg * 100 : 50000),
+    city: cityObj,
+    images: (sim.images || []).map((img: any) => ({
+      ...img,
+      id: String(img._id || img.id),
+      isPrimary: img.isCover || img.isPrimary,
+    })),
+  }));
 
   const getAmenityIcon = (name: string) => {
     const n = name.toLowerCase();
@@ -165,7 +204,7 @@ export default async function VenueDetailPage(props: { params: Promise<{ slug: s
             <div className="bg-white p-6 md:p-8 rounded-2xl border border-gray-200 shadow-sm">
               <h2 className="text-2xl font-bold text-gray-900 mb-6">Amenities</h2>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-y-6 gap-x-4">
-                {venue.amenities.map(am => (
+                {venue.amenities.map((am: any) => (
                   <div key={am.id} className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-brand-50 flex items-center justify-center shrink-0">
                       {getAmenityIcon(am.name)}
@@ -180,7 +219,7 @@ export default async function VenueDetailPage(props: { params: Promise<{ slug: s
             <div className="bg-white p-6 md:p-8 rounded-2xl border border-gray-200 shadow-sm">
               <h2 className="text-2xl font-bold text-gray-900 mb-6">Venue Packages</h2>
               <div className="space-y-4 mb-6">
-                {venue.packages.map(pkg => {
+                {venue.packages.map((pkg: any) => {
                   let includes = [];
                   try { includes = JSON.parse(pkg.includes); } catch(e) {}
                   return (
@@ -262,7 +301,7 @@ export default async function VenueDetailPage(props: { params: Promise<{ slug: s
               </div>
               
               <div className="space-y-6">
-                {venue.reviews.map(review => (
+                {venue.reviews.map((review: any) => (
                   <div key={review.id} className="border-b border-gray-100 pb-6 last:border-0 last:pb-0">
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex items-center gap-3">
@@ -336,7 +375,7 @@ export default async function VenueDetailPage(props: { params: Promise<{ slug: s
         <div className="container mx-auto px-4 mt-20">
           <h2 className="text-3xl font-bold text-gray-900 mb-8">You May Also Like</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {similarVenues.map(simVenue => (
+            {similarVenues.map((simVenue: any) => (
               <VenueCard key={simVenue.id} venue={simVenue} />
             ))}
           </div>

@@ -1,5 +1,6 @@
 import { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Venue, City } from "@/models";
 import VenueFilters from "@/components/venues/VenueFilters";
 import VenueCard from "@/components/ui/VenueCard";
 import Link from "next/link";
@@ -11,65 +12,86 @@ export const metadata: Metadata = {
 
 export default async function VenuesPage(props: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const searchParams = await props.searchParams;
-  const { city, area, eventType, venueType, guestCapacity, minPrice, maxPrice, amenities, search, sort, page: pageStr } = searchParams;
+  const { city, area, venueType, guestCapacity, minPrice, maxPrice, amenities, search, sort, page: pageStr } = searchParams;
 
   const page = parseInt(pageStr || "1", 10);
   const limit = 12;
   const skip = (page - 1) * limit;
 
-  // Build Prisma where filter
-  const where: any = {};
+  await connectMongo();
 
-  if (city) where.city = { slug: { equals: city.toLowerCase() } };
-  if (area) where.area = { slug: { equals: area.toLowerCase() } };
-  if (venueType) where.type = { equals: venueType };
+  const query: any = { isArchived: { $ne: true } };
+
+  if (venueType) query.venueType = venueType;
   
   if (guestCapacity) {
     const cap = parseInt(guestCapacity, 10);
-    if (!isNaN(cap)) where.capacity = { gte: cap };
+    if (!isNaN(cap)) query.maxCapacity = { $gte: cap };
   }
   
   if (minPrice || maxPrice) {
-    where.startingPrice = {};
-    if (minPrice) where.startingPrice.gte = parseFloat(minPrice);
-    if (maxPrice) where.startingPrice.lte = parseFloat(maxPrice);
+    query.rentPerDay = {};
+    if (minPrice) query.rentPerDay.$gte = parseFloat(minPrice);
+    if (maxPrice) query.rentPerDay.$lte = parseFloat(maxPrice);
   }
   
   if (search) {
-    where.OR = [
-      { name: { contains: search } },
-      { description: { contains: search } },
-      { address: { contains: search } },
-    ];
+    const regex = new RegExp(search, "i");
+    query.$or = [{ name: regex }, { description: regex }, { address: regex }];
   }
   
   if (amenities) {
     const amenityList = amenities.split(",");
     if (amenityList.length > 0) {
-      where.amenities = { some: { name: { in: amenityList } } };
+      query["amenities.name"] = { $in: amenityList };
     }
   }
 
-  // Determine sorting order
-  let orderBy: any = { rating: "desc" };
-  if (sort === "price-low") orderBy = { startingPrice: "asc" };
-  else if (sort === "price-high") orderBy = { startingPrice: "desc" };
-  else if (sort === "popular") orderBy = { reviewCount: "desc" };
-  else if (sort === "newest") orderBy = { createdAt: "desc" };
+  const cities = await City.find().lean();
+  const cityMap: Record<string, any> = {};
+  cities.forEach((c: any) => {
+    cityMap[c._id] = c;
+    cityMap[c.slug] = c;
+    cityMap[c.name.toLowerCase()] = c;
+  });
 
-  const [venues, total] = await Promise.all([
-    prisma.venue.findMany({
-      where,
-      orderBy,
-      skip,
-      take: limit,
-      include: {
-        city: true,
-        images: { orderBy: { sortOrder: "asc" } },
-      },
-    }),
-    prisma.venue.count({ where }),
+  if (city) {
+    const matched = cityMap[city.toLowerCase()];
+    if (matched) query.cityId = matched._id;
+    else query.cityId = city;
+  }
+
+  if (area) {
+    query.areaId = area;
+  }
+
+  let sortOption: any = { rating: -1 };
+  if (sort === "price-low") sortOption = { rentPerDay: 1 };
+  else if (sort === "price-high") sortOption = { rentPerDay: -1 };
+  else if (sort === "popular") sortOption = { reviewCount: -1 };
+  else if (sort === "newest") sortOption = { createdAt: -1 };
+
+  const [rawVenues, total] = await Promise.all([
+    Venue.find(query).sort(sortOption).skip(skip).limit(limit).lean(),
+    Venue.countDocuments(query),
   ]);
+
+  const venues = rawVenues.map((v: any) => {
+    const c = cityMap[v.cityId] || { name: v.cityId, id: v.cityId };
+    return {
+      ...v,
+      id: v._id,
+      type: v.venueType,
+      capacity: v.maxCapacity,
+      startingPrice: v.rentPerDay || 50000,
+      city: { id: c._id || c.id || v.cityId, name: c.name || v.cityId },
+      images: (v.images || []).map((img: any) => ({
+        ...img,
+        id: img._id,
+        isPrimary: img.isCover,
+      })),
+    };
+  });
 
   const totalPages = Math.ceil(total / limit);
 
@@ -91,7 +113,6 @@ export default async function VenuesPage(props: { searchParams: Promise<{ [key: 
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Left Sidebar - Filters */}
           <div className="w-full lg:w-1/4">
-            {/* Mobile filter button could go here */}
             <div className="hidden lg:block">
               <VenueFilters />
             </div>
@@ -102,9 +123,7 @@ export default async function VenuesPage(props: { searchParams: Promise<{ [key: 
             {/* Active filters & Sort */}
             <div className="bg-white p-4 rounded-xl border border-gray-200 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-2">
-                {/* Simulated active filter badges based on search params */}
                 {city && <span className="px-3 py-1 bg-brand-50 text-brand-600 text-xs font-semibold rounded-full border border-brand-100">{city}</span>}
-                {eventType && <span className="px-3 py-1 bg-brand-50 text-brand-600 text-xs font-semibold rounded-full border border-brand-100">{eventType}</span>}
                 {venueType && <span className="px-3 py-1 bg-brand-50 text-brand-600 text-xs font-semibold rounded-full border border-brand-100">{venueType}</span>}
                 {guestCapacity && <span className="px-3 py-1 bg-brand-50 text-brand-600 text-xs font-semibold rounded-full border border-brand-100">{guestCapacity}+ Guests</span>}
               </div>
@@ -123,7 +142,7 @@ export default async function VenuesPage(props: { searchParams: Promise<{ [key: 
             {/* Venues Grid */}
             {venues.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {venues.map((venue) => (
+                {venues.map((venue: any) => (
                   <VenueCard key={venue.id} venue={venue} />
                 ))}
               </div>

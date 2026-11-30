@@ -1,5 +1,6 @@
 import { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Enquiry, Venue } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
 import Link from "next/link";
 import Image from "next/image";
@@ -37,30 +38,10 @@ export default async function MyEnquiriesPage() {
     );
   }
 
-  // If customer is logged in, link any matching enquiries by email or phone to this user
-  try {
-    const linkConditions: any[] = [];
-    if (user.email) {
-      linkConditions.push({ customerEmail: user.email.trim() });
-      linkConditions.push({ customerEmail: user.email.trim().toLowerCase() });
-    }
-    if (user.phone) {
-      linkConditions.push({ customerPhone: user.phone.trim() });
-    }
-    if (linkConditions.length > 0) {
-      await prisma.enquiry.updateMany({
-        where: {
-          OR: linkConditions,
-          userId: { not: user.id },
-        },
-        data: { userId: user.id },
-      });
-    }
-  } catch (err) {
-    console.warn("Auto-linking customer enquiries warning:", err);
-  }
+  await connectMongo();
 
   const userConditions: any[] = [{ userId: user.id }];
+  if (user._id) userConditions.push({ userId: user._id });
   if (user.email) {
     userConditions.push({ customerEmail: user.email.trim() });
     userConditions.push({ customerEmail: user.email.trim().toLowerCase() });
@@ -68,19 +49,36 @@ export default async function MyEnquiriesPage() {
   if (user.phone) {
     userConditions.push({ customerPhone: user.phone.trim() });
   }
-  const where = { OR: userConditions };
 
-  const enquiries = await prisma.enquiry.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    include: {
-      venue: {
-        include: {
-          city: true,
-          images: true,
-        },
-      },
-    },
+  const rawEnquiries = await Enquiry.find({ $or: userConditions })
+    .sort({ createdAt: -1 })
+    .lean();
+
+  const venueIds = rawEnquiries.map((e: any) => e.venueId);
+  const venues = await Venue.find({ _id: { $in: venueIds } }).lean();
+  const venueMap: Record<string, any> = {};
+  venues.forEach((v: any) => {
+    venueMap[v._id] = v;
+  });
+
+  const enquiries = rawEnquiries.map((e: any) => {
+    const v = venueMap[e.venueId];
+    return {
+      ...e,
+      id: e.prismaEnquiryId || String(e._id),
+      venue: v
+        ? {
+            ...v,
+            id: v._id,
+            city: { name: v.cityId },
+            images: (v.images || []).map((img: any) => ({
+              ...img,
+              id: img._id,
+              isPrimary: img.isCover,
+            })),
+          }
+        : { name: e.venueName || "Venue", city: { name: "City" }, images: [] },
+    };
   });
 
   const getStatusColor = (status: string) => {
@@ -128,7 +126,7 @@ export default async function MyEnquiriesPage() {
                   <div className="w-full md:w-48 h-32 md:h-auto rounded-xl overflow-hidden relative shrink-0 bg-gray-100">
                     <Image 
                       src={
-                        enquiry.venue?.images?.find((img) => img.isPrimary)?.url ||
+                        enquiry.venue?.images?.find((img: any) => img.isPrimary)?.url ||
                         enquiry.venue?.images?.[0]?.url ||
                         "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=800"
                       } 

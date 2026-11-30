@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { User, Venue, Notification, AuditLog } from "@/models";
 import { authenticateApi } from "@/lib/auth";
+import mongoose from "mongoose";
+import crypto from "crypto";
 
 export async function PATCH(
   request: Request,
@@ -10,16 +13,24 @@ export async function PATCH(
     const auth = await authenticateApi(["ADMIN"]);
     if (!auth.authenticated) return auth.errorResponse!;
 
+    await connectMongo();
+
     const { id } = await params;
     const body = await request.json();
     const { status } = body; // APPROVED, REJECTED, SUSPENDED, PENDING_APPROVAL
 
-    const profile = await prisma.venueOwnerProfile.findUnique({
-      where: { id },
-      include: { user: true },
-    });
+    const conditions: any[] = [
+      { "ownerProfile._id": id },
+      { prismaId: id },
+      { _id: id },
+    ];
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      conditions.push({ _id: new mongoose.Types.ObjectId(id) });
+    }
 
-    if (!profile) {
+    const user = await User.findOne({ $or: conditions });
+
+    if (!user) {
       return NextResponse.json(
         { success: false, error: { code: "NOT_FOUND", message: "Venue Owner not found" } },
         { status: 404 }
@@ -29,61 +40,68 @@ export async function PATCH(
     const isApproving = status === "APPROVED";
     const isSuspending = status === "SUSPENDED";
 
-    const updatedProfile = await prisma.$transaction(async (tx) => {
-      const p = await tx.venueOwnerProfile.update({
-        where: { id },
-        data: {
-          status,
-          verifiedAt: isApproving ? new Date() : profile.verifiedAt,
-        },
-      });
+    const oldStatus = user.ownerProfile?.status || "PENDING_APPROVAL";
 
-      // Update associated user status
-      await tx.user.update({
-        where: { id: profile.userId },
-        data: {
-          isActive: !isSuspending,
-          isVerified: isApproving,
-        },
-      });
-
-      // If approved, also approve the owner's pending venues
+    if (!user.ownerProfile) {
+      user.ownerProfile = {
+        _id: crypto.randomUUID(),
+        id: crypto.randomUUID(),
+        businessName: user.name,
+        ownerName: user.name,
+        phone: user.phone || "",
+        email: user.email,
+        city: user.city || "",
+        status,
+        verifiedAt: isApproving ? new Date() : null,
+      } as any;
+    } else {
+      user.ownerProfile.status = status;
       if (isApproving) {
-        await tx.venue.updateMany({
-          where: { ownerId: profile.userId, status: "PENDING" },
-          data: { status: "APPROVED", isVerified: true },
-        });
-
-        await tx.notification.create({
-          data: {
-            userId: profile.userId,
-            role: "VENUE_OWNER",
-            title: "Account Approved!",
-            message: "Congratulations! Your Celibrate venue owner account has been verified and approved. You can now publish and manage your venues.",
-            link: "/owner/dashboard",
-          },
-        });
+        user.ownerProfile.verifiedAt = new Date();
       }
+    }
 
-      await tx.auditLog.create({
-        data: {
-          userId: auth.user!.id,
-          userName: auth.user!.name,
-          userRole: "ADMIN",
-          action: `OWNER_${status}`,
-          entity: "VenueOwnerProfile",
-          entityId: id,
-          oldValue: profile.status,
-          newValue: status,
+    user.isActive = !isSuspending;
+    user.isVerified = isApproving;
+    await user.save();
+
+    const userId = (user.prismaId as string) || String(user._id);
+
+    // If approved, approve pending venues
+    if (isApproving) {
+      await Venue.updateMany(
+        {
+          ownerId: { $in: [userId, user.prismaId, String(user._id)].filter(Boolean) as string[] },
+          status: "PENDING",
         },
-      });
+        { $set: { status: "APPROVED", isVerified: true } }
+      );
 
-      return p;
+      await Notification.create({
+        _id: crypto.randomUUID(),
+        userId,
+        role: "VENUE_OWNER",
+        title: "Account Approved!",
+        message: "Congratulations! Your Celibrate venue owner account has been verified and approved. You can now publish and manage your venues.",
+        link: "/owner/dashboard",
+      });
+    }
+
+    await AuditLog.create({
+      _id: crypto.randomUUID(),
+      userId: auth.user!.id,
+      userName: auth.user!.name,
+      userRole: "ADMIN",
+      action: `OWNER_${status}`,
+      entity: "VenueOwnerProfile",
+      entityId: id,
+      oldValue: oldStatus,
+      newValue: status,
     });
 
     return NextResponse.json({
       success: true,
-      data: { owner: updatedProfile },
+      data: { owner: user.ownerProfile },
       message: `Owner account has been set to ${status}`,
     });
   } catch (error) {

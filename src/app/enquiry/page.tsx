@@ -1,6 +1,9 @@
 import { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Venue, EventCategory, City } from "@/models";
 import EnquiryForm from "@/components/enquiry/EnquiryForm";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Send Enquiry | Celibrate",
@@ -12,17 +15,28 @@ export default async function EnquiryPage(props: { searchParams: Promise<{ venue
   const initialVenueId = searchParams.venueId;
   const selectedPackage = searchParams.package;
 
+  await connectMongo();
+
   // Fetch data for dropdowns
-  const [venues, eventCategories] = await Promise.all([
-    prisma.venue.findMany({
-      select: { id: true, name: true, type: true, city: { select: { name: true } } },
-      orderBy: { name: "asc" },
-    }),
-    prisma.eventCategory.findMany({
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
-    }),
+  const [venuesRaw, eventCategoriesRaw, cities] = await Promise.all([
+    Venue.find().sort({ name: 1 }).lean(),
+    EventCategory.find().sort({ name: 1 }).lean(),
+    City.find().lean(),
   ]);
+
+  const cityMap = Object.fromEntries(cities.map((c: any) => [String(c._id), c.name]));
+
+  const venues = venuesRaw.map((v: any) => ({
+    id: String(v._id),
+    name: v.name,
+    type: v.venueType || v.type,
+    city: { name: v.cityName || cityMap[v.cityId] || v.cityId },
+  }));
+
+  const eventCategories = eventCategoriesRaw.map((cat: any) => ({
+    id: String(cat._id),
+    name: cat.name,
+  }));
 
   return (
     <div className="bg-gray-50 min-h-screen py-12 md:py-20">

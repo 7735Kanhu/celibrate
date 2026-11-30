@@ -1,5 +1,6 @@
-import { prisma } from "../src/lib/prisma";
 import { signToken } from "../src/lib/auth";
+import { connectMongo } from "../src/lib/mongodb";
+import { User } from "../src/models";
 
 class CDP {
   private ws!: WebSocket;
@@ -57,18 +58,15 @@ async function runLiveDemo() {
   await cdp.send("Page.enable");
   await cdp.send("Network.enable");
 
+  await connectMongo();
   // Get Owner and Customer tokens
-  const ownerUser = await prisma.user.findUnique({
-    where: { email: "owner@celibrate.demo" },
-  });
+  const ownerUser: any = await User.findOne({ email: "owner@celibrate.demo" }).lean();
   if (!ownerUser) throw new Error("Owner user not found!");
 
-  const customerUser = await prisma.user.findFirst({
-    where: { role: "CUSTOMER" },
-  });
+  const customerUser: any = await User.findOne({ role: "CUSTOMER" }).lean();
 
   const ownerToken = signToken({
-    userId: ownerUser.id,
+    userId: ownerUser.prismaId || String(ownerUser._id),
     email: ownerUser.email,
     role: "VENUE_OWNER",
   });

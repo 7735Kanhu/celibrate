@@ -1,0 +1,4274 @@
+{
+  "User": [
+    {
+      "id": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "email": "admin@celibrate.demo",
+      "password": "$2b$10$lyFyz3n.B5vFh8XDgxUCSevxQ605e7kkXlUDHSgQ8f18wIOsGp3L.",
+      "name": "Celibrate Platform Admin",
+      "phone": "+91 98765 00001",
+      "city": "Bhubaneswar",
+      "role": "ADMIN",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1791209048661,
+      "updatedAt": 1791209048661
+    },
+    {
+      "id": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "email": "owner@celibrate.demo",
+      "password": "$2b$10$RrgIRyfWfCPTs/c.GQArl.mftyhre6LL1LO.WmpiZ5mZOgdWcVX2K",
+      "name": "Rajesh Kumar",
+      "phone": "+91 98765 11111",
+      "city": "Bhubaneswar",
+      "role": "VENUE_OWNER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1791209048662,
+      "updatedAt": 1791209048662
+    },
+    {
+      "id": "768de085-ad1d-4bf8-aa80-978df819cee1",
+      "email": "suresh.palace@celibrate.demo",
+      "password": "$2b$10$RrgIRyfWfCPTs/c.GQArl.mftyhre6LL1LO.WmpiZ5mZOgdWcVX2K",
+      "name": "Suresh Mohapatra",
+      "phone": "+91 9894450087",
+      "city": "Bhubaneswar",
+      "role": "VENUE_OWNER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1791209048664,
+      "updatedAt": 1791209048664
+    },
+    {
+      "id": "a874148c-3ae7-400d-b67d-0d8dc6f90a50",
+      "email": "debabrata.mayfair@celibrate.demo",
+      "password": "$2b$10$RrgIRyfWfCPTs/c.GQArl.mftyhre6LL1LO.WmpiZ5mZOgdWcVX2K",
+      "name": "Debabrata Nayak",
+      "phone": "+91 9877045268",
+      "city": "Bhubaneswar",
+      "role": "VENUE_OWNER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1791209048665,
+      "updatedAt": 1791209048665
+    },
+    {
+      "id": "d5ab1c95-85e6-4fc7-a96a-3752c72ee00f",
+      "email": "ananya.swosti@celibrate.demo",
+      "password": "$2b$10$RrgIRyfWfCPTs/c.GQArl.mftyhre6LL1LO.WmpiZ5mZOgdWcVX2K",
+      "name": "Ananya Patnaik",
+      "phone": "+91 9832780956",
+      "city": "Bhubaneswar",
+      "role": "VENUE_OWNER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1791209048667,
+      "updatedAt": 1791209048667
+    },
+    {
+      "id": "b41e46a4-b1c9-4f34-9eb7-60ea4ecb0158",
+      "email": "pradeep.pride@celibrate.demo",
+      "password": "$2b$10$RrgIRyfWfCPTs/c.GQArl.mftyhre6LL1LO.WmpiZ5mZOgdWcVX2K",
+      "name": "Pradeep Jena",
+      "phone": "+91 9866082215",
+      "city": "Cuttack",
+      "role": "VENUE_OWNER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1791209048668,
+      "updatedAt": 1791209048668
+    },
+    {
+      "id": "afd5a1c7-4f31-45a0-89c7-83f50de59d9f",
+      "email": "bikash.cuttack@celibrate.demo",
+      "password": "$2b$10$RrgIRyfWfCPTs/c.GQArl.mftyhre6LL1LO.WmpiZ5mZOgdWcVX2K",
+      "name": "Bikash Choudhury",
+      "phone": "+91 9826897497",
+      "city": "Cuttack",
+      "role": "VENUE_OWNER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1791209048669,
+      "updatedAt": 1791209048669
+    },
+    {
+      "id": "7a065fd8-3d44-44bc-bfae-2f7db163431c",
+      "email": "manoj.puri@celibrate.demo",
+      "password": "$2b$10$RrgIRyfWfCPTs/c.GQArl.mftyhre6LL1LO.WmpiZ5mZOgdWcVX2K",
+      "name": "Manoj Mishra",
+      "phone": "+91 9890617249",
+      "city": "Puri",
+      "role": "VENUE_OWNER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1791209048670,
+      "updatedAt": 1791209048670
+    },
+    {
+      "id": "e63ead5a-d0b7-4d04-a980-3d29e65c9595",
+      "email": "soumya.rourkela@celibrate.demo",
+      "password": "$2b$10$RrgIRyfWfCPTs/c.GQArl.mftyhre6LL1LO.WmpiZ5mZOgdWcVX2K",
+      "name": "Soumya Das",
+      "phone": "+91 9890709538",
+      "city": "Rourkela",
+      "role": "VENUE_OWNER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1791209048671,
+      "updatedAt": 1791209048671
+    },
+    {
+      "id": "c8a89926-6cfb-4aa1-bf60-723a02ee93e8",
+      "email": "alok.pending@celibrate.demo",
+      "password": "$2b$10$RrgIRyfWfCPTs/c.GQArl.mftyhre6LL1LO.WmpiZ5mZOgdWcVX2K",
+      "name": "Alok Senapati",
+      "phone": "+91 9861382944",
+      "city": "Bhubaneswar",
+      "role": "VENUE_OWNER",
+      "avatar": null,
+      "isActive": 0,
+      "isVerified": 0,
+      "createdAt": 1791209048671,
+      "updatedAt": 1791209048671
+    },
+    {
+      "id": "b4628382-5972-4eaa-8515-27afc480c5ba",
+      "email": "pooja.suspended@celibrate.demo",
+      "password": "$2b$10$RrgIRyfWfCPTs/c.GQArl.mftyhre6LL1LO.WmpiZ5mZOgdWcVX2K",
+      "name": "Pooja Mohanty",
+      "phone": "+91 9881140634",
+      "city": "Cuttack",
+      "role": "VENUE_OWNER",
+      "avatar": null,
+      "isActive": 0,
+      "isVerified": 0,
+      "createdAt": 1791209048672,
+      "updatedAt": 1791209048672
+    },
+    {
+      "id": "f673c838-f501-46d4-ad60-4b17c53bc97f",
+      "email": "wehorahaf@mailinator.com",
+      "password": "$2b$10$uuLTIWvNWToErLQ78OzbsOmO9p.JTxvR96X2ZbnXeJATjkgwynFMC",
+      "name": "Trevor Lane",
+      "phone": "+1 (838) 587-4061",
+      "city": null,
+      "role": "CUSTOMER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1793358931737,
+      "updatedAt": 1793360804952
+    },
+    {
+      "id": "af1d1ec4-c817-496e-8275-fef7720ca346",
+      "email": "kanhu@gmail.com.com",
+      "password": "$2b$10$cwpiyPs52UsQQSxrM2JNDu.r0A6bIo0vG4QaShbqPS1nv5xLiGd1u",
+      "name": "Kanhu",
+      "phone": "7735432994",
+      "city": null,
+      "role": "CUSTOMER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1793361543627,
+      "updatedAt": 1793361543627
+    },
+    {
+      "id": "596f175d-5f3d-4ee1-8d09-3eee47168b75",
+      "email": "wiqaw@mailinator.com",
+      "password": "$2b$10$wH44KKIQTkAl5CwDJUuaVOO0c0pJh9FT9mqBsEhSKk6kYNHihupF.",
+      "name": "Kanhu Charan",
+      "phone": "7735432994",
+      "city": null,
+      "role": "CUSTOMER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1793364067727,
+      "updatedAt": 1793364067727
+    },
+    {
+      "id": "68f6bf17-50d3-43a4-9e4f-86b4cc94515f",
+      "email": "kanhu@gmail.com",
+      "password": "$2b$10$Bo9mTQL1/VGPqWu7.MA/SedrsAclc5pSzu8G.Cjf9cRBVU9oK21au",
+      "name": "kanhu",
+      "phone": "7735432994",
+      "city": null,
+      "role": "CUSTOMER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1793432144977,
+      "updatedAt": 1793432144977
+    },
+    {
+      "id": "8b61b818-14fc-4a73-a70f-fb0466b8e20b",
+      "email": "tapas@gmil.com",
+      "password": "$2b$10$jRODqFsW5Wp4TTcqrC8UTehwxr6FoYM1qw.1SazjNO4p.leDhF3L.",
+      "name": "Tapas Swain",
+      "phone": "8144263969",
+      "city": "Bhubaneswar",
+      "role": "VENUE_OWNER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 0,
+      "createdAt": 1793434510026,
+      "updatedAt": 1793434510026
+    },
+    {
+      "id": "ba0fb5c9-5e16-42fc-957c-12ab2950a288",
+      "email": "kanhu2551996@gmail.com",
+      "password": "$2b$10$exZDyNd4m2FOBt.gVyOQoe2jkzcF9K1FJMXXh0S7Q1/gVhb88fXPO",
+      "name": "Kanhu charan sahoo",
+      "phone": "08144263969",
+      "city": null,
+      "role": "CUSTOMER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1795764562024,
+      "updatedAt": 1795764562024
+    },
+    {
+      "id": "b98242ce-a850-4334-b251-45f11979a911",
+      "email": "customer.test.1795765338392@example.com",
+      "password": "$2b$10$ajnJRsdlJKWKF9.yJIJ8M.8U.0UKYjImYjlvBjKcqVTdNgpVYTp6i",
+      "name": "Deepak Mohanty",
+      "phone": "9876543219",
+      "city": null,
+      "role": "CUSTOMER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1795765343045,
+      "updatedAt": 1795765343045
+    },
+    {
+      "id": "86c7040d-bfd5-4e0c-b839-10911f0a9ab0",
+      "email": "customer.test.1795765430645@example.com",
+      "password": "$2b$10$DBxtDSdMBZdysSVwmxSj/ehF/EO/tmKbYEUy1eMHCALN47c8LSDMG",
+      "name": "Deepak Mohanty (Updated)",
+      "phone": "9876543219",
+      "city": "Cuttack",
+      "role": "CUSTOMER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1795765430798,
+      "updatedAt": 1795765435966
+    },
+    {
+      "id": "9a18739e-e513-4f3d-bb6f-74c20ecc43e0",
+      "email": "customer.test.1795765558659@example.com",
+      "password": "$2b$10$BM.Cqb1DODhz8nEJkurxveuAwGxIWIfu92R7i6.SRLUMo6xK1Suta",
+      "name": "Deepak Mohanty (Updated)",
+      "phone": "9876543219",
+      "city": "Cuttack",
+      "role": "CUSTOMER",
+      "avatar": null,
+      "isActive": 1,
+      "isVerified": 1,
+      "createdAt": 1795765558904,
+      "updatedAt": 1795765561260
+    }
+  ],
+  "VenueOwnerProfile": [
+    {
+      "id": "d6278dc2-e306-4d4c-bf6e-cdc917a0081a",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "businessName": "Royal Celebration Group",
+      "ownerName": "Rajesh Kumar",
+      "phone": "+91 98765 11111",
+      "email": "owner@celibrate.demo",
+      "city": "Bhubaneswar",
+      "address": "Plot 124, Near KIIT Square, Chandrasekharpur, Bhubaneswar",
+      "status": "APPROVED",
+      "verifiedAt": 1768003200000,
+      "createdAt": 1791209048663,
+      "updatedAt": 1791209048663
+    },
+    {
+      "id": "ba7fbfe6-aa91-4164-ba07-54cdadf62e1f",
+      "userId": "768de085-ad1d-4bf8-aa80-978df819cee1",
+      "businessName": "Grand Palace Banquets Pvt Ltd",
+      "ownerName": "Suresh Mohapatra",
+      "phone": "+91 9894450087",
+      "email": "suresh.palace@celibrate.demo",
+      "city": "Bhubaneswar",
+      "address": "Bhubaneswar Commercial Zone",
+      "status": "APPROVED",
+      "verifiedAt": 1771113600000,
+      "createdAt": 1791209048665,
+      "updatedAt": 1791209048665
+    },
+    {
+      "id": "6ef0d5e0-f160-4fe4-89e9-907911651aa6",
+      "userId": "a874148c-3ae7-400d-b67d-0d8dc6f90a50",
+      "businessName": "Mayfair Hospitality Group",
+      "ownerName": "Debabrata Nayak",
+      "phone": "+91 9877045268",
+      "email": "debabrata.mayfair@celibrate.demo",
+      "city": "Bhubaneswar",
+      "address": "Bhubaneswar Commercial Zone",
+      "status": "APPROVED",
+      "verifiedAt": 1771113600000,
+      "createdAt": 1791209048666,
+      "updatedAt": 1791209048666
+    },
+    {
+      "id": "fe801175-720d-42ef-bef6-da6424751938",
+      "userId": "d5ab1c95-85e6-4fc7-a96a-3752c72ee00f",
+      "businessName": "Swosti Venues & Resorts",
+      "ownerName": "Ananya Patnaik",
+      "phone": "+91 9832780956",
+      "email": "ananya.swosti@celibrate.demo",
+      "city": "Bhubaneswar",
+      "address": "Bhubaneswar Commercial Zone",
+      "status": "APPROVED",
+      "verifiedAt": 1771113600000,
+      "createdAt": 1791209048667,
+      "updatedAt": 1791209048667
+    },
+    {
+      "id": "23869705-7f60-498e-a7b9-adcb50c8a0af",
+      "userId": "b41e46a4-b1c9-4f34-9eb7-60ea4ecb0158",
+      "businessName": "Pride Conventions Cuttack",
+      "ownerName": "Pradeep Jena",
+      "phone": "+91 9866082215",
+      "email": "pradeep.pride@celibrate.demo",
+      "city": "Cuttack",
+      "address": "Cuttack Commercial Zone",
+      "status": "APPROVED",
+      "verifiedAt": 1771113600000,
+      "createdAt": 1791209048668,
+      "updatedAt": 1791209048668
+    },
+    {
+      "id": "5e77c91c-4cc3-4fc2-a7cc-1d8524f8db5f",
+      "userId": "afd5a1c7-4f31-45a0-89c7-83f50de59d9f",
+      "businessName": "Heritage Celebrations Ltd",
+      "ownerName": "Bikash Choudhury",
+      "phone": "+91 9826897497",
+      "email": "bikash.cuttack@celibrate.demo",
+      "city": "Cuttack",
+      "address": "Cuttack Commercial Zone",
+      "status": "APPROVED",
+      "verifiedAt": 1771113600000,
+      "createdAt": 1791209048669,
+      "updatedAt": 1791209048669
+    },
+    {
+      "id": "ddc9fdae-fce0-43a1-8531-cbeebe1115be",
+      "userId": "7a065fd8-3d44-44bc-bfae-2f7db163431c",
+      "businessName": "Sea Pearl Destination Resorts",
+      "ownerName": "Manoj Mishra",
+      "phone": "+91 9890617249",
+      "email": "manoj.puri@celibrate.demo",
+      "city": "Puri",
+      "address": "Puri Commercial Zone",
+      "status": "APPROVED",
+      "verifiedAt": 1771113600000,
+      "createdAt": 1791209048670,
+      "updatedAt": 1791209048670
+    },
+    {
+      "id": "362eb934-71eb-4910-8286-d5f526b1e9d3",
+      "userId": "e63ead5a-d0b7-4d04-a980-3d29e65c9595",
+      "businessName": "Steel City Banquets",
+      "ownerName": "Soumya Das",
+      "phone": "+91 9890709538",
+      "email": "soumya.rourkela@celibrate.demo",
+      "city": "Rourkela",
+      "address": "Rourkela Commercial Zone",
+      "status": "APPROVED",
+      "verifiedAt": 1771113600000,
+      "createdAt": 1791209048671,
+      "updatedAt": 1791209048671
+    },
+    {
+      "id": "e2037f3b-e5ca-48cf-801b-62bd96e4d416",
+      "userId": "c8a89926-6cfb-4aa1-bf60-723a02ee93e8",
+      "businessName": "Kalinga Royal Mandap",
+      "ownerName": "Alok Senapati",
+      "phone": "+91 9861382944",
+      "email": "alok.pending@celibrate.demo",
+      "city": "Bhubaneswar",
+      "address": "Bhubaneswar Commercial Zone",
+      "status": "PENDING_APPROVAL",
+      "verifiedAt": null,
+      "createdAt": 1791209048672,
+      "updatedAt": 1791209048672
+    },
+    {
+      "id": "3beca2b7-9d69-4338-8edc-cbfb897b6d30",
+      "userId": "b4628382-5972-4eaa-8515-27afc480c5ba",
+      "businessName": "Golden Leaf Lawns",
+      "ownerName": "Pooja Mohanty",
+      "phone": "+91 9881140634",
+      "email": "pooja.suspended@celibrate.demo",
+      "city": "Cuttack",
+      "address": "Cuttack Commercial Zone",
+      "status": "SUSPENDED",
+      "verifiedAt": null,
+      "createdAt": 1791209048673,
+      "updatedAt": 1791209048673
+    },
+    {
+      "id": "e7206f64-02e7-42f5-b37a-a5d6b4fdad91",
+      "userId": "8b61b818-14fc-4a73-a70f-fb0466b8e20b",
+      "businessName": "Rudyard Hensley",
+      "ownerName": "Tapas Swain",
+      "phone": "8144263969",
+      "email": "tapas@gmil.com",
+      "city": "Bhubaneswar",
+      "address": "Satyanagar",
+      "status": "PENDING_APPROVAL",
+      "verifiedAt": null,
+      "createdAt": 1793434510027,
+      "updatedAt": 1793434510027
+    }
+  ],
+  "City": [
+    {
+      "id": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "name": "Bhubaneswar",
+      "slug": "bhubaneswar",
+      "state": "Odisha",
+      "image": "https://images.unsplash.com/photo-1605649487212-47bdab064df7?q=80&w=1000",
+      "venueCount": 45,
+      "isPopular": 1,
+      "createdAt": 1791209048686
+    },
+    {
+      "id": "c4a9f648-0dd7-4eb2-94e5-eb04cf84b241",
+      "name": "Cuttack",
+      "slug": "cuttack",
+      "state": "Odisha",
+      "image": "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?q=80&w=1000",
+      "venueCount": 28,
+      "isPopular": 1,
+      "createdAt": 1791209048689
+    },
+    {
+      "id": "ae88847b-73e7-4f76-a9a6-b4b08f9be6e6",
+      "name": "Puri",
+      "slug": "puri",
+      "state": "Odisha",
+      "image": "https://images.unsplash.com/photo-1627894043065-45617894d510?q=80&w=1000",
+      "venueCount": 20,
+      "isPopular": 1,
+      "createdAt": 1791209048691
+    },
+    {
+      "id": "3a412e5a-1da0-4e07-8999-01a649701635",
+      "name": "Rourkela",
+      "slug": "rourkela",
+      "state": "Odisha",
+      "image": "https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1000",
+      "venueCount": 15,
+      "isPopular": 1,
+      "createdAt": 1791209048693
+    },
+    {
+      "id": "0d6b3a0f-e2c5-46eb-8eee-f8d8b5b5e669",
+      "name": "Berhampur",
+      "slug": "berhampur",
+      "state": "Odisha",
+      "image": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1000",
+      "venueCount": 12,
+      "isPopular": 0,
+      "createdAt": 1791209048694
+    },
+    {
+      "id": "f0eaadbe-f31f-44c3-9b29-263f8b726188",
+      "name": "Kolkata",
+      "slug": "kolkata",
+      "state": "West Bengal",
+      "image": "https://images.unsplash.com/photo-1558431382-27e303142255?q=80&w=1000",
+      "venueCount": 65,
+      "isPopular": 1,
+      "createdAt": 1791209048696
+    }
+  ],
+  "Area": [
+    {
+      "id": "0cca0aa9-b21d-4863-98ea-59f72f6821a3",
+      "name": "Chandrasekharpur",
+      "slug": "chandrasekharpur",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "createdAt": 1791209048686
+    },
+    {
+      "id": "a9203bb7-92d2-4ccd-8bcd-08d0a4d9ef7d",
+      "name": "Patia",
+      "slug": "patia",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "createdAt": 1791209048687
+    },
+    {
+      "id": "c888a5d7-269e-49b3-92ac-15ef435795af",
+      "name": "Saheed Nagar",
+      "slug": "saheed-nagar",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "createdAt": 1791209048687
+    },
+    {
+      "id": "7377a521-8c49-4f90-ae27-864b21b5a828",
+      "name": "Jayadev Vihar",
+      "slug": "jayadev-vihar",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "createdAt": 1791209048687
+    },
+    {
+      "id": "7ff41647-3c7c-44e7-8176-1d23fec5213f",
+      "name": "Nayapalli",
+      "slug": "nayapalli",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "createdAt": 1791209048688
+    },
+    {
+      "id": "7be08450-8636-41db-9f94-169be258ca31",
+      "name": "Khandagiri",
+      "slug": "khandagiri",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "createdAt": 1791209048688
+    },
+    {
+      "id": "2ead4616-286c-4e16-816f-97ee324557c7",
+      "name": "Mancheswar",
+      "slug": "mancheswar",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "createdAt": 1791209048689
+    },
+    {
+      "id": "80f40dd2-8709-4ab6-bce5-03e07ec4c202",
+      "name": "CDA Sector 9",
+      "slug": "cda-sector-9",
+      "cityId": "c4a9f648-0dd7-4eb2-94e5-eb04cf84b241",
+      "createdAt": 1791209048689
+    },
+    {
+      "id": "92d7de59-2d4c-49af-aaca-dbb0c477874e",
+      "name": "Link Road",
+      "slug": "link-road",
+      "cityId": "c4a9f648-0dd7-4eb2-94e5-eb04cf84b241",
+      "createdAt": 1791209048690
+    },
+    {
+      "id": "c4219391-e6d0-49c2-b0a6-e0b2c8c6bcdb",
+      "name": "Cantonment Road",
+      "slug": "cantonment-road",
+      "cityId": "c4a9f648-0dd7-4eb2-94e5-eb04cf84b241",
+      "createdAt": 1791209048690
+    },
+    {
+      "id": "1f473237-11ec-4b17-bc34-d6dbe417c0f1",
+      "name": "Badambadi",
+      "slug": "badambadi",
+      "cityId": "c4a9f648-0dd7-4eb2-94e5-eb04cf84b241",
+      "createdAt": 1791209048690
+    },
+    {
+      "id": "02cac94a-31aa-41d3-bd24-0c014dfba860",
+      "name": "VIP Road",
+      "slug": "vip-road",
+      "cityId": "ae88847b-73e7-4f76-a9a6-b4b08f9be6e6",
+      "createdAt": 1791209048691
+    },
+    {
+      "id": "076028cf-f576-46c9-a12d-cb11136bac88",
+      "name": "Marine Drive",
+      "slug": "marine-drive",
+      "cityId": "ae88847b-73e7-4f76-a9a6-b4b08f9be6e6",
+      "createdAt": 1791209048692
+    },
+    {
+      "id": "c6ad02b2-0715-4544-8a69-8fe3a87f47d5",
+      "name": "Grand Road",
+      "slug": "grand-road",
+      "cityId": "ae88847b-73e7-4f76-a9a6-b4b08f9be6e6",
+      "createdAt": 1791209048692
+    },
+    {
+      "id": "0f4b9d65-9cc4-49f3-8b9f-43b6bdd1071b",
+      "name": "Baliapanda",
+      "slug": "baliapanda",
+      "cityId": "ae88847b-73e7-4f76-a9a6-b4b08f9be6e6",
+      "createdAt": 1791209048692
+    },
+    {
+      "id": "d9ac0ab2-8749-4730-85d6-cb415e29723b",
+      "name": "Civil Township",
+      "slug": "civil-township",
+      "cityId": "3a412e5a-1da0-4e07-8999-01a649701635",
+      "createdAt": 1791209048693
+    },
+    {
+      "id": "c573bf4a-1a63-4aa8-af5f-a7c0a3c1bc9a",
+      "name": "Chhend Colony",
+      "slug": "chhend-colony",
+      "cityId": "3a412e5a-1da0-4e07-8999-01a649701635",
+      "createdAt": 1791209048693
+    },
+    {
+      "id": "aed171fa-86b7-40ca-b3f2-0af48f95a998",
+      "name": "Udit Nagar",
+      "slug": "udit-nagar",
+      "cityId": "3a412e5a-1da0-4e07-8999-01a649701635",
+      "createdAt": 1791209048694
+    },
+    {
+      "id": "bb21f9f9-664a-42fa-aaa1-6d5402c4bdf3",
+      "name": "Giri Road",
+      "slug": "giri-road",
+      "cityId": "0d6b3a0f-e2c5-46eb-8eee-f8d8b5b5e669",
+      "createdAt": 1791209048695
+    },
+    {
+      "id": "5f9e259a-b903-414d-a9b5-52da7fce85b1",
+      "name": "Courtpeta",
+      "slug": "courtpeta",
+      "cityId": "0d6b3a0f-e2c5-46eb-8eee-f8d8b5b5e669",
+      "createdAt": 1791209048695
+    },
+    {
+      "id": "e4ae3b91-4b92-4b40-800d-ddc4657b8357",
+      "name": "Engineering School Road",
+      "slug": "engineering-school-road",
+      "cityId": "0d6b3a0f-e2c5-46eb-8eee-f8d8b5b5e669",
+      "createdAt": 1791209048696
+    },
+    {
+      "id": "8107cc17-6d58-4d9c-9c9a-65e548b9f9e2",
+      "name": "Salt Lake",
+      "slug": "salt-lake",
+      "cityId": "f0eaadbe-f31f-44c3-9b29-263f8b726188",
+      "createdAt": 1791209048697
+    },
+    {
+      "id": "7ec79ca0-fe91-4839-9af5-ff7e83c872ad",
+      "name": "New Town",
+      "slug": "new-town",
+      "cityId": "f0eaadbe-f31f-44c3-9b29-263f8b726188",
+      "createdAt": 1791209048698
+    },
+    {
+      "id": "fccb76a9-5cec-4c4f-b2c9-eb127a78e241",
+      "name": "Park Street",
+      "slug": "park-street",
+      "cityId": "f0eaadbe-f31f-44c3-9b29-263f8b726188",
+      "createdAt": 1791209048698
+    },
+    {
+      "id": "934038b4-125a-4c21-80a3-f23f5c6e9c00",
+      "name": "EM Bypass",
+      "slug": "em-bypass",
+      "cityId": "f0eaadbe-f31f-44c3-9b29-263f8b726188",
+      "createdAt": 1791209048699
+    }
+  ],
+  "VenueCategory": [
+    {
+      "id": "73039cd5-90fd-49ad-a633-254408951f72",
+      "name": "Kalyan Mandap",
+      "slug": "kalyan-mandap",
+      "description": "Premium Kalyan Mandap options for celebrations"
+    },
+    {
+      "id": "74944236-7126-4f4b-b9e9-eb861763ccc3",
+      "name": "Banquet Hall",
+      "slug": "banquet-hall",
+      "description": "Premium Banquet Hall options for celebrations"
+    },
+    {
+      "id": "6abbabe0-614d-44f3-a534-37f25546f9be",
+      "name": "Hotel",
+      "slug": "hotel",
+      "description": "Premium Hotel options for celebrations"
+    },
+    {
+      "id": "bfe5637d-1dbb-45f9-8031-7b0e0e42af26",
+      "name": "Resort",
+      "slug": "resort",
+      "description": "Premium Resort options for celebrations"
+    },
+    {
+      "id": "c4caf43a-b7d5-4635-87ac-c6556aafff8c",
+      "name": "Lawn",
+      "slug": "lawn",
+      "description": "Premium Lawn options for celebrations"
+    },
+    {
+      "id": "f9fcb27d-ea21-4f08-b886-af7d1aedfed6",
+      "name": "Convention Centre",
+      "slug": "convention-centre",
+      "description": "Premium Convention Centre options for celebrations"
+    },
+    {
+      "id": "d7ee48cd-ada4-4b2f-b79f-fbb17204f7ed",
+      "name": "Party Hall",
+      "slug": "party-hall",
+      "description": "Premium Party Hall options for celebrations"
+    }
+  ],
+  "EventCategory": [
+    {
+      "id": "1e4bec67-534f-412b-8578-09d1859fc82c",
+      "name": "Wedding",
+      "slug": "wedding",
+      "description": "Beautiful venues for your special day with grand decor and dining",
+      "image": "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1000",
+      "icon": "Heart"
+    },
+    {
+      "id": "d6760eed-4c63-4bea-ae53-72b66e428d1d",
+      "name": "Birthday",
+      "slug": "birthday",
+      "description": "Vibrant party halls and venues for unforgettable birthday celebrations",
+      "image": "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?q=80&w=1000",
+      "icon": "Cake"
+    },
+    {
+      "id": "034a8a6d-1feb-4beb-b00c-d14296c7120f",
+      "name": "Engagement",
+      "slug": "engagement",
+      "description": "Elegant banquet spaces for ring ceremony and family gatherings",
+      "image": "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=1000",
+      "icon": "Sparkles"
+    },
+    {
+      "id": "9160a9c9-1099-4416-837b-c0e42911953f",
+      "name": "Reception",
+      "slug": "reception",
+      "description": "Grand reception halls with spacious stage, seating and catering options",
+      "image": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=1000",
+      "icon": "GlassWater"
+    },
+    {
+      "id": "76cf4b60-e875-4447-9198-25a5efa4e6c5",
+      "name": "Anniversary",
+      "slug": "anniversary",
+      "description": "Intimate and grand places to celebrate milestones of love",
+      "image": "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=1000",
+      "icon": "Award"
+    },
+    {
+      "id": "92020faf-15cc-461b-8849-856bb8017e18",
+      "name": "Corporate Event",
+      "slug": "corporate-event",
+      "description": "Professional venues with AV facilities for corporate dinners and meets",
+      "image": "https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=1000",
+      "icon": "Briefcase"
+    },
+    {
+      "id": "a99cabe3-572e-4335-b3f4-e201f21a60d4",
+      "name": "Conference",
+      "slug": "conference",
+      "description": "High-tech auditoriums and halls equipped for business conventions",
+      "image": "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=1000",
+      "icon": "Presentation"
+    },
+    {
+      "id": "9c9715c8-5307-427f-bfbf-622827f2f895",
+      "name": "Party",
+      "slug": "party",
+      "description": "Trendy party spaces, lawns and rooftops with DJ and lounge setup",
+      "image": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1000",
+      "icon": "Music"
+    },
+    {
+      "id": "5ce4367c-2948-428b-8c6f-371609837bb8",
+      "name": "Baby Shower",
+      "slug": "baby-shower",
+      "description": "Warm and cozy celebration spaces for welcoming the little one",
+      "image": "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=1000",
+      "icon": "Baby"
+    },
+    {
+      "id": "23a0ee29-7295-436f-8daa-81234a50158a",
+      "name": "Cultural Event",
+      "slug": "cultural-event",
+      "description": "Spacious convention centres for traditional, cultural and community functions",
+      "image": "https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1000",
+      "icon": "Users"
+    }
+  ],
+  "Venue": [
+    {
+      "id": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "ownerId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "name": "Royal Celebration Mandap",
+      "slug": "royal-celebration-mandap-bhubaneswar",
+      "type": "Kalyan Mandap",
+      "description": "Royal Celebration Mandap is a premier flagship wedding venue in Bhubaneswar. It features grand air-conditioned halls, majestic royal mandap stage, luxury bridal suites, and a dedicated dining zone.",
+      "address": "Plot 124, Near KIIT Square, Chandrasekharpur, Bhubaneswar, Odisha 751024",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "areaId": "0cca0aa9-b21d-4863-98ea-59f72f6821a3",
+      "rating": 4.8,
+      "reviewCount": 126,
+      "capacity": 500,
+      "indoorCap": 500,
+      "outdoorCap": 300,
+      "parkingCap": 100,
+      "roomCount": 10,
+      "startingPrice": 100000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 1,
+      "isArchived": 0,
+      "latitude": 20.36947249655233,
+      "longitude": 85.89214468591764,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048706,
+      "updatedAt": 1791209048706
+    },
+    {
+      "id": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "ownerId": "768de085-ad1d-4bf8-aa80-978df819cee1",
+      "name": "Grand Palace Banquet",
+      "slug": "grand-palace-banquet-bhubaneswar",
+      "type": "Banquet Hall",
+      "description": "Grand Palace Banquet in Patia offers sophisticated banquet space with ornate crystal chandeliers and centralized air conditioning.",
+      "address": "Patia Main Road, Near Infocity, Bhubaneswar, Odisha 751024",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "areaId": "a9203bb7-92d2-4ccd-8bcd-08d0a4d9ef7d",
+      "rating": 4.7,
+      "reviewCount": 98,
+      "capacity": 700,
+      "indoorCap": 700,
+      "outdoorCap": 200,
+      "parkingCap": 150,
+      "roomCount": 12,
+      "startingPrice": 125000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 1,
+      "isArchived": 0,
+      "latitude": 20.36651431717735,
+      "longitude": 85.84872484287513,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048713,
+      "updatedAt": 1791209048713
+    },
+    {
+      "id": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "ownerId": "a874148c-3ae7-400d-b67d-0d8dc6f90a50",
+      "name": "Mayfair Lagoon Convention",
+      "slug": "mayfair-lagoon-convention-bhubaneswar",
+      "type": "Hotel",
+      "description": "5-star luxury property with lush lagoon-side lawns and high-ceilinged pillarless banquet halls.",
+      "address": "8-B, Jayadev Vihar, Bhubaneswar, Odisha 751013",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "areaId": "7377a521-8c49-4f90-ae27-864b21b5a828",
+      "rating": 4.9,
+      "reviewCount": 215,
+      "capacity": 1200,
+      "indoorCap": 800,
+      "outdoorCap": 1200,
+      "parkingCap": 300,
+      "roomCount": 40,
+      "startingPrice": 350000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 1,
+      "isArchived": 0,
+      "latitude": 20.32918121280718,
+      "longitude": 85.92134672990437,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048719,
+      "updatedAt": 1791209048719
+    },
+    {
+      "id": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "ownerId": "d5ab1c95-85e6-4fc7-a96a-3752c72ee00f",
+      "name": "Swosti Premium Grand Ballroom",
+      "slug": "swosti-premium-grand-ballroom-bhubaneswar",
+      "type": "Hotel",
+      "description": "Renowned 5-star venue with state-of-the-art audiovisual setups, versatile partitions, and gourmet catering.",
+      "address": "P-1, Jayadev Vihar, Bhubaneswar, Odisha 751013",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "areaId": "7377a521-8c49-4f90-ae27-864b21b5a828",
+      "rating": 4.8,
+      "reviewCount": 174,
+      "capacity": 800,
+      "indoorCap": 800,
+      "outdoorCap": 300,
+      "parkingCap": 200,
+      "roomCount": 25,
+      "startingPrice": 200000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 1,
+      "isArchived": 0,
+      "latitude": 20.31495133989294,
+      "longitude": 85.89335883128201,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048726,
+      "updatedAt": 1791209048726
+    },
+    {
+      "id": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "ownerId": "b41e46a4-b1c9-4f34-9eb7-60ea4ecb0158",
+      "name": "Pride Convention Center",
+      "slug": "pride-convention-center-cuttack",
+      "type": "Convention Centre",
+      "description": "Massive air-conditioned convention center in CDA Cuttack designed for mega weddings and conventions.",
+      "address": "CDA Sector 9, Cuttack, Odisha 753014",
+      "cityId": "c4a9f648-0dd7-4eb2-94e5-eb04cf84b241",
+      "areaId": "80f40dd2-8709-4ab6-bce5-03e07ec4c202",
+      "rating": 4.8,
+      "reviewCount": 92,
+      "capacity": 1100,
+      "indoorCap": 1100,
+      "outdoorCap": 400,
+      "parkingCap": 200,
+      "roomCount": 14,
+      "startingPrice": 160000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 1,
+      "isArchived": 0,
+      "latitude": 20.34762903094445,
+      "longitude": 85.83270499778182,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048732,
+      "updatedAt": 1791209048732
+    },
+    {
+      "id": "d4baf497-f84e-4870-bc2b-ac96b3b997e0",
+      "ownerId": "7a065fd8-3d44-44bc-bfae-2f7db163431c",
+      "name": "Sea Pearl Beach Resort",
+      "slug": "sea-pearl-beach-resort-puri",
+      "type": "Resort",
+      "description": "Enchanting ocean-facing resort for destination beach weddings on Puri Marine Drive.",
+      "address": "Marine Drive Road, Near Lighthouse, Puri, Odisha 752001",
+      "cityId": "ae88847b-73e7-4f76-a9a6-b4b08f9be6e6",
+      "areaId": "076028cf-f576-46c9-a12d-cb11136bac88",
+      "rating": 4.9,
+      "reviewCount": 145,
+      "capacity": 900,
+      "indoorCap": 400,
+      "outdoorCap": 900,
+      "parkingCap": 150,
+      "roomCount": 30,
+      "startingPrice": 280000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 1,
+      "isArchived": 0,
+      "latitude": 20.30064130162773,
+      "longitude": 85.8288964150777,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048737,
+      "updatedAt": 1791209048737
+    },
+    {
+      "id": "f0922b7c-1512-456a-9f37-0d23daccb140",
+      "ownerId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "name": "Silver Oak Celebration Mandap",
+      "slug": "silver-oak-mandap-bhubaneswar",
+      "type": "Kalyan Mandap",
+      "description": "Affordable luxury kalyan mandap located in Nayapalli, operated by the Royal Celebration Group.",
+      "address": "VIP Road, Nayapalli, Bhubaneswar, Odisha 751012",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "areaId": "7ff41647-3c7c-44e7-8176-1d23fec5213f",
+      "rating": 4.6,
+      "reviewCount": 64,
+      "capacity": 400,
+      "indoorCap": 400,
+      "outdoorCap": 150,
+      "parkingCap": 80,
+      "roomCount": 8,
+      "startingPrice": 85000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": 20.37510320525557,
+      "longitude": 85.8339562510596,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048741,
+      "updatedAt": 1791209048741
+    },
+    {
+      "id": "605d829f-d52a-4fe4-97e4-9f76e78bad86",
+      "ownerId": "afd5a1c7-4f31-45a0-89c7-83f50de59d9f",
+      "name": "Heritage Garden Lawns",
+      "slug": "heritage-garden-lawns-cuttack",
+      "type": "Lawn",
+      "description": "Sprawling manicured open-air lawns with vintage colonial aesthetic.",
+      "address": "Cantonment Road, Cuttack, Odisha 753001",
+      "cityId": "c4a9f648-0dd7-4eb2-94e5-eb04cf84b241",
+      "areaId": "c4219391-e6d0-49c2-b0a6-e0b2c8c6bcdb",
+      "rating": 4.7,
+      "reviewCount": 77,
+      "capacity": 1000,
+      "indoorCap": 300,
+      "outdoorCap": 1000,
+      "parkingCap": 250,
+      "roomCount": 10,
+      "startingPrice": 140000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": 20.32923903712046,
+      "longitude": 85.83596822313508,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048746,
+      "updatedAt": 1791209048746
+    },
+    {
+      "id": "5bdbdaae-6458-4345-8747-391b86f5d18b",
+      "ownerId": "e63ead5a-d0b7-4d04-a980-3d29e65c9595",
+      "name": "Steel City Banquet Hall",
+      "slug": "steel-city-banquet-rourkela",
+      "type": "Banquet Hall",
+      "description": "Modern wedding and corporate banquet in Rourkela Civil Township.",
+      "address": "Civil Township, Rourkela, Odisha 769004",
+      "cityId": "3a412e5a-1da0-4e07-8999-01a649701635",
+      "areaId": "d9ac0ab2-8749-4730-85d6-cb415e29723b",
+      "rating": 4.6,
+      "reviewCount": 54,
+      "capacity": 600,
+      "indoorCap": 600,
+      "outdoorCap": 200,
+      "parkingCap": 120,
+      "roomCount": 8,
+      "startingPrice": 90000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": 20.33057528442224,
+      "longitude": 85.84215182456482,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048750,
+      "updatedAt": 1791209048750
+    },
+    {
+      "id": "789162af-fea0-4780-8a76-524d8138bd17",
+      "ownerId": "c8a89926-6cfb-4aa1-bf60-723a02ee93e8",
+      "name": "Kalinga Royal Mandap",
+      "slug": "kalinga-royal-mandap-bhubaneswar",
+      "type": "Kalyan Mandap",
+      "description": "New kalyan mandap awaiting administrative verification before public launch.",
+      "address": "Sector B, Mancheswar IE, Bhubaneswar 751010",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "areaId": "2ead4616-286c-4e16-816f-97ee324557c7",
+      "rating": 4.5,
+      "reviewCount": 12,
+      "capacity": 450,
+      "indoorCap": 450,
+      "outdoorCap": 100,
+      "parkingCap": 70,
+      "roomCount": 6,
+      "startingPrice": 80000,
+      "status": "PENDING",
+      "isVerified": 0,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": 20.34311976118068,
+      "longitude": 85.85636439246937,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048753,
+      "updatedAt": 1791209048753
+    },
+    {
+      "id": "91c221d5-2e41-443b-9809-d1ee4640642a",
+      "ownerId": "b4628382-5972-4eaa-8515-27afc480c5ba",
+      "name": "Golden Leaf Lawns",
+      "slug": "golden-leaf-lawns-cuttack",
+      "type": "Lawn",
+      "description": "Party lawn suspended due to license renewal.",
+      "address": "Badambadi Bus Stand Road, Cuttack 753012",
+      "cityId": "c4a9f648-0dd7-4eb2-94e5-eb04cf84b241",
+      "areaId": "1f473237-11ec-4b17-bc34-d6dbe417c0f1",
+      "rating": 4.2,
+      "reviewCount": 30,
+      "capacity": 500,
+      "indoorCap": 150,
+      "outdoorCap": 500,
+      "parkingCap": 60,
+      "roomCount": 4,
+      "startingPrice": 70000,
+      "status": "SUSPENDED",
+      "isVerified": 0,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": 20.3223144184441,
+      "longitude": 85.89444214782431,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048757,
+      "updatedAt": 1791209048757
+    },
+    {
+      "id": "129e9260-c85b-4a69-ae9f-9ebd20d01fe8",
+      "ownerId": "768de085-ad1d-4bf8-aa80-978df819cee1",
+      "name": "Vedic Villa Banquet",
+      "slug": "vedic-villa-banquet-bhubaneswar",
+      "type": "Banquet Hall",
+      "description": "Centrally located AC banquet hall in Saheed Nagar ideal for receptions and engagements.",
+      "address": "Plot 34, Saheed Nagar, Bhubaneswar 751007",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "areaId": "c888a5d7-269e-49b3-92ac-15ef435795af",
+      "rating": 4.7,
+      "reviewCount": 82,
+      "capacity": 450,
+      "indoorCap": 450,
+      "outdoorCap": 100,
+      "parkingCap": 80,
+      "roomCount": 6,
+      "startingPrice": 95000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": 20.37593196526837,
+      "longitude": 85.88179299638375,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048760,
+      "updatedAt": 1791209048760
+    },
+    {
+      "id": "aeb32d61-80e1-432a-ba3e-340fb35043e1",
+      "ownerId": "7a065fd8-3d44-44bc-bfae-2f7db163431c",
+      "name": "Puri Beach Resort & Convention",
+      "slug": "puri-beach-resort-convention",
+      "type": "Resort",
+      "description": "Destination wedding resort near Puri golden beach.",
+      "address": "VIP Road, Near Sea Beach, Puri 752002",
+      "cityId": "ae88847b-73e7-4f76-a9a6-b4b08f9be6e6",
+      "areaId": "02cac94a-31aa-41d3-bd24-0c014dfba860",
+      "rating": 4.8,
+      "reviewCount": 110,
+      "capacity": 800,
+      "indoorCap": 500,
+      "outdoorCap": 800,
+      "parkingCap": 180,
+      "roomCount": 20,
+      "startingPrice": 220000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 1,
+      "isArchived": 0,
+      "latitude": 20.37126412755218,
+      "longitude": 85.88919590662806,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048764,
+      "updatedAt": 1791209048764
+    },
+    {
+      "id": "c3e12551-7c68-47d2-aa88-b17d93b14f03",
+      "ownerId": "a874148c-3ae7-400d-b67d-0d8dc6f90a50",
+      "name": "Bhubaneswar Club Grand Hall",
+      "slug": "bhubaneswar-club-grand-hall",
+      "type": "Banquet Hall",
+      "description": "Prestigious elite banquet with heritage colonial decor and manicured gardens.",
+      "address": "Club Road, Bhubaneswar 751001",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "areaId": "7377a521-8c49-4f90-ae27-864b21b5a828",
+      "rating": 4.9,
+      "reviewCount": 135,
+      "capacity": 650,
+      "indoorCap": 650,
+      "outdoorCap": 250,
+      "parkingCap": 150,
+      "roomCount": 10,
+      "startingPrice": 150000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 1,
+      "isArchived": 0,
+      "latitude": 20.3437751111568,
+      "longitude": 85.90610333653342,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048768,
+      "updatedAt": 1791209048768
+    },
+    {
+      "id": "7f5aeb5e-10b6-4cf7-8b9a-33afa6d9abed",
+      "ownerId": "d5ab1c95-85e6-4fc7-a96a-3752c72ee00f",
+      "name": "Crown Plaza Convention Center",
+      "slug": "crown-plaza-convention-center-bhubaneswar",
+      "type": "Convention Centre",
+      "description": "High-tech convention center with acoustic soundproofing and LED video walls.",
+      "address": "IRC Village, Nayapalli, Bhubaneswar 751015",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "areaId": "7ff41647-3c7c-44e7-8176-1d23fec5213f",
+      "rating": 4.7,
+      "reviewCount": 89,
+      "capacity": 850,
+      "indoorCap": 850,
+      "outdoorCap": 200,
+      "parkingCap": 170,
+      "roomCount": 12,
+      "startingPrice": 180000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": 20.38964289379942,
+      "longitude": 85.90300038918804,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048773,
+      "updatedAt": 1791209048773
+    },
+    {
+      "id": "a30cbee6-3c04-4158-867c-2a79b4dbda0c",
+      "ownerId": "b41e46a4-b1c9-4f34-9eb7-60ea4ecb0158",
+      "name": "Cuttack Club Heritage Banquet",
+      "slug": "cuttack-club-heritage-banquet",
+      "type": "Banquet Hall",
+      "description": "Historic heritage banquet by the banks of the Mahanadi river.",
+      "address": "Barabati Fort Road, Cuttack 753001",
+      "cityId": "c4a9f648-0dd7-4eb2-94e5-eb04cf84b241",
+      "areaId": "c4219391-e6d0-49c2-b0a6-e0b2c8c6bcdb",
+      "rating": 4.8,
+      "reviewCount": 72,
+      "capacity": 550,
+      "indoorCap": 550,
+      "outdoorCap": 200,
+      "parkingCap": 100,
+      "roomCount": 8,
+      "startingPrice": 110000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": 20.37042761189533,
+      "longitude": 85.84254409406886,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048779,
+      "updatedAt": 1791209048779
+    },
+    {
+      "id": "b81c585d-fa53-49f1-8f91-977dcc1bd9ee",
+      "ownerId": "e63ead5a-d0b7-4d04-a980-3d29e65c9595",
+      "name": "Rourkela Club Celebration Lawn",
+      "slug": "rourkela-club-celebration-lawn",
+      "type": "Lawn",
+      "description": "Open sky landscaped lawn for grand weddings in Rourkela.",
+      "address": "Udit Nagar, Rourkela 769012",
+      "cityId": "3a412e5a-1da0-4e07-8999-01a649701635",
+      "areaId": "aed171fa-86b7-40ca-b3f2-0af48f95a998",
+      "rating": 4.6,
+      "reviewCount": 48,
+      "capacity": 750,
+      "indoorCap": 200,
+      "outdoorCap": 750,
+      "parkingCap": 130,
+      "roomCount": 6,
+      "startingPrice": 80000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": 20.37589989954414,
+      "longitude": 85.84237908984137,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048783,
+      "updatedAt": 1791209048783
+    },
+    {
+      "id": "82889792-2e24-4dfd-9ce5-750eef3f9f4a",
+      "ownerId": "768de085-ad1d-4bf8-aa80-978df819cee1",
+      "name": "Kolkata City Center Banquet",
+      "slug": "kolkata-city-center-banquet",
+      "type": "Banquet Hall",
+      "description": "Modern upscale banquet in Salt Lake Sector 1, Kolkata.",
+      "address": "Block DC, Salt Lake, Kolkata 700064",
+      "cityId": "f0eaadbe-f31f-44c3-9b29-263f8b726188",
+      "areaId": "8107cc17-6d58-4d9c-9c9a-65e548b9f9e2",
+      "rating": 4.8,
+      "reviewCount": 160,
+      "capacity": 900,
+      "indoorCap": 900,
+      "outdoorCap": 300,
+      "parkingCap": 220,
+      "roomCount": 15,
+      "startingPrice": 220000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 1,
+      "isArchived": 0,
+      "latitude": 20.34874084082404,
+      "longitude": 85.8549477556121,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048787,
+      "updatedAt": 1791209048787
+    },
+    {
+      "id": "91189b05-9883-4e2e-a9cc-90e6702c543e",
+      "ownerId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "name": "Divine Celebration Hall",
+      "slug": "divine-celebration-hall-bhubaneswar",
+      "type": "Kalyan Mandap",
+      "description": "Serene mandap offering hill views, spacious parking, and well-maintained event infrastructure near Khandagiri.",
+      "address": "Khandagiri Square, NH-16, Bhubaneswar, Odisha 751030",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "areaId": "7be08450-8636-41db-9f94-169be258ca31",
+      "rating": 4.7,
+      "reviewCount": 78,
+      "capacity": 550,
+      "indoorCap": 550,
+      "outdoorCap": 200,
+      "parkingCap": 100,
+      "roomCount": 10,
+      "startingPrice": 95000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": 20.39097442520801,
+      "longitude": 85.89373954507035,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048795,
+      "updatedAt": 1791209048795
+    },
+    {
+      "id": "59816ad5-77eb-4597-a0f4-c53abeed4874",
+      "ownerId": "afd5a1c7-4f31-45a0-89c7-83f50de59d9f",
+      "name": "Regal Vista Banquets",
+      "slug": "regal-vista-banquets-cuttack",
+      "type": "Banquet Hall",
+      "description": "Conveniently located near Cuttack Link Road with grand reception hall.",
+      "address": "Link Road, Cuttack, Odisha 753012",
+      "cityId": "c4a9f648-0dd7-4eb2-94e5-eb04cf84b241",
+      "areaId": "92d7de59-2d4c-49af-aaca-dbb0c477874e",
+      "rating": 4.6,
+      "reviewCount": 65,
+      "capacity": 500,
+      "indoorCap": 500,
+      "outdoorCap": 150,
+      "parkingCap": 90,
+      "roomCount": 7,
+      "startingPrice": 105000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": 20.29886199184946,
+      "longitude": 85.91827055439707,
+      "nearbyInfo": "{\"airport\":\"Biju Patnaik International Airport (10 km)\",\"railway\":\"Railway Station (6 km)\",\"bus\":\"Main ISBT (4 km)\"}",
+      "policies": "[\"Advance deposit: 25% required to confirm booking via internal booking coordinator\",\"Cancellation policy: Refundable up to 30 days prior to event date\",\"Outside catering allowed with kitchen utility fee\",\"DJ allowed till 10:00 PM per city noise regulations\",\"Alcohol permitted only with requisite excise license\"]",
+      "faqs": "[{\"q\":\"Is outside catering allowed at this venue?\",\"a\":\"Yes, outside catering is permitted with prior approval from venue management.\"},{\"q\":\"How many rooms are included with the venue rental?\",\"a\":\"Standard package includes 6 to 10 complimentary AC guest rooms depending on the package.\"},{\"q\":\"Is there sufficient parking space available?\",\"a\":\"Yes, dedicated paved parking is available on-site with optional valet assistant staff.\"},{\"q\":\"What is the policy on loud music and DJ?\",\"a\":\"DJ and amplification system can be operated inside the air-conditioned hall until 10 PM.\"}]",
+      "createdAt": 1791209048799,
+      "updatedAt": 1791209048799
+    },
+    {
+      "id": "2a686bc7-3d71-48a4-8d97-3613fc273fa3",
+      "ownerId": "8b61b818-14fc-4a73-a70f-fb0466b8e20b",
+      "name": "Tanner Meyer",
+      "slug": "tanner-meyer-7101",
+      "type": "Convention Centre",
+      "description": "Tanner Meyer is managed by Rudyard Hensley in Bhubaneswar.",
+      "address": "Satyanagar",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "areaId": null,
+      "rating": 4.5,
+      "reviewCount": 0,
+      "capacity": 400,
+      "indoorCap": null,
+      "outdoorCap": null,
+      "parkingCap": null,
+      "roomCount": null,
+      "startingPrice": 75000,
+      "status": "PENDING",
+      "isVerified": 0,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": null,
+      "longitude": null,
+      "nearbyInfo": null,
+      "policies": null,
+      "faqs": null,
+      "createdAt": 1793434510029,
+      "updatedAt": 1793434510029
+    },
+    {
+      "id": "dcc416ea-c41c-4dac-ad0f-72d36336426d",
+      "ownerId": null,
+      "name": "Aut eligendi pariatu",
+      "slug": "aut-eligendi-pariatu-7668",
+      "type": "Banquet Hall",
+      "description": "Vel commodi officia ",
+      "address": "Corporis ex eu animi",
+      "cityId": "f0eaadbe-f31f-44c3-9b29-263f8b726188",
+      "areaId": null,
+      "rating": 4.5,
+      "reviewCount": 0,
+      "capacity": 12,
+      "indoorCap": null,
+      "outdoorCap": null,
+      "parkingCap": null,
+      "roomCount": null,
+      "startingPrice": 71,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": null,
+      "longitude": null,
+      "nearbyInfo": null,
+      "policies": null,
+      "faqs": null,
+      "createdAt": 1795078045985,
+      "updatedAt": 1795078114417
+    },
+    {
+      "id": "a4ea1953-3b35-47e5-b539-8c0cb2dbacf4",
+      "ownerId": null,
+      "name": "AG Kalyani mondap",
+      "slug": "ag-kalyani-mondap-7323",
+      "type": "Kalyan Mandap",
+      "description": "hotel and lodge",
+      "address": "Patia bhubane Swar",
+      "cityId": "2866bdab-3804-4f06-baa9-1e2ebcd9b1df",
+      "areaId": null,
+      "rating": 4.5,
+      "reviewCount": 0,
+      "capacity": 500,
+      "indoorCap": null,
+      "outdoorCap": null,
+      "parkingCap": null,
+      "roomCount": null,
+      "startingPrice": 100000,
+      "status": "APPROVED",
+      "isVerified": 1,
+      "isFeatured": 0,
+      "isArchived": 0,
+      "latitude": null,
+      "longitude": null,
+      "nearbyInfo": null,
+      "policies": null,
+      "faqs": null,
+      "createdAt": 1795764486330,
+      "updatedAt": 1795764486330
+    }
+  ],
+  "VenueImage": [
+    {
+      "id": "c8d47a24-53db-4fff-b95a-eb46634794db",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "url": "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1200",
+      "caption": "Royal Celebration Mandap - Exterior",
+      "category": "Exterior",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "6199ff46-9f19-47b4-b169-7d41b3e4854d",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "url": "https://images.unsplash.com/photo-1545232979-fbfd42e000b5?q=80&w=1000",
+      "caption": "Royal Celebration Mandap - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 0,
+      "sortOrder": 1
+    },
+    {
+      "id": "4ef60d67-3295-45b4-a366-aeec442b8d86",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "url": "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?q=80&w=1000",
+      "caption": "Royal Celebration Mandap - Stage",
+      "category": "Stage",
+      "isPrimary": 0,
+      "sortOrder": 2
+    },
+    {
+      "id": "7469aa59-eb11-4bf3-a121-07d0b48a7f75",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "url": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=1000",
+      "caption": "Royal Celebration Mandap - Dining",
+      "category": "Dining",
+      "isPrimary": 0,
+      "sortOrder": 3
+    },
+    {
+      "id": "72693b72-c64c-4856-b9d4-8cfd61fbafbb",
+      "venueId": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "url": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=1200",
+      "caption": "Grand Palace Banquet - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "6ec5aba7-0bc2-47c3-be07-43694d030b69",
+      "venueId": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "url": "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1000",
+      "caption": "Grand Palace Banquet - Stage",
+      "category": "Stage",
+      "isPrimary": 0,
+      "sortOrder": 1
+    },
+    {
+      "id": "3e30d6d3-31b9-4826-9900-92b92eceaa93",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "url": "https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1200",
+      "caption": "Mayfair Lagoon Convention - Exterior",
+      "category": "Exterior",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "ffb3ee8f-cb56-4382-a66c-b60dd4f94574",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "url": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1000",
+      "caption": "Mayfair Lagoon Convention - Garden",
+      "category": "Garden",
+      "isPrimary": 0,
+      "sortOrder": 1
+    },
+    {
+      "id": "8c0503d8-f5db-409a-a28d-7edeb0914a42",
+      "venueId": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "url": "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1200",
+      "caption": "Swosti Premium Grand Ballroom - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "7b94531c-58f6-4b1e-a6a9-9900bf24c43f",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "url": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=1200",
+      "caption": "Pride Convention Center - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "d8dc27ac-0b0d-46f2-a17b-3655d40bc713",
+      "venueId": "d4baf497-f84e-4870-bc2b-ac96b3b997e0",
+      "url": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1200",
+      "caption": "Sea Pearl Beach Resort - Exterior",
+      "category": "Exterior",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "695ff425-e2f9-420b-a6fa-0d31b87913ba",
+      "venueId": "f0922b7c-1512-456a-9f37-0d23daccb140",
+      "url": "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?q=80&w=1000",
+      "caption": "Silver Oak Celebration Mandap - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "34614e6d-d7cb-43ed-af34-dc45dc335db4",
+      "venueId": "605d829f-d52a-4fe4-97e4-9f76e78bad86",
+      "url": "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1000",
+      "caption": "Heritage Garden Lawns - Garden",
+      "category": "Garden",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "2a5ff582-cb82-4858-9c5e-c6efb4665325",
+      "venueId": "5bdbdaae-6458-4345-8747-391b86f5d18b",
+      "url": "https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=1000",
+      "caption": "Steel City Banquet Hall - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "5613685c-61f5-4d1d-adec-ca1e40a558cf",
+      "venueId": "789162af-fea0-4780-8a76-524d8138bd17",
+      "url": "https://images.unsplash.com/photo-1545232979-fbfd42e000b5?q=80&w=1000",
+      "caption": "Kalinga Royal Mandap - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "1f1f5142-6fbd-45a0-97d9-94dbac3fddcd",
+      "venueId": "91c221d5-2e41-443b-9809-d1ee4640642a",
+      "url": "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1000",
+      "caption": "Golden Leaf Lawns - Garden",
+      "category": "Garden",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "8cb1b19e-d692-48cc-b747-72b24f3d1d7b",
+      "venueId": "129e9260-c85b-4a69-ae9f-9ebd20d01fe8",
+      "url": "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1200",
+      "caption": "Vedic Villa Banquet - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "b2a2f369-de36-4024-8c3c-cbbaef5083f8",
+      "venueId": "aeb32d61-80e1-432a-ba3e-340fb35043e1",
+      "url": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1200",
+      "caption": "Puri Beach Resort & Convention - Exterior",
+      "category": "Exterior",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "aaee21b7-777a-4f5b-907f-a6447e53c5c0",
+      "venueId": "c3e12551-7c68-47d2-aa88-b17d93b14f03",
+      "url": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=1200",
+      "caption": "Bhubaneswar Club Grand Hall - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "0f6dff3d-c0b8-4029-840d-c85be0bc6282",
+      "venueId": "7f5aeb5e-10b6-4cf7-8b9a-33afa6d9abed",
+      "url": "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=1000",
+      "caption": "Crown Plaza Convention Center - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "87d818c5-45b4-43b8-9a07-84a4d1c49d94",
+      "venueId": "a30cbee6-3c04-4158-867c-2a79b4dbda0c",
+      "url": "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1200",
+      "caption": "Cuttack Club Heritage Banquet - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "1f725a28-1ad3-4793-bdca-07bb96371d2f",
+      "venueId": "b81c585d-fa53-49f1-8f91-977dcc1bd9ee",
+      "url": "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1000",
+      "caption": "Rourkela Club Celebration Lawn - Garden",
+      "category": "Garden",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "8429638c-39cf-4f94-907d-f518abebad74",
+      "venueId": "82889792-2e24-4dfd-9ce5-750eef3f9f4a",
+      "url": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=1200",
+      "caption": "Kolkata City Center Banquet - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "256bb3b8-9b72-4e34-971e-c72378944e85",
+      "venueId": "91189b05-9883-4e2e-a9cc-90e6702c543e",
+      "url": "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1200",
+      "caption": "Divine Celebration Hall - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "76494d82-616e-4185-b754-39262d673697",
+      "venueId": "59816ad5-77eb-4597-a0f4-c53abeed4874",
+      "url": "https://images.unsplash.com/photo-1545232979-fbfd42e000b5?q=80&w=1000",
+      "caption": "Regal Vista Banquets - Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "9afc15ed-848b-4988-9e59-d8cf4930fa97",
+      "venueId": "2a686bc7-3d71-48a4-8d97-3613fc273fa3",
+      "url": "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1200",
+      "caption": "Tanner Meyer Main Hall",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "0b9294a8-e056-4215-bfa7-3918bf7afbda",
+      "venueId": "dcc416ea-c41c-4dac-ad0f-72d36336426d",
+      "url": "/uploads/venues/venue_1795078023739_5dh3tn.png",
+      "caption": "Suscipit pariatur L",
+      "category": "Garden",
+      "isPrimary": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "23764ef8-a536-4966-b006-064218173544",
+      "venueId": "a4ea1953-3b35-47e5-b539-8c0cb2dbacf4",
+      "url": "https://res.cloudinary.com/dnbaiwzmf/image/upload/v1795764456/celibrate/venues/gm2ukotv6md1p5iyg2so.png",
+      "caption": "Minimalist Workspace",
+      "category": "Main Hall",
+      "isPrimary": 1,
+      "sortOrder": 0
+    }
+  ],
+  "VenueAmenity": [
+    {
+      "id": "806b1dd8-f6be-4180-be60-f461b7bcf6d5",
+      "venueId": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "902bf995-a5a2-454b-ba69-2b5fa5d65e69",
+      "venueId": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "64a4bd4b-4016-4fd7-a86a-8dd94b82a3b4",
+      "venueId": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "4216059c-01ab-468c-9449-952bdbe030ee",
+      "venueId": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "0aea64cd-0324-4597-939a-9c4b94db6c97",
+      "venueId": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "cfa3da41-1340-4650-84e1-f394204ad2a8",
+      "venueId": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "name": "Sound System",
+      "icon": null
+    },
+    {
+      "id": "36618510-201e-45db-a345-e988e0d6ac8b",
+      "venueId": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "99e2078f-00a3-4282-be61-0e8dccda79a4",
+      "venueId": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "name": "Lift",
+      "icon": null
+    },
+    {
+      "id": "0a06cea2-ee81-4e60-bb16-2aae86736783",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "4b48c430-e448-4824-a52b-e1430f11ffe9",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "a54e43a0-ada9-4718-9ec2-a208214eaec7",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "69f58816-3224-46ca-98ab-696c4096faff",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Kitchen",
+      "icon": null
+    },
+    {
+      "id": "01dea7f5-0b9a-47f1-893b-2cbad95259bb",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "f1043da2-d819-44a9-8542-56775f8ce7b5",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Guest Rooms",
+      "icon": null
+    },
+    {
+      "id": "b9196370-7218-46d3-aa1d-649b52d371ca",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "0b34da01-937c-49b3-953f-8bc77fedfc07",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Sound System",
+      "icon": null
+    },
+    {
+      "id": "929fcda8-9570-4ad5-819c-776abcb96cc9",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Wi-Fi",
+      "icon": null
+    },
+    {
+      "id": "1eb76adc-c7ab-4a42-bf0b-5010d52ea824",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "e6e98746-7f6e-4e7b-adfc-d04edbb39857",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Lift",
+      "icon": null
+    },
+    {
+      "id": "8a74af57-5574-42c1-b260-6e54e8e71f1d",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Outdoor Area",
+      "icon": null
+    },
+    {
+      "id": "5f3544c7-c9d3-4bda-b318-96889ec56f0d",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Wheelchair Access",
+      "icon": null
+    },
+    {
+      "id": "3209233e-529e-4c4b-9bd9-5f75099a1f18",
+      "venueId": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "3a707318-b8e4-4d05-bf10-823173af61f1",
+      "venueId": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "4611091a-d3df-4752-adec-01d8d1449a53",
+      "venueId": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "a42bfb9d-8dfe-46ea-8809-1e21344e5dde",
+      "venueId": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "08c4d5f9-e450-434f-b3ea-4311ba5d6d16",
+      "venueId": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "name": "Guest Rooms",
+      "icon": null
+    },
+    {
+      "id": "c9a2ce0d-ef56-45e4-a1f5-15d3d561b34e",
+      "venueId": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "d0c78c07-c3a1-438b-adcb-d530608def2b",
+      "venueId": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "name": "Sound System",
+      "icon": null
+    },
+    {
+      "id": "f8b77b70-541e-4f26-85ab-8ac1f30a75ff",
+      "venueId": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "name": "Wi-Fi",
+      "icon": null
+    },
+    {
+      "id": "30b6020c-980c-4145-a9aa-625a9caa8846",
+      "venueId": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "ea918605-0e38-472f-a753-86e3a412ea05",
+      "venueId": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "name": "Lift",
+      "icon": null
+    },
+    {
+      "id": "363c0e0d-80a3-4d27-8587-551e40fbc491",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "b9755e52-ae0c-44bc-aec5-cf639daf2d66",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "0bafe4ed-001f-4b6f-b75a-e3d71e42dc0a",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "0e4d79d6-fc31-4a66-a615-3ac62cfa2d4f",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "name": "Kitchen",
+      "icon": null
+    },
+    {
+      "id": "40d54f85-0b80-4061-9f8f-b00ad2de7706",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "3585e031-8032-4292-add3-5e9b1f3ad93a",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "name": "Guest Rooms",
+      "icon": null
+    },
+    {
+      "id": "b1f51036-63a6-4440-ba2b-8a56a17a30f7",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "20caa8a1-5748-49d9-9fdd-1588501c3d9b",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "name": "Sound System",
+      "icon": null
+    },
+    {
+      "id": "1ae61066-1c53-459f-bf88-9284799a8491",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "name": "Wi-Fi",
+      "icon": null
+    },
+    {
+      "id": "747119d2-5f21-4449-aa76-da08a6100588",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "99ef9945-da7c-4379-b39a-286bed1a761e",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "name": "Lift",
+      "icon": null
+    },
+    {
+      "id": "afa0cd56-c056-4012-b381-f57088fa7fd1",
+      "venueId": "d4baf497-f84e-4870-bc2b-ac96b3b997e0",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "b0cdbded-0aae-4843-a0b2-b1b81989d95d",
+      "venueId": "d4baf497-f84e-4870-bc2b-ac96b3b997e0",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "27b73882-9d69-46f6-a401-a8b66660260b",
+      "venueId": "d4baf497-f84e-4870-bc2b-ac96b3b997e0",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "2f318ddf-b4da-4742-8c82-c1aa20ca0ead",
+      "venueId": "d4baf497-f84e-4870-bc2b-ac96b3b997e0",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "e538f037-d4e4-4375-a8ab-246e93346a3c",
+      "venueId": "d4baf497-f84e-4870-bc2b-ac96b3b997e0",
+      "name": "Guest Rooms",
+      "icon": null
+    },
+    {
+      "id": "7e0c9a49-23a4-426e-a448-72678621e7cd",
+      "venueId": "d4baf497-f84e-4870-bc2b-ac96b3b997e0",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "c21b790a-4d8e-4269-ad3c-78c399eea531",
+      "venueId": "d4baf497-f84e-4870-bc2b-ac96b3b997e0",
+      "name": "Outdoor Area",
+      "icon": null
+    },
+    {
+      "id": "eef97075-8c9e-4ba3-aefa-5cbc49722041",
+      "venueId": "d4baf497-f84e-4870-bc2b-ac96b3b997e0",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "f1a0bb76-7051-47a5-accc-f220ce6f63bb",
+      "venueId": "f0922b7c-1512-456a-9f37-0d23daccb140",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "cfdbc65b-4369-4c3d-ba77-30ee440ed6c3",
+      "venueId": "f0922b7c-1512-456a-9f37-0d23daccb140",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "432e1fa2-cdea-46a2-8c07-f962923038c8",
+      "venueId": "f0922b7c-1512-456a-9f37-0d23daccb140",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "d5fbac6b-8e31-4a70-95b5-4524dd9a4b57",
+      "venueId": "f0922b7c-1512-456a-9f37-0d23daccb140",
+      "name": "Kitchen",
+      "icon": null
+    },
+    {
+      "id": "04264f69-e85c-4202-a934-fa7200d74735",
+      "venueId": "f0922b7c-1512-456a-9f37-0d23daccb140",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "858eaa7b-547d-46b9-b72b-7c2be0290742",
+      "venueId": "f0922b7c-1512-456a-9f37-0d23daccb140",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "0d0676b9-d916-4649-aa12-7b1307486bcc",
+      "venueId": "f0922b7c-1512-456a-9f37-0d23daccb140",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "60e79d1e-ee6c-48b2-b28f-e41003c02595",
+      "venueId": "605d829f-d52a-4fe4-97e4-9f76e78bad86",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "dfeb9e8d-48e2-4a53-a366-ed36948b8fab",
+      "venueId": "605d829f-d52a-4fe4-97e4-9f76e78bad86",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "1570b316-778b-467a-812c-b8a6bfe5b735",
+      "venueId": "605d829f-d52a-4fe4-97e4-9f76e78bad86",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "795c87dc-6b43-450f-a03c-eaf2bfb03bf1",
+      "venueId": "605d829f-d52a-4fe4-97e4-9f76e78bad86",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "e63dfd1c-857e-42c2-b2ab-0b382cb9a112",
+      "venueId": "605d829f-d52a-4fe4-97e4-9f76e78bad86",
+      "name": "Outdoor Area",
+      "icon": null
+    },
+    {
+      "id": "ceea91fc-e62f-45ba-8764-3a8e136a8d88",
+      "venueId": "605d829f-d52a-4fe4-97e4-9f76e78bad86",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "eedc42a2-296b-4bba-8802-1df7725e49ed",
+      "venueId": "5bdbdaae-6458-4345-8747-391b86f5d18b",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "98e9959a-6e0e-4504-81f5-307a4e43bb41",
+      "venueId": "5bdbdaae-6458-4345-8747-391b86f5d18b",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "4d1504f5-ba37-40a1-9063-9bdbd850c261",
+      "venueId": "5bdbdaae-6458-4345-8747-391b86f5d18b",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "2205db64-6fd2-4f8b-ae20-1dfab1aca657",
+      "venueId": "5bdbdaae-6458-4345-8747-391b86f5d18b",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "04611953-8baa-470a-9e3f-c43c3cef7e93",
+      "venueId": "5bdbdaae-6458-4345-8747-391b86f5d18b",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "bafebee0-9776-46be-b2f5-cc705888c684",
+      "venueId": "5bdbdaae-6458-4345-8747-391b86f5d18b",
+      "name": "Sound System",
+      "icon": null
+    },
+    {
+      "id": "fb5ef9b7-ad14-40d2-8b3d-6d258b8fa09b",
+      "venueId": "5bdbdaae-6458-4345-8747-391b86f5d18b",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "adc1485f-d8d1-4a66-a184-efd0233cd52a",
+      "venueId": "789162af-fea0-4780-8a76-524d8138bd17",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "13fa3706-05f7-4796-af40-e9c59a05d273",
+      "venueId": "789162af-fea0-4780-8a76-524d8138bd17",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "462644f6-4f58-45d6-94b3-f45b30c5c466",
+      "venueId": "789162af-fea0-4780-8a76-524d8138bd17",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "669207e7-0453-43af-9b0a-9229904075d1",
+      "venueId": "789162af-fea0-4780-8a76-524d8138bd17",
+      "name": "Kitchen",
+      "icon": null
+    },
+    {
+      "id": "a270893e-4095-49ab-8734-6a9b8c44962b",
+      "venueId": "789162af-fea0-4780-8a76-524d8138bd17",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "878d38c7-7fcc-42cf-a69d-dc0249608130",
+      "venueId": "91c221d5-2e41-443b-9809-d1ee4640642a",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "73556884-5e5b-4e1d-ac39-5cabcb23705d",
+      "venueId": "91c221d5-2e41-443b-9809-d1ee4640642a",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "e76c327a-bd54-4493-8a8c-80df29b26512",
+      "venueId": "91c221d5-2e41-443b-9809-d1ee4640642a",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "0b06ddde-2254-4b1e-897c-623c0864f5af",
+      "venueId": "129e9260-c85b-4a69-ae9f-9ebd20d01fe8",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "f823d621-285b-4206-ad50-6dc8bc141c5b",
+      "venueId": "129e9260-c85b-4a69-ae9f-9ebd20d01fe8",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "ec0b7993-47df-4044-8acc-d01401839d2a",
+      "venueId": "129e9260-c85b-4a69-ae9f-9ebd20d01fe8",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "c1870b99-d0df-4814-a3c0-5b3492be52f7",
+      "venueId": "129e9260-c85b-4a69-ae9f-9ebd20d01fe8",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "195a0b77-2b5e-446e-9d02-cfa4bede7521",
+      "venueId": "129e9260-c85b-4a69-ae9f-9ebd20d01fe8",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "8fc3e521-bedb-4f1c-947d-62823455f736",
+      "venueId": "129e9260-c85b-4a69-ae9f-9ebd20d01fe8",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "51a94872-a1ef-48e0-acd6-e7cf743c78e1",
+      "venueId": "aeb32d61-80e1-432a-ba3e-340fb35043e1",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "152d143f-5374-47f5-a554-c49fbce0e675",
+      "venueId": "aeb32d61-80e1-432a-ba3e-340fb35043e1",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "c6949a64-38c5-4ef1-9850-b6f8e84684d3",
+      "venueId": "aeb32d61-80e1-432a-ba3e-340fb35043e1",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "7d5c09ac-b92f-447e-b0f3-cfa6defb09aa",
+      "venueId": "aeb32d61-80e1-432a-ba3e-340fb35043e1",
+      "name": "Kitchen",
+      "icon": null
+    },
+    {
+      "id": "36084c88-6717-4233-bc1e-332896577295",
+      "venueId": "aeb32d61-80e1-432a-ba3e-340fb35043e1",
+      "name": "Guest Rooms",
+      "icon": null
+    },
+    {
+      "id": "6f21b850-d611-4e1b-b87f-e5673161d951",
+      "venueId": "aeb32d61-80e1-432a-ba3e-340fb35043e1",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "72a3e461-d7d5-4652-964e-99e320d33ff0",
+      "venueId": "aeb32d61-80e1-432a-ba3e-340fb35043e1",
+      "name": "Outdoor Area",
+      "icon": null
+    },
+    {
+      "id": "7ad809a7-9214-4b48-b5d2-cda62b42fd17",
+      "venueId": "c3e12551-7c68-47d2-aa88-b17d93b14f03",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "3e24aa11-d9d2-4303-9a10-6fbb24aebfce",
+      "venueId": "c3e12551-7c68-47d2-aa88-b17d93b14f03",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "6c1ece47-edb0-4f1e-8242-3ac74c8e17e0",
+      "venueId": "c3e12551-7c68-47d2-aa88-b17d93b14f03",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "9a9f7b57-aae7-4427-acc2-37d708ec538a",
+      "venueId": "c3e12551-7c68-47d2-aa88-b17d93b14f03",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "8b541ecd-faa9-4a6f-a549-032bfd249c1e",
+      "venueId": "c3e12551-7c68-47d2-aa88-b17d93b14f03",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "4c897540-5edc-407f-b781-42caf46b1634",
+      "venueId": "c3e12551-7c68-47d2-aa88-b17d93b14f03",
+      "name": "Sound System",
+      "icon": null
+    },
+    {
+      "id": "495368c7-8411-4000-8cba-b1d2842b77a4",
+      "venueId": "c3e12551-7c68-47d2-aa88-b17d93b14f03",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "7f1e750c-1bfc-4a5e-9b1a-9eb8536b8ea7",
+      "venueId": "7f5aeb5e-10b6-4cf7-8b9a-33afa6d9abed",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "5f4753c1-8345-4a82-a274-2b2dc8212a08",
+      "venueId": "7f5aeb5e-10b6-4cf7-8b9a-33afa6d9abed",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "748e7c80-0d7f-4835-a92f-3fc856d10070",
+      "venueId": "7f5aeb5e-10b6-4cf7-8b9a-33afa6d9abed",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "e987eab9-8be3-4ddc-90fc-e66aa32d344c",
+      "venueId": "7f5aeb5e-10b6-4cf7-8b9a-33afa6d9abed",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "6542ec82-4f3d-4a23-a6fe-18f54ec1449a",
+      "venueId": "7f5aeb5e-10b6-4cf7-8b9a-33afa6d9abed",
+      "name": "Guest Rooms",
+      "icon": null
+    },
+    {
+      "id": "415028f7-8332-45e5-8aac-720abb5c6aa9",
+      "venueId": "7f5aeb5e-10b6-4cf7-8b9a-33afa6d9abed",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "c18d84c6-e2e5-4b82-8afc-0b051ce9bf35",
+      "venueId": "7f5aeb5e-10b6-4cf7-8b9a-33afa6d9abed",
+      "name": "Sound System",
+      "icon": null
+    },
+    {
+      "id": "ea3d4d8d-e623-4265-9003-24776f761eb9",
+      "venueId": "7f5aeb5e-10b6-4cf7-8b9a-33afa6d9abed",
+      "name": "Wi-Fi",
+      "icon": null
+    },
+    {
+      "id": "8822704e-9d01-498a-804f-e58cfa275906",
+      "venueId": "7f5aeb5e-10b6-4cf7-8b9a-33afa6d9abed",
+      "name": "Lift",
+      "icon": null
+    },
+    {
+      "id": "55d20dc3-eab3-4753-bbda-eb309b8609ca",
+      "venueId": "a30cbee6-3c04-4158-867c-2a79b4dbda0c",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "2b7c4f62-759e-4234-b06b-dd3acc0651c1",
+      "venueId": "a30cbee6-3c04-4158-867c-2a79b4dbda0c",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "ecbcba8f-b8c1-4388-a8bd-11bc8ff623a0",
+      "venueId": "a30cbee6-3c04-4158-867c-2a79b4dbda0c",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "e55c6ffc-f617-4a85-a8a4-84ae037d531d",
+      "venueId": "a30cbee6-3c04-4158-867c-2a79b4dbda0c",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "464fbcaf-e512-4d46-ae76-8665b08f41e3",
+      "venueId": "a30cbee6-3c04-4158-867c-2a79b4dbda0c",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "46190317-a62f-48ea-b9af-8dfb27b15514",
+      "venueId": "a30cbee6-3c04-4158-867c-2a79b4dbda0c",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "977bb240-906f-4ebf-884c-3070b4833a39",
+      "venueId": "b81c585d-fa53-49f1-8f91-977dcc1bd9ee",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "3022e5f5-ba2c-4f5a-8309-72073b556287",
+      "venueId": "b81c585d-fa53-49f1-8f91-977dcc1bd9ee",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "994ba302-b348-4340-935b-eb48af6d2095",
+      "venueId": "b81c585d-fa53-49f1-8f91-977dcc1bd9ee",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "7cc8879e-1b90-46ea-b273-457decb2cc73",
+      "venueId": "b81c585d-fa53-49f1-8f91-977dcc1bd9ee",
+      "name": "Outdoor Area",
+      "icon": null
+    },
+    {
+      "id": "aaa58a82-aab9-49e9-8263-b002cd829c2b",
+      "venueId": "b81c585d-fa53-49f1-8f91-977dcc1bd9ee",
+      "name": "Kitchen",
+      "icon": null
+    },
+    {
+      "id": "b176e129-e2d6-4013-9010-87be2cfcdaf0",
+      "venueId": "82889792-2e24-4dfd-9ce5-750eef3f9f4a",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "c9398fea-cb20-4f53-92b1-034d28c61ce1",
+      "venueId": "82889792-2e24-4dfd-9ce5-750eef3f9f4a",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "fb794635-3489-4f96-8659-1c98a4b61cb9",
+      "venueId": "82889792-2e24-4dfd-9ce5-750eef3f9f4a",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "3b53f62f-245d-4aca-a17a-bca77d071bd1",
+      "venueId": "82889792-2e24-4dfd-9ce5-750eef3f9f4a",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "8634c514-dcb1-48ac-80c4-cca32f124981",
+      "venueId": "82889792-2e24-4dfd-9ce5-750eef3f9f4a",
+      "name": "Guest Rooms",
+      "icon": null
+    },
+    {
+      "id": "e433d268-4894-49a4-bb02-e0ffbb2240c3",
+      "venueId": "82889792-2e24-4dfd-9ce5-750eef3f9f4a",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "dc4b8a69-3ba7-41d9-baba-c0c6a9a7a815",
+      "venueId": "82889792-2e24-4dfd-9ce5-750eef3f9f4a",
+      "name": "Sound System",
+      "icon": null
+    },
+    {
+      "id": "d0d528b9-6fe9-4550-aae3-93a490a84f07",
+      "venueId": "82889792-2e24-4dfd-9ce5-750eef3f9f4a",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "701d8a96-a280-446b-9578-ee1130ea53e0",
+      "venueId": "82889792-2e24-4dfd-9ce5-750eef3f9f4a",
+      "name": "Lift",
+      "icon": null
+    },
+    {
+      "id": "f65403dc-bf08-4bda-84fd-00f108314350",
+      "venueId": "91189b05-9883-4e2e-a9cc-90e6702c543e",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "a9213599-89c0-460b-bca0-f6a20d349c9b",
+      "venueId": "91189b05-9883-4e2e-a9cc-90e6702c543e",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "08041c13-54e1-4d87-9048-a85ec48d83d5",
+      "venueId": "91189b05-9883-4e2e-a9cc-90e6702c543e",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "16a27ded-f3bf-428c-9b0a-0fa29460eabe",
+      "venueId": "91189b05-9883-4e2e-a9cc-90e6702c543e",
+      "name": "Kitchen",
+      "icon": null
+    },
+    {
+      "id": "c0ed60f1-867e-41da-aace-6c890b788101",
+      "venueId": "91189b05-9883-4e2e-a9cc-90e6702c543e",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "09bd15b0-5442-4f3c-b6ac-04e70e930a3b",
+      "venueId": "91189b05-9883-4e2e-a9cc-90e6702c543e",
+      "name": "Guest Rooms",
+      "icon": null
+    },
+    {
+      "id": "d34f0c6a-1527-47c6-8998-4b85559bd505",
+      "venueId": "91189b05-9883-4e2e-a9cc-90e6702c543e",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "a7af88ff-338f-4dcb-a07c-9cda8d56319b",
+      "venueId": "91189b05-9883-4e2e-a9cc-90e6702c543e",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "1ace834e-a553-4aaa-a1b7-add05998b8b7",
+      "venueId": "59816ad5-77eb-4597-a0f4-c53abeed4874",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "e0017b16-59f9-4c96-a834-aac17c3be800",
+      "venueId": "59816ad5-77eb-4597-a0f4-c53abeed4874",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "93326908-f1f4-49e3-8ca4-b4bdef5a2f28",
+      "venueId": "59816ad5-77eb-4597-a0f4-c53abeed4874",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "84c615ea-1dce-4e9e-a749-2207c334b56e",
+      "venueId": "59816ad5-77eb-4597-a0f4-c53abeed4874",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "cbe5bd4a-cb17-45cd-a675-daa50594d974",
+      "venueId": "59816ad5-77eb-4597-a0f4-c53abeed4874",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "f79a2bcb-2483-4e92-8550-a66a85a57da2",
+      "venueId": "59816ad5-77eb-4597-a0f4-c53abeed4874",
+      "name": "Dining Area",
+      "icon": null
+    },
+    {
+      "id": "cb588fe0-2032-4eae-bda6-90e982257ea0",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "name": "AC",
+      "icon": null
+    },
+    {
+      "id": "7ea89253-c68c-4a5b-bdba-14c4b10e7ce3",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "name": "Parking",
+      "icon": null
+    },
+    {
+      "id": "95583e91-9b4d-4e0c-afca-33d433924b35",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "name": "Generator",
+      "icon": null
+    },
+    {
+      "id": "42bbe64c-55cd-447b-aff4-0c6dead24082",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "name": "Kitchen",
+      "icon": null
+    },
+    {
+      "id": "7dbaa5dd-81ed-4e42-9895-50c31bf28fb3",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "name": "Bridal Room",
+      "icon": null
+    },
+    {
+      "id": "e395a4e9-b97b-4269-8f43-19000ca10a1a",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "name": "Stage",
+      "icon": null
+    },
+    {
+      "id": "c09093eb-54fe-4c8f-b95d-a68c8cc9b184",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "name": "Wi-Fi",
+      "icon": null
+    },
+    {
+      "id": "f5e88d80-aeea-46c3-838c-92248d153850",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "name": "Lift",
+      "icon": null
+    }
+  ],
+  "VenuePackage": [
+    {
+      "id": "713e13f9-153d-4aaa-8127-600f67e89de7",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "name": "Basic Package",
+      "price": 100000,
+      "guestLimit": 250,
+      "description": "Standard mandap hall rental with basic setup",
+      "includes": "[\"AC Main Hall (300 cap)\",\"Stage platform\",\"Generator Backup\",\"100 Guest Chairs\",\"Parking Space\"]",
+      "isActive": 1
+    },
+    {
+      "id": "99c01a1a-3254-4930-94e5-c90bcc83f503",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "name": "Premium Package",
+      "price": 175000,
+      "guestLimit": 500,
+      "description": "Enhanced decoration, stage lighting and dining access",
+      "includes": "[\"Venue\",\"Decoration\",\"Stage\",\"Lighting\",\"Generator\",\"Parking\",\"Bridal Room\",\"4 Guest Rooms\"]",
+      "isActive": 1
+    },
+    {
+      "id": "39e5f888-6db2-4c60-ba0e-96880dbcdc48",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "name": "Luxury Package",
+      "price": 275000,
+      "guestLimit": 750,
+      "description": "Full luxury wedding package with 10 deluxe rooms & DJ",
+      "includes": "[\"Full Mandap Exclusive Access\",\"Grand Floral Stage & Arch\",\"10 AC Deluxe Rooms\",\"DJ Sound & Moving Heads\",\"Valet Parking\"]",
+      "isActive": 1
+    },
+    {
+      "id": "7dead3e1-24ec-4dac-95a0-c3c0849d7f84",
+      "venueId": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "name": "Silver Banquet",
+      "price": 125000,
+      "guestLimit": 300,
+      "description": "Hall rental for up to 300 guests",
+      "includes": "[\"AC Banquet Hall\",\"Stage Setup\",\"Bridal Suite\"]",
+      "isActive": 1
+    },
+    {
+      "id": "88256fa5-8af9-4d5e-9253-4a655ee5cb50",
+      "venueId": "31cf662b-75f3-4e1d-ad76-6446e697cdad",
+      "name": "Gold Banquet",
+      "price": 210000,
+      "guestLimit": 600,
+      "description": "Full banquet with dining zone and lights",
+      "includes": "[\"Whole Hall\",\"Floral Decor\",\"6 AC Rooms\",\"Sound System\"]",
+      "isActive": 1
+    },
+    {
+      "id": "3cf12555-dcb8-4240-80eb-7b1c3f4606aa",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "name": "Lagoon Royal",
+      "price": 350000,
+      "guestLimit": 500,
+      "description": "5-star lawn and banquet combination",
+      "includes": "[\"Lagoon Lawn + AC Hall\",\"Luxury Decor\",\"10 Deluxe Lake-view Rooms\",\"Valet Parking\"]",
+      "isActive": 1
+    },
+    {
+      "id": "40b019eb-3ebb-405a-aff5-f755f14b9e74",
+      "venueId": "e1f98777-9c44-4904-b3a8-b663d0b61ac5",
+      "name": "Grand Ballroom Royale",
+      "price": 200000,
+      "guestLimit": 400,
+      "description": "Ballroom with luxury setup",
+      "includes": "[\"Grand Ballroom\",\"Stage & LED Backdrop\",\"4 Club Rooms\"]",
+      "isActive": 1
+    },
+    {
+      "id": "37c2fd26-cf7d-4851-b61b-dc154aa26468",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "name": "Convention Standard",
+      "price": 160000,
+      "guestLimit": 600,
+      "description": "Mega hall rental",
+      "includes": "[\"Convention Hall\",\"Audio System\",\"8 AC Rooms\"]",
+      "isActive": 1
+    },
+    {
+      "id": "0d66dbd4-dd79-45a5-8109-8cef1a563ed3",
+      "venueId": "d4baf497-f84e-4870-bc2b-ac96b3b997e0",
+      "name": "Beachside Nuptials",
+      "price": 280000,
+      "guestLimit": 400,
+      "description": "Beach lawn package with rooms",
+      "includes": "[\"Beachfront Lawn\",\"Floral Mandap\",\"12 AC Sea View Rooms\"]",
+      "isActive": 1
+    },
+    {
+      "id": "aca61f90-c048-41d4-a642-073881969cd2",
+      "venueId": "f0922b7c-1512-456a-9f37-0d23daccb140",
+      "name": "Silver Basic",
+      "price": 85000,
+      "guestLimit": 250,
+      "description": "Standard Nayapalli mandap booking",
+      "includes": "[\"AC Hall\",\"Stage\",\"Kitchen\",\"4 AC Rooms\"]",
+      "isActive": 1
+    },
+    {
+      "id": "84c22cd1-3ee8-4e9a-8e7d-d81289a07b6e",
+      "venueId": "605d829f-d52a-4fe4-97e4-9f76e78bad86",
+      "name": "Garden Gala",
+      "price": 140000,
+      "guestLimit": 500,
+      "description": "Full lawn rental",
+      "includes": "[\"Manicured Lawn\",\"Canopy setup\",\"Kitchen Area\"]",
+      "isActive": 1
+    },
+    {
+      "id": "05a496a2-575f-4b2d-a50f-33cd5c19a89e",
+      "venueId": "5bdbdaae-6458-4345-8747-391b86f5d18b",
+      "name": "Steel City Royale",
+      "price": 90000,
+      "guestLimit": 300,
+      "description": "Banquet package",
+      "includes": "[\"AC Hall\",\"Lighting\",\"Stage\"]",
+      "isActive": 1
+    },
+    {
+      "id": "7c23825d-267d-47a6-9103-e122e41bf437",
+      "venueId": "789162af-fea0-4780-8a76-524d8138bd17",
+      "name": "Introductory Package",
+      "price": 80000,
+      "guestLimit": 250,
+      "description": "Mandap launch rental",
+      "includes": "[\"Hall\",\"Generator\",\"Stage\"]",
+      "isActive": 1
+    },
+    {
+      "id": "0358c17e-a761-4f07-9290-9422e4b3a51b",
+      "venueId": "91c221d5-2e41-443b-9809-d1ee4640642a",
+      "name": "Suspended Package",
+      "price": 70000,
+      "guestLimit": 300,
+      "description": "Lawn rental",
+      "includes": "[\"Lawn\"]",
+      "isActive": 1
+    },
+    {
+      "id": "ca17e211-1fed-4aa7-a1a5-36be5bfc6992",
+      "venueId": "129e9260-c85b-4a69-ae9f-9ebd20d01fe8",
+      "name": "Vedic Gold",
+      "price": 95000,
+      "guestLimit": 300,
+      "description": "Full AC hall",
+      "includes": "[\"AC Hall\",\"Stage\",\"Bridal Room\"]",
+      "isActive": 1
+    },
+    {
+      "id": "361f7c43-70d4-4f61-be9d-554f26fd17c9",
+      "venueId": "aeb32d61-80e1-432a-ba3e-340fb35043e1",
+      "name": "Puri Royale",
+      "price": 220000,
+      "guestLimit": 400,
+      "description": "Beach resort wedding package",
+      "includes": "[\"Lawn + Hall\",\"8 Deluxe Rooms\",\"Beachside Mandap\"]",
+      "isActive": 1
+    },
+    {
+      "id": "43d89a50-95f0-42bc-b6fd-edf47369d3c7",
+      "venueId": "c3e12551-7c68-47d2-aa88-b17d93b14f03",
+      "name": "Elite Club Gala",
+      "price": 150000,
+      "guestLimit": 350,
+      "description": "Club hall package",
+      "includes": "[\"Hall\",\"Catering Kitchen\",\"Stage\",\"4 Rooms\"]",
+      "isActive": 1
+    },
+    {
+      "id": "15d561f1-8c86-4999-9bc0-865299320318",
+      "venueId": "7f5aeb5e-10b6-4cf7-8b9a-33afa6d9abed",
+      "name": "High-Tech Convention",
+      "price": 180000,
+      "guestLimit": 500,
+      "description": "Convention hall with AV",
+      "includes": "[\"Acoustic Hall\",\"LED Wall\",\"Sound Tech\"]",
+      "isActive": 1
+    },
+    {
+      "id": "36db63cb-f897-4b8f-98f4-dde186c0217f",
+      "venueId": "a30cbee6-3c04-4158-867c-2a79b4dbda0c",
+      "name": "Heritage Classic",
+      "price": 110000,
+      "guestLimit": 300,
+      "description": "Classic banquet setup",
+      "includes": "[\"River-facing Hall\",\"Stage\",\"Bridal Suite\"]",
+      "isActive": 1
+    },
+    {
+      "id": "6d1b4868-727c-47f8-81f0-32a6eaf5a3ec",
+      "venueId": "b81c585d-fa53-49f1-8f91-977dcc1bd9ee",
+      "name": "Lawn Festive",
+      "price": 80000,
+      "guestLimit": 400,
+      "description": "Lawn venue rental",
+      "includes": "[\"Open Lawn\",\"Stage Platform\",\"Kitchen Area\"]",
+      "isActive": 1
+    },
+    {
+      "id": "b621be55-da6f-411e-a05e-63339a69df05",
+      "venueId": "82889792-2e24-4dfd-9ce5-750eef3f9f4a",
+      "name": "Kolkata Royale",
+      "price": 220000,
+      "guestLimit": 500,
+      "description": "Full banquet hall rental",
+      "includes": "[\"Grand Banquet\",\"Stage & Lights\",\"6 Deluxe Rooms\"]",
+      "isActive": 1
+    },
+    {
+      "id": "9aa922af-df42-4882-90e3-6ad5bc2e9b36",
+      "venueId": "91189b05-9883-4e2e-a9cc-90e6702c543e",
+      "name": "Divine Basic",
+      "price": 95000,
+      "guestLimit": 300,
+      "description": "Mandap package with 8 AC rooms",
+      "includes": "[\"Main AC Mandap\",\"Separate Dining Zone\",\"8 AC Rooms\"]",
+      "isActive": 1
+    },
+    {
+      "id": "43229355-e553-4e4c-b25a-d8d893adc92a",
+      "venueId": "59816ad5-77eb-4597-a0f4-c53abeed4874",
+      "name": "Regal Celebration",
+      "price": 105000,
+      "guestLimit": 350,
+      "description": "Banquet rental",
+      "includes": "[\"AC Hall\",\"Lighting\",\"Stage Decor\"]",
+      "isActive": 1
+    },
+    {
+      "id": "e8c2a53c-92a7-4a8a-8d12-437a5467df6a",
+      "venueId": "2a686bc7-3d71-48a4-8d97-3613fc273fa3",
+      "name": "Standard Package",
+      "price": 75000,
+      "guestLimit": 250,
+      "description": "Full day venue rental with basic stage setup",
+      "includes": "[\"Hall Rental\",\"Stage Platform\",\"Generator Backup\"]",
+      "isActive": 1
+    }
+  ],
+  "Enquiry": [
+    {
+      "id": "de575d73-b6df-4a24-a54b-efb20398da04",
+      "enquiryNumber": "ENQ-202610-38785",
+      "userId": "f673c838-f501-46d4-ad60-4b17c53bc97f",
+      "venueId": "6b08d777-2441-4dbf-9f46-461a8802d838",
+      "eventCategoryId": null,
+      "customerName": "Trevor Lane",
+      "customerPhone": "+1 (838) 587-4061",
+      "customerEmail": "wehorahaf@mailinator.com",
+      "eventType": "Wedding",
+      "eventDate": 927590400000,
+      "guestCount": 71,
+      "preferredTime": "Evening",
+      "budget": "₹50,000 - ₹1 Lakh",
+      "message": "Excepturi recusandae",
+      "status": "SITE_VISIT",
+      "createdAt": 1793358936765,
+      "updatedAt": 1793360757551
+    },
+    {
+      "id": "27590aca-0516-455e-b0b4-ec8e96379240",
+      "enquiryNumber": "ENQ-202610-24491",
+      "userId": "68f6bf17-50d3-43a4-9e4f-86b4cc94515f",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "eventCategoryId": null,
+      "customerName": "Kanhu",
+      "customerPhone": "7735432994",
+      "customerEmail": "kanhu@gmail.com.com",
+      "eventType": "Wedding",
+      "eventDate": 1088812800000,
+      "guestCount": 31,
+      "preferredTime": "Evening",
+      "budget": "Not Specified",
+      "message": "Doloremque amet eli",
+      "status": "NEW",
+      "createdAt": 1793361548661,
+      "updatedAt": 1793432145069
+    },
+    {
+      "id": "683fe821-91ba-446e-bf98-96ce0bd68270",
+      "enquiryNumber": "ENQ-202610-48541",
+      "userId": "68f6bf17-50d3-43a4-9e4f-86b4cc94515f",
+      "venueId": "f5dbf259-9092-485c-a8a3-5338a107efb2",
+      "eventCategoryId": null,
+      "customerName": "Kanhu Charan",
+      "customerPhone": "7735432994",
+      "customerEmail": "wiqaw@mailinator.com",
+      "eventType": "Anniversary",
+      "eventDate": 1180569600000,
+      "guestCount": 32,
+      "preferredTime": "Full Day",
+      "budget": "Not Specified",
+      "message": "Voluptatem et volupt",
+      "status": "INTERESTED",
+      "createdAt": 1793364067819,
+      "updatedAt": 1793434151535
+    },
+    {
+      "id": "d2f603fa-3e40-4768-9ec7-aaa6597a33e6",
+      "enquiryNumber": "ENQ-202610-71376",
+      "userId": "68f6bf17-50d3-43a4-9e4f-86b4cc94515f",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "eventCategoryId": null,
+      "customerName": "kanhu",
+      "customerPhone": "7735432994",
+      "customerEmail": "kanhu@gmail.com",
+      "eventType": "Birthday",
+      "eventDate": 1793664000000,
+      "guestCount": 100,
+      "preferredTime": "Evening",
+      "budget": "Not Specified",
+      "message": "Rerum animi ad natu",
+      "status": "NEW",
+      "createdAt": 1793431968303,
+      "updatedAt": 1793437791621
+    },
+    {
+      "id": "558729d3-eff7-445a-a496-cb0844428ca2",
+      "enquiryNumber": "ENQ-202611-36719",
+      "userId": "ba0fb5c9-5e16-42fc-957c-12ab2950a288",
+      "venueId": "a4ea1953-3b35-47e5-b539-8c0cb2dbacf4",
+      "eventCategoryId": null,
+      "customerName": "Kanhu charan sahoo",
+      "customerPhone": "08144263969",
+      "customerEmail": "kanhu2551996@gmail.com",
+      "eventType": "Baby Shower",
+      "eventDate": 1795824000000,
+      "guestCount": 100,
+      "preferredTime": "Evening",
+      "budget": "Not Specified",
+      "message": null,
+      "status": "QUOTATION_SENT",
+      "createdAt": 1795764567840,
+      "updatedAt": 1795764712677
+    },
+    {
+      "id": "cbfd299c-4127-4061-994d-55bf29e2bb33",
+      "enquiryNumber": "ENQ-202611-48898",
+      "userId": "9a18739e-e513-4f3d-bb6f-74c20ecc43e0",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "eventCategoryId": null,
+      "customerName": "Deepak Mohanty",
+      "customerPhone": "9876543219",
+      "customerEmail": "customer.test.1795765338392@example.com",
+      "eventType": "Wedding",
+      "eventDate": 1799625600000,
+      "guestCount": 450,
+      "preferredTime": "Evening",
+      "budget": "₹1,50,000 - ₹2,50,000",
+      "message": "Looking for grand wedding setup with AC hall and parking for 100 cars.",
+      "status": "NEW",
+      "createdAt": 1795765343154,
+      "updatedAt": 1795765559044
+    },
+    {
+      "id": "9c8bfb5e-ed2c-4b96-b418-830f588809ee",
+      "enquiryNumber": "ENQ-202611-43275",
+      "userId": "9a18739e-e513-4f3d-bb6f-74c20ecc43e0",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "eventCategoryId": null,
+      "customerName": "Deepak Mohanty",
+      "customerPhone": "9876543219",
+      "customerEmail": "customer.test.1795765430645@example.com",
+      "eventType": "Wedding",
+      "eventDate": 1799625600000,
+      "guestCount": 450,
+      "preferredTime": "Evening",
+      "budget": "₹1,50,000 - ₹2,50,000",
+      "message": "Looking for grand wedding setup with AC hall and parking for 100 cars.",
+      "status": "QUOTATION_SENT",
+      "createdAt": 1795765431834,
+      "updatedAt": 1795765559044
+    },
+    {
+      "id": "10e668ac-2f7d-4fb4-9d80-fe2549a007be",
+      "enquiryNumber": "ENQ-202611-62848",
+      "userId": "9a18739e-e513-4f3d-bb6f-74c20ecc43e0",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "eventCategoryId": null,
+      "customerName": "Deepak Mohanty",
+      "customerPhone": "9876543219",
+      "customerEmail": "customer.test.1795765558659@example.com",
+      "eventType": "Wedding",
+      "eventDate": 1799625600000,
+      "guestCount": 450,
+      "preferredTime": "Evening",
+      "budget": "₹1,50,000 - ₹2,50,000",
+      "message": "Looking for grand wedding setup with AC hall and parking for 100 cars.",
+      "status": "BOOKED",
+      "createdAt": 1795765560199,
+      "updatedAt": 1795765564237
+    }
+  ],
+  "Quotation": [
+    {
+      "id": "80ede172-d6f4-4e00-81d7-ff2253663eeb",
+      "quotationNumber": "QT-202611-10001",
+      "enquiryId": null,
+      "customerId": null,
+      "venueId": "a4ea1953-3b35-47e5-b539-8c0cb2dbacf4",
+      "customerName": "Kanhu charan sahoo",
+      "customerPhone": "08144263969",
+      "customerEmail": "kanhu2551996@gmail.com",
+      "eventType": "Wedding",
+      "eventDate": 1795824000000,
+      "guestCount": 300,
+      "subtotal": 388000,
+      "discount": 0,
+      "tax": 1250,
+      "total": 389250,
+      "status": "SENT",
+      "validUntil": 1797060657197,
+      "terms": "1. 25% Advance payment required to confirm booking.\n2. Music allowed until 10:00 PM per city guidelines.\n3. Outside decor allowed with prior approval.",
+      "notes": "We look forward to hosting your dream celebration with Celibrate!",
+      "createdAt": 1795764657197,
+      "updatedAt": 1795764657197
+    },
+    {
+      "id": "ed70d6db-f95b-42d4-bdaa-aaf95797b001",
+      "quotationNumber": "QT-202611-10002",
+      "enquiryId": null,
+      "customerId": null,
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "customerName": "Deepak Mohanty",
+      "customerPhone": "9876543219",
+      "customerEmail": "customer.test.1795765338392@example.com",
+      "eventType": "Wedding",
+      "eventDate": 1799625600000,
+      "guestCount": 450,
+      "subtotal": 450000,
+      "discount": 10000,
+      "tax": 0,
+      "total": 440000,
+      "status": "SENT",
+      "validUntil": 1797033600000,
+      "terms": "25% advance required to block the date. Balance payable 48 hours prior to event.",
+      "notes": "Includes complimentary bridal suite and generator fuel backup.",
+      "createdAt": 1795765357568,
+      "updatedAt": 1795765357568
+    },
+    {
+      "id": "aeafd23d-ed5c-4cfd-8c5f-b8892b17cc2f",
+      "quotationNumber": "QT-202611-10003",
+      "enquiryId": "9c8bfb5e-ed2c-4b96-b418-830f588809ee",
+      "customerId": null,
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "customerName": "Deepak Mohanty",
+      "customerPhone": "9876543219",
+      "customerEmail": "customer.test.1795765430645@example.com",
+      "eventType": "Wedding",
+      "eventDate": 1799625600000,
+      "guestCount": 450,
+      "subtotal": 450000,
+      "discount": 10000,
+      "tax": 0,
+      "total": 440000,
+      "status": "SENT",
+      "validUntil": 1797033600000,
+      "terms": "25% advance required to block the date. Balance payable 48 hours prior to event.",
+      "notes": "Includes complimentary bridal suite and generator fuel backup.",
+      "createdAt": 1795765444594,
+      "updatedAt": 1795765444594
+    },
+    {
+      "id": "c88ffa86-fbcc-4ffd-be6a-33934c08c6d3",
+      "quotationNumber": "QT-202611-10004",
+      "enquiryId": "10e668ac-2f7d-4fb4-9d80-fe2549a007be",
+      "customerId": null,
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "customerName": "Deepak Mohanty",
+      "customerPhone": "9876543219",
+      "customerEmail": "customer.test.1795765558659@example.com",
+      "eventType": "Wedding",
+      "eventDate": 1806796800000,
+      "guestCount": 450,
+      "subtotal": 450000,
+      "discount": 10000,
+      "tax": 0,
+      "total": 440000,
+      "status": "SENT",
+      "validUntil": 1797033600000,
+      "terms": "25% advance required to block the date. Balance payable 48 hours prior to event.",
+      "notes": "Includes complimentary bridal suite and generator fuel backup.",
+      "createdAt": 1795765564123,
+      "updatedAt": 1795765564123
+    }
+  ],
+  "QuotationItem": [
+    {
+      "id": "665d0915-a28e-4f90-9880-6a12bd45fbf8",
+      "quotationId": "80ede172-d6f4-4e00-81d7-ff2253663eeb",
+      "category": "Venue",
+      "name": "Full Venue Rental (Main Hall + Lawn)",
+      "quantity": 1,
+      "unitPrice": 120000,
+      "discount": 0,
+      "tax": 0,
+      "total": 120000
+    },
+    {
+      "id": "fd9671bc-8e64-48d3-9fa0-7b3f0ca16a3a",
+      "quotationId": "80ede172-d6f4-4e00-81d7-ff2253663eeb",
+      "category": "Decoration",
+      "name": "Premium Stage & Floral Mandap Decor",
+      "quantity": 1,
+      "unitPrice": 45000,
+      "discount": 0,
+      "tax": 0,
+      "total": 45000
+    },
+    {
+      "id": "e4eddb84-2e44-4207-bb92-67ceb6d54238",
+      "quotationId": "80ede172-d6f4-4e00-81d7-ff2253663eeb",
+      "category": "Catering",
+      "name": "Deluxe Veg/Non-Veg Buffet (Per Plate)",
+      "quantity": 300,
+      "unitPrice": 650,
+      "discount": 0,
+      "tax": 0,
+      "total": 195000
+    },
+    {
+      "id": "bee99f7e-b5ac-4070-a92f-05473721e709",
+      "quotationId": "80ede172-d6f4-4e00-81d7-ff2253663eeb",
+      "category": "DJ",
+      "name": "Professional Sound System & DJ Setup",
+      "quantity": 1,
+      "unitPrice": 18000,
+      "discount": 0,
+      "tax": 0,
+      "total": 18000
+    },
+    {
+      "id": "4b1ce5d5-41e2-4667-8fa3-77e1fa499b0d",
+      "quotationId": "80ede172-d6f4-4e00-81d7-ff2253663eeb",
+      "category": "Rooms",
+      "name": "Air-Conditioned Bridal & Guest Rooms",
+      "quantity": 2,
+      "unitPrice": 5000,
+      "discount": 0,
+      "tax": 0,
+      "total": 10000
+    },
+    {
+      "id": "714669d9-821b-4310-b40d-81e80ce84d77",
+      "quotationId": "ed70d6db-f95b-42d4-bdaa-aaf95797b001",
+      "category": "Venue",
+      "name": "Main AC Banquet Hall + Royal Mandap",
+      "quantity": 1,
+      "unitPrice": 150000,
+      "discount": 10000,
+      "tax": 0,
+      "total": 140000
+    },
+    {
+      "id": "c8062672-7439-47ad-b71f-d00be718b214",
+      "quotationId": "ed70d6db-f95b-42d4-bdaa-aaf95797b001",
+      "category": "Catering",
+      "name": "Premium Buffet (Veg & Non-Veg)",
+      "quantity": 450,
+      "unitPrice": 600,
+      "discount": 0,
+      "tax": 0,
+      "total": 270000
+    },
+    {
+      "id": "53c7db4b-59f7-4dca-abb0-bbdc6296c27d",
+      "quotationId": "ed70d6db-f95b-42d4-bdaa-aaf95797b001",
+      "category": "Decoration",
+      "name": "Fresh Floral Stage & Entrance Theme",
+      "quantity": 1,
+      "unitPrice": 40000,
+      "discount": 0,
+      "tax": 0,
+      "total": 40000
+    },
+    {
+      "id": "3eb404aa-1e7c-45ea-929b-8692e9f57a20",
+      "quotationId": "aeafd23d-ed5c-4cfd-8c5f-b8892b17cc2f",
+      "category": "Venue",
+      "name": "Main AC Banquet Hall + Royal Mandap",
+      "quantity": 1,
+      "unitPrice": 150000,
+      "discount": 10000,
+      "tax": 0,
+      "total": 140000
+    },
+    {
+      "id": "0d52e7ef-527c-48bd-96c4-ea7e825f14cb",
+      "quotationId": "aeafd23d-ed5c-4cfd-8c5f-b8892b17cc2f",
+      "category": "Catering",
+      "name": "Premium Buffet (Veg & Non-Veg)",
+      "quantity": 450,
+      "unitPrice": 600,
+      "discount": 0,
+      "tax": 0,
+      "total": 270000
+    },
+    {
+      "id": "984f69fc-d82d-4759-a6f0-6e51ab4bdd28",
+      "quotationId": "aeafd23d-ed5c-4cfd-8c5f-b8892b17cc2f",
+      "category": "Decoration",
+      "name": "Fresh Floral Stage & Entrance Theme",
+      "quantity": 1,
+      "unitPrice": 40000,
+      "discount": 0,
+      "tax": 0,
+      "total": 40000
+    },
+    {
+      "id": "535c0245-616a-4307-81a4-9e0dcd820437",
+      "quotationId": "c88ffa86-fbcc-4ffd-be6a-33934c08c6d3",
+      "category": "Venue",
+      "name": "Main AC Banquet Hall + Royal Mandap",
+      "quantity": 1,
+      "unitPrice": 150000,
+      "discount": 10000,
+      "tax": 0,
+      "total": 140000
+    },
+    {
+      "id": "cabc148d-4af9-4261-bc5b-086bd688378f",
+      "quotationId": "c88ffa86-fbcc-4ffd-be6a-33934c08c6d3",
+      "category": "Catering",
+      "name": "Premium Buffet (Veg & Non-Veg)",
+      "quantity": 450,
+      "unitPrice": 600,
+      "discount": 0,
+      "tax": 0,
+      "total": 270000
+    },
+    {
+      "id": "7a8aff65-c9cc-43aa-9e61-53dec0242203",
+      "quotationId": "c88ffa86-fbcc-4ffd-be6a-33934c08c6d3",
+      "category": "Decoration",
+      "name": "Fresh Floral Stage & Entrance Theme",
+      "quantity": 1,
+      "unitPrice": 40000,
+      "discount": 0,
+      "tax": 0,
+      "total": 40000
+    }
+  ],
+  "Booking": [
+    {
+      "id": "1ef72a97-807b-45e0-bcc0-c220ff5e6712",
+      "bookingNumber": "BK-202611-10001",
+      "enquiryId": null,
+      "customerId": null,
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "quotationId": "ed70d6db-f95b-42d4-bdaa-aaf95797b001",
+      "customerName": "Deepak Mohanty",
+      "customerPhone": "9876543219",
+      "customerEmail": "customer.test.1795765338392@example.com",
+      "eventType": "Wedding",
+      "eventDate": 1799625600000,
+      "timeSlot": "Evening",
+      "guestCount": 450,
+      "totalAmount": 450000,
+      "advanceAmount": 100000,
+      "paidAmount": 150000,
+      "balanceAmount": 300000,
+      "paymentStatus": "PARTIAL",
+      "status": "CONFIRMED",
+      "specialNotes": "Customer booked via owner quotation. Advance received.",
+      "createdAt": 1795765358975,
+      "updatedAt": 1795765359700
+    },
+    {
+      "id": "e964ac2f-edae-4ace-975e-77a7648baba0",
+      "bookingNumber": "BK-202611-10002",
+      "enquiryId": "10e668ac-2f7d-4fb4-9d80-fe2549a007be",
+      "customerId": null,
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "quotationId": "c88ffa86-fbcc-4ffd-be6a-33934c08c6d3",
+      "customerName": "Deepak Mohanty",
+      "customerPhone": "9876543219",
+      "customerEmail": "customer.test.1795765558659@example.com",
+      "eventType": "Wedding",
+      "eventDate": 1806796800000,
+      "timeSlot": "Evening",
+      "guestCount": 450,
+      "totalAmount": 450000,
+      "advanceAmount": 100000,
+      "paidAmount": 150000,
+      "balanceAmount": 300000,
+      "paymentStatus": "PARTIAL",
+      "status": "CONFIRMED",
+      "specialNotes": "Customer booked via owner quotation. Advance received.",
+      "createdAt": 1795765564233,
+      "updatedAt": 1795765566801
+    }
+  ],
+  "BookingPayment": [
+    {
+      "id": "c6b494fe-78e0-4f3c-b9d0-2ff6914127e1",
+      "receiptNumber": "RCP-202611-501",
+      "bookingId": "1ef72a97-807b-45e0-bcc0-c220ff5e6712",
+      "customerId": null,
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "amount": 100000,
+      "paymentMethod": "UPI",
+      "paymentType": "ADVANCE",
+      "paymentDate": 1795765359004,
+      "referenceNumber": "UPI-TXN-98765432",
+      "notes": "Advance payment recorded during booking confirmation",
+      "recordedById": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "recordedByName": "Rajesh Kumar",
+      "createdAt": 1795765359004
+    },
+    {
+      "id": "d28e6c5d-6d4c-4d43-bb8a-4f58379cc3b1",
+      "receiptNumber": "RCP-202611-502",
+      "bookingId": "1ef72a97-807b-45e0-bcc0-c220ff5e6712",
+      "customerId": null,
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "amount": 50000,
+      "paymentMethod": "BANK_TRANSFER",
+      "paymentType": "SECOND_PAYMENT",
+      "paymentDate": 1795765359696,
+      "referenceNumber": "IMPS202611270098",
+      "notes": "Second milestone installment paid via NetBanking",
+      "recordedById": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "recordedByName": "Rajesh Kumar",
+      "createdAt": 1795765359698
+    },
+    {
+      "id": "6de07ad5-8734-450f-884b-e99b89cca20f",
+      "receiptNumber": "RCP-202611-503",
+      "bookingId": "e964ac2f-edae-4ace-975e-77a7648baba0",
+      "customerId": null,
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "amount": 100000,
+      "paymentMethod": "UPI",
+      "paymentType": "ADVANCE",
+      "paymentDate": 1795765564238,
+      "referenceNumber": "UPI-TXN-98765432",
+      "notes": "Advance payment recorded during booking confirmation",
+      "recordedById": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "recordedByName": "Rajesh Kumar",
+      "createdAt": 1795765564238
+    },
+    {
+      "id": "87e1044f-576a-47b5-b99d-5e14913abb5a",
+      "receiptNumber": "RCP-202611-504",
+      "bookingId": "e964ac2f-edae-4ace-975e-77a7648baba0",
+      "customerId": null,
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "amount": 50000,
+      "paymentMethod": "BANK_TRANSFER",
+      "paymentType": "SECOND_PAYMENT",
+      "paymentDate": 1795765566793,
+      "referenceNumber": "IMPS202611270098",
+      "notes": "Second milestone installment paid via NetBanking",
+      "recordedById": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "recordedByName": "Rajesh Kumar",
+      "createdAt": 1795765566795
+    }
+  ],
+  "Review": [],
+  "Favorite": [
+    {
+      "id": "cac74b03-5143-4674-bccf-12191f2b2c87",
+      "userId": "86c7040d-bfd5-4e0c-b839-10911f0a9ab0",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "createdAt": 1795765431424
+    },
+    {
+      "id": "31824961-899f-4d0b-99e3-0ee7ac6712c1",
+      "userId": "9a18739e-e513-4f3d-bb6f-74c20ecc43e0",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "createdAt": 1795765559715
+    }
+  ],
+  "Notification": [
+    {
+      "id": "4db58393-697b-4910-91cd-6aa3d71078ff",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Venue Owner Registration",
+      "message": "Alok Senapati registered 'Kalinga Royal Mandap' and awaits admin approval.",
+      "link": "/admin/owners",
+      "isRead": 0,
+      "createdAt": 1791209048940
+    },
+    {
+      "id": "9b1df9a8-672d-4741-82bf-38c3f0c7c4b6",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Booking Created",
+      "message": "Booking BK-202610-10025 confirmed for Royal Celebration Mandap (₹5,25,000).",
+      "link": "/admin/bookings",
+      "isRead": 0,
+      "createdAt": 1791209048941
+    },
+    {
+      "id": "84cfffaa-92aa-4810-b3bc-1bcafeb96df5",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "Payment Recorded",
+      "message": "Advance payment of ₹1,00,000 recorded for Royal Celebration Mandap.",
+      "link": "/admin/payments",
+      "isRead": 0,
+      "createdAt": 1791209048941
+    },
+    {
+      "id": "2451d978-1d3c-4926-a2a1-d19146a43e37",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "role": "VENUE_OWNER",
+      "title": "New Wedding Enquiry Received",
+      "message": "New enquiry ENQ-202610-10034 received for Royal Celebration Mandap.",
+      "link": "/owner/enquiries",
+      "isRead": 0,
+      "createdAt": 1791209048942
+    },
+    {
+      "id": "732d68b6-4564-40be-bb1a-ae80361cb8d7",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "role": "VENUE_OWNER",
+      "title": "Upcoming Site Visit Tomorrow",
+      "message": "Site visit scheduled tomorrow at 04:00 PM for ENQ-202610-10032.",
+      "link": "/owner/enquiries",
+      "isRead": 0,
+      "createdAt": 1791209048943
+    },
+    {
+      "id": "a8d4dfe5-460e-40c1-a88c-5dc8f4ed7f32",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "role": "VENUE_OWNER",
+      "title": "Follow-up Reminder",
+      "message": "You have 3 pending follow-ups scheduled for today.",
+      "link": "/owner/dashboard",
+      "isRead": 0,
+      "createdAt": 1791209048943
+    },
+    {
+      "id": "7e53210d-29fb-406f-b630-3c14b26079cb",
+      "userId": "b41e46a4-b1c9-4f34-9eb7-60ea4ecb0158",
+      "role": "VENUE_OWNER",
+      "title": "New Enquiry Received!",
+      "message": "New Wedding enquiry (ENQ-202610-38785) for Pride Convention Center from Trevor Lane.",
+      "link": "/owner/enquiries/de575d73-b6df-4a24-a54b-efb20398da04",
+      "isRead": 0,
+      "createdAt": 1793358941801
+    },
+    {
+      "id": "d2ce517f-21d7-45a4-874f-b7d2567ffe92",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Customer Enquiry",
+      "message": "Enquiry ENQ-202610-38785 submitted for Pride Convention Center by Trevor Lane.",
+      "link": "/admin/enquiries?search=ENQ-202610-38785",
+      "isRead": 0,
+      "createdAt": 1793358941804
+    },
+    {
+      "id": "a258bfa5-db69-4e47-bc31-1cce3a8cd4d7",
+      "userId": "a874148c-3ae7-400d-b67d-0d8dc6f90a50",
+      "role": "VENUE_OWNER",
+      "title": "New Enquiry Received!",
+      "message": "New Wedding enquiry (ENQ-202610-24491) for Mayfair Lagoon Convention from Kanhu.",
+      "link": "/owner/enquiries/27590aca-0516-455e-b0b4-ec8e96379240",
+      "isRead": 0,
+      "createdAt": 1793361553705
+    },
+    {
+      "id": "b49dd358-84dc-45bb-8721-f0cda99e1ab3",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Customer Enquiry",
+      "message": "Enquiry ENQ-202610-24491 submitted for Mayfair Lagoon Convention by Kanhu.",
+      "link": "/admin/enquiries?search=ENQ-202610-24491",
+      "isRead": 0,
+      "createdAt": 1793361553707
+    },
+    {
+      "id": "238e6eee-2fd2-49cb-a56d-d995457a1153",
+      "userId": "a874148c-3ae7-400d-b67d-0d8dc6f90a50",
+      "role": "VENUE_OWNER",
+      "title": "New Enquiry Received!",
+      "message": "New Anniversary enquiry (ENQ-202610-48541) for Mayfair Lagoon Convention from Kanhu Charan.",
+      "link": "/owner/enquiries/683fe821-91ba-446e-bf98-96ce0bd68270",
+      "isRead": 0,
+      "createdAt": 1793364067896
+    },
+    {
+      "id": "4a53c12b-4876-4a7a-9330-2bb34d915abc",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Customer Enquiry",
+      "message": "Enquiry ENQ-202610-48541 submitted for Mayfair Lagoon Convention by Kanhu Charan.",
+      "link": "/admin/enquiries?search=ENQ-202610-48541",
+      "isRead": 0,
+      "createdAt": 1793364067898
+    },
+    {
+      "id": "3eb76e20-9f44-45bb-aee7-6b9e166a31de",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Venue Owner Application",
+      "message": "Tapas Swain submitted 'Rudyard Hensley' (Tanner Meyer) for verification.",
+      "link": "/admin/owners",
+      "isRead": 0,
+      "createdAt": 1793434510031
+    },
+    {
+      "id": "03c3f56f-53e9-4f21-976e-ef1f0816004e",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "role": "VENUE_OWNER",
+      "title": "New Enquiry Received!",
+      "message": "New Reception enquiry (ENQ-202610-21296) for Royal Celebration Mandap from Test Customer Persistence.",
+      "link": "/owner/enquiries/28e68f9e-70d1-4b22-81dd-bad0ea18178f",
+      "isRead": 0,
+      "createdAt": 1793446544953
+    },
+    {
+      "id": "2c858b46-8226-43e9-a74f-2f0cfe2c9b5d",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Customer Enquiry",
+      "message": "Enquiry ENQ-202610-21296 submitted for Royal Celebration Mandap by Test Customer Persistence.",
+      "link": "/admin/enquiries?search=ENQ-202610-21296",
+      "isRead": 0,
+      "createdAt": 1793446544959
+    },
+    {
+      "id": "d1de8674-3b62-425f-a52e-2866f21a19ac",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Customer Enquiry",
+      "message": "Enquiry ENQ-202611-36719 submitted for AG Kalyani mondap by Kanhu charan sahoo.",
+      "link": "/admin/enquiries?search=ENQ-202611-36719",
+      "isRead": 0,
+      "createdAt": 1795764568109
+    },
+    {
+      "id": "9066657d-bc97-4215-999f-024e019d9609",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "role": "VENUE_OWNER",
+      "title": "New Enquiry Received!",
+      "message": "New Wedding enquiry (ENQ-202611-48898) for Royal Celebration Mandap from Deepak Mohanty.",
+      "link": "/owner/enquiries/cbfd299c-4127-4061-994d-55bf29e2bb33",
+      "isRead": 0,
+      "createdAt": 1795765343456
+    },
+    {
+      "id": "d57f1a05-341b-4d80-ae78-52dd5c826e4f",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Customer Enquiry",
+      "message": "Enquiry ENQ-202611-48898 submitted for Royal Celebration Mandap by Deepak Mohanty.",
+      "link": "/admin/enquiries?search=ENQ-202611-48898",
+      "isRead": 0,
+      "createdAt": 1795765343467
+    },
+    {
+      "id": "c3d7c908-f661-4511-814f-7102521ba074",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Booking Created",
+      "message": "Booking BK-202611-10001 created for Royal Celebration Mandap (Wedding on 1/11/2027).",
+      "link": "/admin/bookings",
+      "isRead": 0,
+      "createdAt": 1795765359027
+    },
+    {
+      "id": "7f58a15e-d489-4032-93b3-077d7759de3d",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "role": "VENUE_OWNER",
+      "title": "New Enquiry Received!",
+      "message": "New Wedding enquiry (ENQ-202611-43275) for Royal Celebration Mandap from Deepak Mohanty.",
+      "link": "/owner/enquiries/9c8bfb5e-ed2c-4b96-b418-830f588809ee",
+      "isRead": 0,
+      "createdAt": 1795765432179
+    },
+    {
+      "id": "05b9e36b-454b-4363-b859-f97de439241e",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Customer Enquiry",
+      "message": "Enquiry ENQ-202611-43275 submitted for Royal Celebration Mandap by Deepak Mohanty.",
+      "link": "/admin/enquiries?search=ENQ-202611-43275",
+      "isRead": 0,
+      "createdAt": 1795765432226
+    },
+    {
+      "id": "807a2021-13f0-43d5-8b05-b82ff826240a",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "role": "VENUE_OWNER",
+      "title": "New Enquiry Received!",
+      "message": "New Wedding enquiry (ENQ-202611-62848) for Royal Celebration Mandap from Deepak Mohanty.",
+      "link": "/owner/enquiries/10e668ac-2f7d-4fb4-9d80-fe2549a007be",
+      "isRead": 0,
+      "createdAt": 1795765560625
+    },
+    {
+      "id": "b86ab986-8939-451d-8098-07e3dba269ca",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Customer Enquiry",
+      "message": "Enquiry ENQ-202611-62848 submitted for Royal Celebration Mandap by Deepak Mohanty.",
+      "link": "/admin/enquiries?search=ENQ-202611-62848",
+      "isRead": 0,
+      "createdAt": 1795765560715
+    },
+    {
+      "id": "d641ae43-0697-4391-86f6-9377f5b51a29",
+      "userId": null,
+      "role": "ADMIN",
+      "title": "New Booking Created",
+      "message": "Booking BK-202611-10002 created for Royal Celebration Mandap (Wedding on 4/4/2027).",
+      "link": "/admin/bookings",
+      "isRead": 0,
+      "createdAt": 1795765564262
+    }
+  ],
+  "AuditLog": [
+    {
+      "id": "14c67f2a-45d6-4cb0-acdd-a8e931c12007",
+      "userId": null,
+      "userName": "Admin",
+      "userRole": "ADMIN",
+      "action": "PLATFORM_INITIALIZED",
+      "entity": "System",
+      "entityId": "SYS-001",
+      "oldValue": null,
+      "newValue": "Celibrate Platform v2.0 initialized",
+      "ipAddress": "127.0.0.1",
+      "createdAt": 1791209048944
+    },
+    {
+      "id": "0fcdef30-390f-4364-ad93-bbe5fb87697c",
+      "userId": null,
+      "userName": "Admin",
+      "userRole": "ADMIN",
+      "action": "APPROVED_OWNER",
+      "entity": "VenueOwnerProfile",
+      "entityId": "d6278dc2-e306-4d4c-bf6e-cdc917a0081a",
+      "oldValue": "PENDING_APPROVAL",
+      "newValue": "APPROVED",
+      "ipAddress": "127.0.0.1",
+      "createdAt": 1791209048945
+    },
+    {
+      "id": "9a0fd74b-4edc-4876-b654-35eb089b0be6",
+      "userId": null,
+      "userName": "Admin",
+      "userRole": "ADMIN",
+      "action": "APPROVED_VENUE",
+      "entity": "Venue",
+      "entityId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "oldValue": "PENDING",
+      "newValue": "APPROVED",
+      "ipAddress": "127.0.0.1",
+      "createdAt": 1791209048945
+    },
+    {
+      "id": "94be5997-04c5-4741-9b22-742f059e9d11",
+      "userId": null,
+      "userName": "Rajesh Kumar",
+      "userRole": "VENUE_OWNER",
+      "action": "CREATED_QUOTATION",
+      "entity": "Quotation",
+      "entityId": "96268b46-d9db-4af1-aec3-02dac4ca755c",
+      "oldValue": null,
+      "newValue": "Quotation QT-202610-10025 generated (₹5,25,000)",
+      "ipAddress": "127.0.0.1",
+      "createdAt": 1791209048946
+    },
+    {
+      "id": "7df8bc08-f1b6-4397-a42c-c7fe533eeba4",
+      "userId": null,
+      "userName": "Rajesh Kumar",
+      "userRole": "VENUE_OWNER",
+      "action": "CONVERTED_BOOKING",
+      "entity": "Booking",
+      "entityId": "3e6dd693-1c04-40f0-8f11-f4014fb64be8",
+      "oldValue": "ENQUIRY_NEGOTIATION",
+      "newValue": "CONFIRMED_BOOKING BK-202610-10025",
+      "ipAddress": "127.0.0.1",
+      "createdAt": 1791209048946
+    },
+    {
+      "id": "11c6fd35-617a-4816-aa45-5ec2264c92cd",
+      "userId": null,
+      "userName": "Rajesh Kumar",
+      "userRole": "VENUE_OWNER",
+      "action": "RECORDED_PAYMENT",
+      "entity": "BookingPayment",
+      "entityId": "RCP-202610-501",
+      "oldValue": null,
+      "newValue": "Advance payment ₹1,00,000 recorded",
+      "ipAddress": "127.0.0.1",
+      "createdAt": 1791209048946
+    },
+    {
+      "id": "553d878a-75a4-48bd-9456-4da2632abc57",
+      "userId": null,
+      "userName": "Admin",
+      "userRole": "ADMIN",
+      "action": "UPDATED_COMMISSION",
+      "entity": "PlatformSetting",
+      "entityId": "commission_rate",
+      "oldValue": "4.0",
+      "newValue": "5.0",
+      "ipAddress": "127.0.0.1",
+      "createdAt": 1791209048947
+    },
+    {
+      "id": "4d8cc453-91af-4173-a63e-c4ff26f0fe71",
+      "userId": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "userName": "Celibrate Platform Admin",
+      "userRole": "ADMIN",
+      "action": "DEACTIVATED_CUSTOMER",
+      "entity": "User",
+      "entityId": "f673c838-f501-46d4-ad60-4b17c53bc97f",
+      "oldValue": null,
+      "newValue": "{\"isActive\":false}",
+      "ipAddress": null,
+      "createdAt": 1793360802841
+    },
+    {
+      "id": "9f531eed-cf69-489d-aae9-6b31356068de",
+      "userId": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "userName": "Celibrate Platform Admin",
+      "userRole": "ADMIN",
+      "action": "ACTIVATED_CUSTOMER",
+      "entity": "User",
+      "entityId": "f673c838-f501-46d4-ad60-4b17c53bc97f",
+      "oldValue": null,
+      "newValue": "{\"isActive\":true}",
+      "ipAddress": null,
+      "createdAt": 1793360804957
+    },
+    {
+      "id": "fa374f1a-54c5-4094-800b-5f06feba0b27",
+      "userId": "8b61b818-14fc-4a73-a70f-fb0466b8e20b",
+      "userName": "Tapas Swain",
+      "userRole": "VENUE_OWNER",
+      "action": "OWNER_REGISTERED",
+      "entity": "VenueOwnerProfile",
+      "entityId": "e7206f64-02e7-42f5-b37a-a5d6b4fdad91",
+      "oldValue": null,
+      "newValue": "{\"business\":\"Rudyard Hensley\",\"venue\":\"Tanner Meyer\",\"status\":\"PENDING_APPROVAL\"}",
+      "ipAddress": null,
+      "createdAt": 1793434510033
+    },
+    {
+      "id": "6ae0cfa3-5742-4c8c-978d-b336d214e5a9",
+      "userId": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "userName": "Celibrate Platform Admin",
+      "userRole": "ADMIN",
+      "action": "CREATED_VENUE",
+      "entity": "Venue",
+      "entityId": "dcc416ea-c41c-4dac-ad0f-72d36336426d",
+      "oldValue": null,
+      "newValue": "{\"name\":\"Aut eligendi pariatu\",\"status\":\"APPROVED\"}",
+      "ipAddress": null,
+      "createdAt": 1795078046028
+    },
+    {
+      "id": "8a72a6e9-09bd-414f-88ff-c89dcdaf77a6",
+      "userId": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "userName": "Celibrate Platform Admin",
+      "userRole": "ADMIN",
+      "action": "UPDATE_VENUE_STATUS",
+      "entity": "Venue",
+      "entityId": "dcc416ea-c41c-4dac-ad0f-72d36336426d",
+      "oldValue": "{\"status\":\"APPROVED\",\"isFeatured\":false}",
+      "newValue": "{\"isFeatured\":true}",
+      "ipAddress": null,
+      "createdAt": 1795078083189
+    },
+    {
+      "id": "b56b7feb-06ae-4f07-be59-613db2941466",
+      "userId": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "userName": "Celibrate Platform Admin",
+      "userRole": "ADMIN",
+      "action": "UPDATE_VENUE_STATUS",
+      "entity": "Venue",
+      "entityId": "dcc416ea-c41c-4dac-ad0f-72d36336426d",
+      "oldValue": "{\"status\":\"APPROVED\",\"isFeatured\":false}",
+      "newValue": "{\"isFeatured\":true}",
+      "ipAddress": null,
+      "createdAt": 1795078083245
+    },
+    {
+      "id": "4bc7d3fe-633c-470b-ab9f-a964f22ca908",
+      "userId": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "userName": "Celibrate Platform Admin",
+      "userRole": "ADMIN",
+      "action": "UPDATE_VENUE_STATUS",
+      "entity": "Venue",
+      "entityId": "dcc416ea-c41c-4dac-ad0f-72d36336426d",
+      "oldValue": "{\"status\":\"APPROVED\",\"isFeatured\":true}",
+      "newValue": "{\"status\":\"SUSPENDED\"}",
+      "ipAddress": null,
+      "createdAt": 1795078102265
+    },
+    {
+      "id": "c5ddd813-db60-4835-984e-6bb80652fa3f",
+      "userId": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "userName": "Celibrate Platform Admin",
+      "userRole": "ADMIN",
+      "action": "UPDATE_VENUE_STATUS",
+      "entity": "Venue",
+      "entityId": "dcc416ea-c41c-4dac-ad0f-72d36336426d",
+      "oldValue": "{\"status\":\"SUSPENDED\",\"isFeatured\":true}",
+      "newValue": "{\"status\":\"APPROVED\"}",
+      "ipAddress": null,
+      "createdAt": 1795078105865
+    },
+    {
+      "id": "5559a955-c426-4388-b426-334afde3819a",
+      "userId": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "userName": "Celibrate Platform Admin",
+      "userRole": "ADMIN",
+      "action": "UPDATE_VENUE_STATUS",
+      "entity": "Venue",
+      "entityId": "dcc416ea-c41c-4dac-ad0f-72d36336426d",
+      "oldValue": "{\"status\":\"APPROVED\",\"isFeatured\":true}",
+      "newValue": "{\"status\":\"SUSPENDED\"}",
+      "ipAddress": null,
+      "createdAt": 1795078107423
+    },
+    {
+      "id": "caf02628-66e3-4484-b668-46f62698934b",
+      "userId": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "userName": "Celibrate Platform Admin",
+      "userRole": "ADMIN",
+      "action": "UPDATE_VENUE_STATUS",
+      "entity": "Venue",
+      "entityId": "dcc416ea-c41c-4dac-ad0f-72d36336426d",
+      "oldValue": "{\"status\":\"SUSPENDED\",\"isFeatured\":true}",
+      "newValue": "{\"status\":\"APPROVED\"}",
+      "ipAddress": null,
+      "createdAt": 1795078112039
+    },
+    {
+      "id": "41f38bff-2bb4-4072-b4e4-774422a452a6",
+      "userId": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "userName": "Celibrate Platform Admin",
+      "userRole": "ADMIN",
+      "action": "UPDATE_VENUE_STATUS",
+      "entity": "Venue",
+      "entityId": "dcc416ea-c41c-4dac-ad0f-72d36336426d",
+      "oldValue": "{\"status\":\"APPROVED\",\"isFeatured\":true}",
+      "newValue": "{\"isFeatured\":false}",
+      "ipAddress": null,
+      "createdAt": 1795078114425
+    },
+    {
+      "id": "c657145b-5b5c-4f38-b16b-01dfb0074b47",
+      "userId": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "userName": "Celibrate Platform Admin",
+      "userRole": "ADMIN",
+      "action": "CREATED_VENUE",
+      "entity": "Venue",
+      "entityId": "a4ea1953-3b35-47e5-b539-8c0cb2dbacf4",
+      "oldValue": null,
+      "newValue": "{\"name\":\"AG Kalyani mondap\",\"status\":\"APPROVED\"}",
+      "ipAddress": null,
+      "createdAt": 1795764486420
+    },
+    {
+      "id": "3e86f781-8dda-4b88-a545-a73174f7415d",
+      "userId": "2b03305b-ddf1-4586-b3e1-f1eb737701be",
+      "userName": "Celibrate Platform Admin",
+      "userRole": "ADMIN",
+      "action": "CREATED_QUOTATION",
+      "entity": "Quotation",
+      "entityId": "80ede172-d6f4-4e00-81d7-ff2253663eeb",
+      "oldValue": null,
+      "newValue": "{\"quotationNumber\":\"QT-202611-10001\",\"total\":389250}",
+      "ipAddress": null,
+      "createdAt": 1795764657513
+    },
+    {
+      "id": "a9046787-cd00-4f37-991c-ef3eeca1a4ea",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "userName": "Rajesh Kumar",
+      "userRole": "VENUE_OWNER",
+      "action": "CREATED_QUOTATION",
+      "entity": "Quotation",
+      "entityId": "ed70d6db-f95b-42d4-bdaa-aaf95797b001",
+      "oldValue": null,
+      "newValue": "{\"quotationNumber\":\"QT-202611-10002\",\"total\":440000}",
+      "ipAddress": null,
+      "createdAt": 1795765357661
+    },
+    {
+      "id": "316bbff2-983a-4438-8588-33b7b3d6a612",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "userName": "Rajesh Kumar",
+      "userRole": "VENUE_OWNER",
+      "action": "CONVERTED_BOOKING",
+      "entity": "Booking",
+      "entityId": "1ef72a97-807b-45e0-bcc0-c220ff5e6712",
+      "oldValue": null,
+      "newValue": "{\"bookingNumber\":\"BK-202611-10001\",\"total\":450000,\"advance\":100000,\"status\":\"CONFIRMED\"}",
+      "ipAddress": null,
+      "createdAt": 1795765359025
+    },
+    {
+      "id": "9ab64bcb-3663-468a-aa18-d63c5607e30a",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "userName": "Rajesh Kumar",
+      "userRole": "VENUE_OWNER",
+      "action": "RECORDED_PAYMENT",
+      "entity": "BookingPayment",
+      "entityId": "d28e6c5d-6d4c-4d43-bb8a-4f58379cc3b1",
+      "oldValue": null,
+      "newValue": "{\"receiptNumber\":\"RCP-202611-502\",\"amount\":50000,\"method\":\"BANK_TRANSFER\",\"bookingNumber\":\"BK-202611-10001\"}",
+      "ipAddress": null,
+      "createdAt": 1795765359701
+    },
+    {
+      "id": "1ce94205-6667-4881-b8a4-160f3196c106",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "userName": "Rajesh Kumar",
+      "userRole": "VENUE_OWNER",
+      "action": "CREATED_QUOTATION",
+      "entity": "Quotation",
+      "entityId": "aeafd23d-ed5c-4cfd-8c5f-b8892b17cc2f",
+      "oldValue": null,
+      "newValue": "{\"quotationNumber\":\"QT-202611-10003\",\"total\":440000}",
+      "ipAddress": null,
+      "createdAt": 1795765444639
+    },
+    {
+      "id": "e85a167d-efe3-460e-baf6-0ba2fb91f74e",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "userName": "Rajesh Kumar",
+      "userRole": "VENUE_OWNER",
+      "action": "CREATED_QUOTATION",
+      "entity": "Quotation",
+      "entityId": "c88ffa86-fbcc-4ffd-be6a-33934c08c6d3",
+      "oldValue": null,
+      "newValue": "{\"quotationNumber\":\"QT-202611-10004\",\"total\":440000}",
+      "ipAddress": null,
+      "createdAt": 1795765564129
+    },
+    {
+      "id": "24ad995a-6bf6-4980-a53d-356b448d9858",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "userName": "Rajesh Kumar",
+      "userRole": "VENUE_OWNER",
+      "action": "CONVERTED_BOOKING",
+      "entity": "Booking",
+      "entityId": "e964ac2f-edae-4ace-975e-77a7648baba0",
+      "oldValue": null,
+      "newValue": "{\"bookingNumber\":\"BK-202611-10002\",\"total\":450000,\"advance\":100000,\"status\":\"CONFIRMED\"}",
+      "ipAddress": null,
+      "createdAt": 1795765564262
+    },
+    {
+      "id": "fe247003-a92e-4a7a-8c79-b3b3527c7927",
+      "userId": "6553b9a5-a6ea-4cb2-8dcf-1555fce1a3f4",
+      "userName": "Rajesh Kumar",
+      "userRole": "VENUE_OWNER",
+      "action": "RECORDED_PAYMENT",
+      "entity": "BookingPayment",
+      "entityId": "87e1044f-576a-47b5-b99d-5e14913abb5a",
+      "oldValue": null,
+      "newValue": "{\"receiptNumber\":\"RCP-202611-504\",\"amount\":50000,\"method\":\"BANK_TRANSFER\",\"bookingNumber\":\"BK-202611-10002\"}",
+      "ipAddress": null,
+      "createdAt": 1795765566802
+    }
+  ],
+  "PlatformSetting": [
+    {
+      "id": "8c7a7760-2eed-449e-821c-81de0cda5ed9",
+      "key": "platform_name",
+      "value": "Celibrate",
+      "description": "Platform display name",
+      "updatedAt": 1791209048443
+    },
+    {
+      "id": "f95ffc75-990f-4bd3-961b-d14d3ed83388",
+      "key": "tagline",
+      "value": "Find the Perfect Place for Every Celebration",
+      "description": "Platform tagline",
+      "updatedAt": 1791209048444
+    },
+    {
+      "id": "c78038d5-8dc2-4d27-8897-8b055469dd55",
+      "key": "contact_phone",
+      "value": "+91 98765 43210",
+      "description": "Customer care support phone",
+      "updatedAt": 1791209048444
+    },
+    {
+      "id": "d5d6e6b0-5639-4384-9d45-9a7f44163392",
+      "key": "contact_email",
+      "value": "support@celibrate.in",
+      "description": "Customer care support email",
+      "updatedAt": 1791209048445
+    },
+    {
+      "id": "8b3dcffb-bec4-4fc8-a4b5-e1c7e27d0e54",
+      "key": "whatsapp_number",
+      "value": "919876543210",
+      "description": "Official WhatsApp support number",
+      "updatedAt": 1791209048445
+    },
+    {
+      "id": "1e795f60-e3be-49c1-8314-a0d1b0ea11a6",
+      "key": "commission_type",
+      "value": "PERCENTAGE",
+      "description": "Commission calculation type (PERCENTAGE / FIXED)",
+      "updatedAt": 1791209048446
+    },
+    {
+      "id": "fa7f05d3-a616-4c39-b709-c022dfcc467f",
+      "key": "commission_rate",
+      "value": "5.0",
+      "description": "Platform commission rate in % or fixed amount",
+      "updatedAt": 1791209048446
+    },
+    {
+      "id": "3d01f0fc-c74c-4e2e-925a-f5d537ba2fb8",
+      "key": "currency",
+      "value": "INR",
+      "description": "Default currency code",
+      "updatedAt": 1791209048447
+    },
+    {
+      "id": "52445dbf-bbf9-4fbf-8cf4-5bc88a0cee86",
+      "key": "currency_symbol",
+      "value": "₹",
+      "description": "Default currency symbol",
+      "updatedAt": 1791209048448
+    },
+    {
+      "id": "ebb80ab0-21ea-41cb-8873-308807007105",
+      "key": "tax_rate",
+      "value": "18.0",
+      "description": "Default GST/Tax percentage",
+      "updatedAt": 1791209048448
+    },
+    {
+      "id": "a5ffca01-bdb9-4c5d-842d-a63997db1e85",
+      "key": "allow_instant_booking",
+      "value": "false",
+      "description": "Whether customers can book directly without enquiry (enforce false)",
+      "updatedAt": 1791209048450
+    }
+  ],
+  "Vendor": [
+    {
+      "id": "a5d061a6-a538-43be-a130-7c6965660f27",
+      "name": "Royal Feast Caterers",
+      "category": "Catering",
+      "city": "Bhubaneswar",
+      "rating": 4.9,
+      "reviewCount": 88,
+      "startingPrice": "₹450 per plate",
+      "image": "https://images.unsplash.com/photo-1555244162-803834f70033?q=80&w=800",
+      "description": "Authentic Odia, North Indian & Chinese buffet live catering specialists.",
+      "phone": "+91 98111 22233",
+      "isVerified": 1,
+      "createdAt": 1791209048803
+    },
+    {
+      "id": "efda2ba9-94bc-4a91-9603-7edb5a128fb3",
+      "name": "Aura Floral & Event Decor",
+      "category": "Decoration",
+      "city": "Bhubaneswar",
+      "rating": 4.8,
+      "reviewCount": 64,
+      "startingPrice": "₹35,000 per event",
+      "image": "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800",
+      "description": "Bespoke mandap design, theme floral arches, photobooth, and entrance decor.",
+      "phone": "+91 98222 33344",
+      "isVerified": 1,
+      "createdAt": 1791209048804
+    },
+    {
+      "id": "fa4e2464-39e9-414a-93cd-88c689a0772b",
+      "name": "Cinematic Memories Studio",
+      "category": "Photography",
+      "city": "Bhubaneswar",
+      "rating": 4.9,
+      "reviewCount": 112,
+      "startingPrice": "₹40,000 per day",
+      "image": "https://images.unsplash.com/photo-1537633552985-df8429e8048b?q=80&w=800",
+      "description": "Candid wedding photography, 4K cinematic film, drone shots & pre-wedding shoots.",
+      "phone": "+91 98333 44455",
+      "isVerified": 1,
+      "createdAt": 1791209048804
+    },
+    {
+      "id": "b7576dfe-b5a5-463b-9c7d-74940102b7e5",
+      "name": "DJ beats & Lighting Crew",
+      "category": "DJ",
+      "city": "Bhubaneswar",
+      "rating": 4.7,
+      "reviewCount": 45,
+      "startingPrice": "₹15,000 per event",
+      "image": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=800",
+      "description": "High-energy sound setup, intelligent moving head lights, smoke machines & DJ mix.",
+      "phone": "+91 98444 55566",
+      "isVerified": 1,
+      "createdAt": 1791209048805
+    },
+    {
+      "id": "d2d229d8-6cd1-4ef7-87d0-f4abcdd84f6f",
+      "name": "Glamour Touch Bridal Makeover",
+      "category": "Makeup",
+      "city": "Bhubaneswar",
+      "rating": 4.9,
+      "reviewCount": 78,
+      "startingPrice": "₹12,000 per look",
+      "image": "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?q=80&w=800",
+      "description": "HD & Airbrush bridal makeup, saree draping, and hair styling experts.",
+      "phone": "+91 98555 66677",
+      "isVerified": 1,
+      "createdAt": 1791209048805
+    }
+  ],
+  "VendorService": [],
+  "BlogPost": [
+    {
+      "id": "b98c0c4b-ea2c-49c8-a794-79f0f99af29b",
+      "title": "Top 10 Best Wedding Venues & Kalyan Mandaps in Bhubaneswar",
+      "slug": "best-wedding-venues-in-bhubaneswar",
+      "excerpt": "Explore the most sought-after Kalyan Mandaps, luxury hotels, and banquet halls in Bhubaneswar for an unforgettable wedding.",
+      "content": "Bhubaneswar is home to majestic venues blending temple city tradition with modern 5-star luxury. Discover top picks like Royal Celebration Mandap, Grand Palace Banquet, and Hotel Swosti Premium.",
+      "image": "https://images.unsplash.com/photo-1545232979-fbfd42e000b5?q=80&w=1000",
+      "author": "Celibrate Team",
+      "category": "Destination Guides",
+      "readTime": "8 min read",
+      "createdAt": 1791209048806
+    },
+    {
+      "id": "0416d006-03b9-437b-9d45-9f3a1b43f9bc",
+      "title": "How Much Does a Wedding Venue Cost in Odisha? Complete Price Breakdown",
+      "slug": "wedding-venue-cost-guide-odisha",
+      "excerpt": "Detailed breakdown of Kalyan Mandap rental costs, decorator pricing, AC charges, and seasonal price variations across Odisha.",
+      "content": "Understanding venue rental charges from ₹75,000 micro-banquets to ₹3,500,000 resort wedding setups in Bhubaneswar, Cuttack, and Puri.",
+      "image": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=1000",
+      "author": "Celibrate Team",
+      "category": "Budget & Pricing",
+      "readTime": "5 min read",
+      "createdAt": 1791209048806
+    },
+    {
+      "id": "e08264cc-8eca-462d-a54b-1c3a2706de88",
+      "title": "The Ultimate Indian Wedding Planning Checklist (12-Month Timeline)",
+      "slug": "ultimate-indian-wedding-planning-checklist",
+      "excerpt": "Month-by-month guide from venue discovery to bidai, ensuring zero last-minute panic for families.",
+      "content": "Step by step timeline covering muhurat dates, venue enquiry submission on Celibrate, catering tasting, sangeet choreographers, and invitation cards.",
+      "image": "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?q=80&w=1000",
+      "author": "Celibrate Team",
+      "category": "Checklists",
+      "readTime": "10 min read",
+      "createdAt": 1791209048806
+    }
+  ],
+  "ContactMessage": [],
+  "Commission": [
+    {
+      "id": "6d939ea8-ef91-48be-b237-b472ae458214",
+      "bookingId": "1ef72a97-807b-45e0-bcc0-c220ff5e6712",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "bookingAmount": 450000,
+      "commissionType": "PERCENTAGE",
+      "commissionRate": 5,
+      "commissionAmount": 22500,
+      "ownerAmount": 427500,
+      "status": "PENDING",
+      "createdAt": 1795765359025
+    },
+    {
+      "id": "4e935d52-10e0-4220-973d-85a307faa557",
+      "bookingId": "e964ac2f-edae-4ace-975e-77a7648baba0",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "bookingAmount": 450000,
+      "commissionType": "PERCENTAGE",
+      "commissionRate": 5,
+      "commissionAmount": 22500,
+      "ownerAmount": 427500,
+      "status": "PENDING",
+      "createdAt": 1795765564261
+    }
+  ],
+  "Event": [
+    {
+      "id": "96651f9c-b65d-43c9-a726-7b5a4bbbb996",
+      "bookingId": "1ef72a97-807b-45e0-bcc0-c220ff5e6712",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "eventType": "Wedding",
+      "eventDate": 1799625600000,
+      "timeSlot": "Evening",
+      "guestCount": 450,
+      "notes": "Customer booked via owner quotation. Advance received.",
+      "decorationInstructions": null,
+      "cateringInstructions": null,
+      "djInstructions": null,
+      "photographyInstructions": null,
+      "guestRequirements": null,
+      "specialRequests": null,
+      "createdAt": 1795765359006,
+      "updatedAt": 1795765359006
+    },
+    {
+      "id": "a4eb8a71-cfce-4d18-8be2-c932ba242f5e",
+      "bookingId": "e964ac2f-edae-4ace-975e-77a7648baba0",
+      "venueId": "13703eb4-f0c8-4a21-9cbd-e42c81a9d0db",
+      "eventType": "Wedding",
+      "eventDate": 1806796800000,
+      "timeSlot": "Evening",
+      "guestCount": 450,
+      "notes": "Customer booked via owner quotation. Advance received.",
+      "decorationInstructions": null,
+      "cateringInstructions": null,
+      "djInstructions": null,
+      "photographyInstructions": null,
+      "guestRequirements": null,
+      "specialRequests": null,
+      "createdAt": 1795765564238,
+      "updatedAt": 1795765564238
+    }
+  ]
+}

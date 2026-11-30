@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { User } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
 import { ProfileSchema } from "@/lib/validations";
 
@@ -18,46 +19,35 @@ export async function GET() {
 
 export async function PATCH(request: Request) {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
+    const currentUser = await getCurrentUser();
+    if (!currentUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const body = await request.json();
     const validatedData = ProfileSchema.parse(body);
 
-    const updatedUser = await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        name: validatedData.name,
-        phone: validatedData.phone,
-        city: validatedData.city,
-      },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        phone: true,
-        city: true,
-        role: true,
-        createdAt: true,
-      },
-    });
+    await connectMongo();
 
-    // Also sync updated profile to MongoDB
-    try {
-      const { syncUserToMongo } = await import("@/lib/mongodb");
-      await syncUserToMongo({
-        name: updatedUser.name,
-        email: updatedUser.email,
-        phone: updatedUser.phone,
-        city: updatedUser.city,
-        role: updatedUser.role,
-        prismaId: updatedUser.id,
-      });
-    } catch (mongoErr: any) {
-      console.warn("[MongoDB] Profile sync warning:", mongoErr.message);
+    const user = await User.findByIdOrPrismaId(currentUser.id);
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
+
+    user.name = validatedData.name;
+    user.phone = validatedData.phone;
+    user.city = validatedData.city;
+    await user.save();
+
+    const updatedUser = {
+      id: user.prismaId || String(user._id),
+      email: user.email,
+      name: user.name,
+      phone: user.phone,
+      city: user.city,
+      role: user.role,
+      createdAt: user.createdAt,
+    };
 
     return NextResponse.json({
       success: true,

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Notification } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
@@ -9,29 +10,28 @@ export async function GET() {
       return NextResponse.json({ success: true, data: { notifications: [], unreadCount: 0 } });
     }
 
-    const where: any = {
-      OR: [
-        { role: currentUser.role },
-        { userId: currentUser.id },
-      ],
+    await connectMongo();
+
+    const userIds = [currentUser.id, currentUser._id].filter(Boolean);
+    const query: any = {
+      $or: [{ role: currentUser.role }, { userId: { $in: userIds } }],
     };
 
-    const notifications = await prisma.notification.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      take: 20,
+    const notifications = await Notification.find(query).sort({ createdAt: -1 }).limit(20).lean();
+
+    const unreadCount = await Notification.countDocuments({
+      ...query,
+      isRead: false,
     });
 
-    const unreadCount = await prisma.notification.count({
-      where: {
-        ...where,
-        isRead: false,
-      },
-    });
+    const formattedNotifications = notifications.map((n: any) => ({
+      ...n,
+      id: n._id,
+    }));
 
     return NextResponse.json({
       success: true,
-      data: { notifications, unreadCount },
+      data: { notifications: formattedNotifications, unreadCount },
     });
   } catch (error) {
     console.error("GET /api/notifications error:", error);
@@ -46,21 +46,25 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false, error: { code: "UNAUTHORIZED", message: "Not authenticated" } }, { status: 401 });
     }
 
+    await connectMongo();
+
     const body = await request.json();
     const { id, markAllAsRead } = body;
 
+    const userIds = [currentUser.id, currentUser._id].filter(Boolean);
+
     if (markAllAsRead) {
-      await prisma.notification.updateMany({
-        where: {
-          OR: [{ role: currentUser.role }, { userId: currentUser.id }],
+      await Notification.updateMany(
+        {
+          $or: [{ role: currentUser.role }, { userId: { $in: userIds } }],
         },
-        data: { isRead: true },
-      });
+        { $set: { isRead: true } }
+      );
     } else if (id) {
-      await prisma.notification.update({
-        where: { id },
-        data: { isRead: true },
-      });
+      await Notification.updateOne(
+        { $or: [{ _id: id }, { id }] },
+        { $set: { isRead: true } }
+      );
     }
 
     return NextResponse.json({ success: true, message: "Notifications updated" });

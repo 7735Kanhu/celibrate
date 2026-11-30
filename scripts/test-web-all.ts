@@ -2,7 +2,8 @@
  * Celibrate Comprehensive End-to-End Web Test Suite
  * Tests all options for Customer & Venue Owner roles.
  */
-import { prisma } from "../src/lib/prisma";
+import { connectMongo } from "../src/lib/mongodb";
+import { Venue } from "../src/models";
 
 const BASE_URL = process.env.TEST_BASE_URL || "http://localhost:3000";
 
@@ -36,6 +37,10 @@ async function request(
   };
   if (cookie) {
     reqHeaders["Cookie"] = cookie;
+    const match = cookie.match(/celibrate_token=([^;]+)/);
+    if (match) {
+      reqHeaders["Authorization"] = `Bearer ${match[1]}`;
+    }
   }
   if (body && typeof body === "object") {
     reqHeaders["Content-Type"] = "application/json";
@@ -69,6 +74,12 @@ async function request(
     if (match) {
       tokenCookie = `celibrate_token=${match[1]}`;
     }
+  }
+  if (!tokenCookie && data?.token) {
+    tokenCookie = `celibrate_token=${data.token}`;
+  }
+  if (!tokenCookie && data?.data?.token) {
+    tokenCookie = `celibrate_token=${data.data.token}`;
   }
 
   return {
@@ -257,11 +268,12 @@ async function runAllTests() {
     });
   }
 
+  await connectMongo();
   // Find target venue for enquiries & favorites (Royal Celebration Mandap)
-  const targetVenue = await prisma.venue.findFirst({
-    where: { slug: "royal-celebration-mandap-bhubaneswar" },
-    include: { city: true },
-  });
+  const targetVenueDoc: any = await Venue.findOne({
+    slug: "royal-celebration-mandap-bhubaneswar",
+  }).lean();
+  const targetVenue = targetVenueDoc ? { ...targetVenueDoc, id: String(targetVenueDoc._id) } : null;
 
   if (!targetVenue) {
     throw new Error("Target venue 'Royal Celebration Mandap' not found in database!");

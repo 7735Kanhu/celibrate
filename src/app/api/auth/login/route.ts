@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { User, Enquiry } from "@/models";
 import { LoginSchema } from "@/lib/validations";
 import bcrypt from "bcryptjs";
 import { signToken } from "@/lib/auth";
@@ -10,51 +11,10 @@ export async function POST(request: Request) {
     const body = await request.json();
     const validatedData = LoginSchema.parse(body);
 
+    await connectMongo();
     const normalizedEmail = validatedData.email.toLowerCase().trim();
 
-    let user = await prisma.user.findUnique({
-      where: { email: normalizedEmail },
-      include: {
-        ownerProfile: true,
-      },
-    });
-
-    // Fallback: If user is not yet in Prisma, check MongoDB
-    if (!user) {
-      try {
-        const { connectMongo } = await import("@/lib/mongodb");
-        const { MongoUser } = await import("@/models/MongoUser");
-        await connectMongo();
-        const mongoUser = await MongoUser.findOne({ email: normalizedEmail });
-        
-        if (mongoUser) {
-          // Sync user to Prisma
-          user = await prisma.user.upsert({
-            where: { email: normalizedEmail },
-            update: {
-              password: mongoUser.password,
-              phone: mongoUser.phone,
-              name: mongoUser.name,
-              role: mongoUser.role,
-              isActive: mongoUser.isActive,
-            },
-            create: {
-              email: normalizedEmail,
-              password: mongoUser.password,
-              name: mongoUser.name,
-              phone: mongoUser.phone,
-              role: mongoUser.role,
-              isActive: mongoUser.isActive,
-            },
-            include: {
-              ownerProfile: true,
-            },
-          });
-        }
-      } catch (fallbackErr: any) {
-        console.warn("[Auth Login] Mongo fallback warning:", fallbackErr.message);
-      }
-    }
+    const user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
       return NextResponse.json(
@@ -82,8 +42,10 @@ export async function POST(request: Request) {
       );
     }
 
+    const userId = (user.prismaId as string) || String(user._id);
+
     const token = signToken({
-      userId: user.id,
+      userId,
       email: user.email,
       role: user.role,
     });
@@ -91,7 +53,7 @@ export async function POST(request: Request) {
     const cookieStore = await cookies();
     cookieStore.set("celibrate_token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: process.env.NODE_ENV === "production" && process.env.VERCEL === "1",
       sameSite: "lax",
       maxAge: 30 * 24 * 60 * 60, // 30 days
       path: "/",
@@ -102,18 +64,18 @@ export async function POST(request: Request) {
       try {
         const linkConditions: any[] = [
           { customerEmail: user.email },
-          { customerEmail: user.email.toLowerCase() },
+          { customerEmail: normalizedEmail },
         ];
         if (user.phone) {
           linkConditions.push({ customerPhone: user.phone });
         }
-        await prisma.enquiry.updateMany({
-          where: {
-            OR: linkConditions,
-            userId: { not: user.id },
+        await Enquiry.updateMany(
+          {
+            $or: linkConditions,
+            userId: { $ne: userId },
           },
-          data: { userId: user.id },
-        });
+          { $set: { userId } }
+        );
       } catch (linkErr) {
         console.warn("Failed to relink enquiries on login:", linkErr);
       }
@@ -128,9 +90,11 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
+      token,
       data: {
+        token,
         user: {
-          id: user.id,
+          id: userId,
           name: user.name,
           email: user.email,
           role: user.role,

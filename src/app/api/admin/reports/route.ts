@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Enquiry, Booking, Commission, Venue } from "@/models";
 import { authenticateApi } from "@/lib/auth";
 
 export async function GET(request: Request) {
@@ -7,8 +8,10 @@ export async function GET(request: Request) {
     const auth = await authenticateApi(["ADMIN"]);
     if (!auth.authenticated) return auth.errorResponse!;
 
+    await connectMongo();
+
     const { searchParams } = new URL(request.url);
-    const range = searchParams.get("range") || "THIS_MONTH"; // TODAY, YESTERDAY, THIS_WEEK, THIS_MONTH, LAST_MONTH, THIS_YEAR, ALL
+    const range = searchParams.get("range") || "THIS_MONTH";
 
     const now = new Date();
     let startDate: Date | undefined;
@@ -27,57 +30,62 @@ export async function GET(request: Request) {
       startDate = new Date(now.getFullYear(), 0, 1);
     }
 
-    const dateFilter = startDate ? { createdAt: { gte: startDate } } : {};
+    const dateFilter = startDate ? { createdAt: { $gte: startDate } } : {};
 
     const [
       totalEnquiries,
       bookedEnquiries,
       totalBookings,
-      bookingFinancials,
-      commissions,
-      topVenues,
-      topCities,
+      bookingFinancialsRes,
+      commissionsRes,
+      topVenuesRaw,
     ] = await Promise.all([
-      prisma.enquiry.count({ where: dateFilter }),
-      prisma.enquiry.count({ where: { ...dateFilter, status: "BOOKED" } }),
-      prisma.booking.count({ where: dateFilter }),
-      prisma.booking.aggregate({
-        where: dateFilter,
-        _sum: { totalAmount: true, paidAmount: true, balanceAmount: true },
-      }),
-      prisma.commission.aggregate({
-        where: dateFilter,
-        _sum: { commissionAmount: true },
-      }),
-      prisma.booking.groupBy({
-        by: ["venueId"],
-        where: dateFilter,
-        _count: { id: true },
-        _sum: { totalAmount: true },
-        orderBy: { _count: { id: "desc" } },
-        take: 5,
-      }),
-      prisma.venue.groupBy({
-        by: ["cityId"],
-        _count: { id: true },
-        orderBy: { _count: { id: "desc" } },
-        take: 5,
-      }),
+      Enquiry.countDocuments(dateFilter),
+      Enquiry.countDocuments({ ...dateFilter, status: "BOOKED" }),
+      Booking.countDocuments(dateFilter),
+      Booking.aggregate([
+        { $match: dateFilter },
+        {
+          $group: {
+            _id: null,
+            totalAmount: { $sum: "$totalAmount" },
+            paidAmount: { $sum: "$paidAmount" },
+            balanceAmount: { $sum: "$balanceAmount" },
+          },
+        },
+      ]),
+      Commission.aggregate([
+        { $match: dateFilter },
+        { $group: { _id: null, commissionAmount: { $sum: "$commissionAmount" } } },
+      ]),
+      Booking.aggregate([
+        { $match: dateFilter },
+        {
+          $group: {
+            _id: "$venueId",
+            count: { $sum: 1 },
+            revenue: { $sum: "$totalAmount" },
+          },
+        },
+        { $sort: { count: -1 } },
+        { $limit: 5 },
+      ]),
     ]);
 
-    // Fetch venue names for top venues
-    const venueIds = topVenues.map((tv) => tv.venueId);
-    const venues = await prisma.venue.findMany({
-      where: { id: { in: venueIds } },
-      select: { id: true, name: true },
-    });
-    const venueMap: Record<string, string> = {};
-    venues.forEach((v) => (venueMap[v.id] = v.name));
+    const bookingFinancials = bookingFinancialsRes[0] || { totalAmount: 0, paidAmount: 0, balanceAmount: 0 };
+    const commissions = commissionsRes[0] || { commissionAmount: 0 };
 
-    const enrichedTopVenues = topVenues.map((tv) => ({
-      name: venueMap[tv.venueId] || "Venue",
-      bookings: tv._count.id,
-      revenue: tv._sum.totalAmount || 0,
+    const venueIds = topVenuesRaw.map((tv: any) => tv._id);
+    const venues = await Venue.find({ _id: { $in: venueIds } }).select("name").lean();
+    const venueMap: Record<string, string> = {};
+    venues.forEach((v: any) => {
+      venueMap[v._id] = v.name;
+    });
+
+    const enrichedTopVenues = topVenuesRaw.map((tv: any) => ({
+      name: venueMap[tv._id] || "Venue",
+      bookings: tv.count,
+      revenue: tv.revenue || 0,
     }));
 
     const conversionRate = totalEnquiries > 0 ? Math.round((bookedEnquiries / totalEnquiries) * 100) : 0;
@@ -90,10 +98,10 @@ export async function GET(request: Request) {
           bookedEnquiries,
           conversionRate,
           totalBookings,
-          totalBookingValue: bookingFinancials._sum.totalAmount || 0,
-          totalCollected: bookingFinancials._sum.paidAmount || 0,
-          pendingPayments: bookingFinancials._sum.balanceAmount || 0,
-          platformRevenue: commissions._sum.commissionAmount || (bookingFinancials._sum.totalAmount || 0) * 0.05,
+          totalBookingValue: bookingFinancials.totalAmount || 0,
+          totalCollected: bookingFinancials.paidAmount || 0,
+          pendingPayments: bookingFinancials.balanceAmount || 0,
+          platformRevenue: commissions.commissionAmount || (bookingFinancials.totalAmount || 0) * 0.05,
         },
         topVenues: enrichedTopVenues,
       },

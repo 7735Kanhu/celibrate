@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Venue, City, Notification, AuditLog } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
+import crypto from "crypto";
 
 export async function GET(request: Request) {
   try {
@@ -12,55 +14,66 @@ export async function GET(request: Request) {
       );
     }
 
+    await connectMongo();
+
     const { searchParams } = new URL(request.url);
     const venueId = searchParams.get("venueId");
 
-    const venuesWhere = currentUser.role === "VENUE_OWNER"
-      ? { ownerId: currentUser.id, isArchived: false }
-      : { isArchived: false };
+    const ownerIds = [currentUser.id, currentUser._id].filter(Boolean);
+    const venuesWhere: any = { isArchived: { $ne: true } };
+    if (currentUser.role === "VENUE_OWNER") {
+      venuesWhere.ownerId = { $in: ownerIds };
+    }
 
-    const [allVenues, cities] = await Promise.all([
-      prisma.venue.findMany({
-        where: venuesWhere,
-        select: { id: true, name: true, slug: true, status: true },
-        orderBy: { createdAt: "desc" },
-      }),
-      prisma.city.findMany({
-        select: { id: true, name: true, slug: true },
-        orderBy: { name: "asc" },
-      }),
+    const [allVenuesRaw, citiesRaw] = await Promise.all([
+      Venue.find(venuesWhere).sort({ createdAt: -1 }).lean(),
+      City.find().select("name slug areas").lean(),
     ]);
 
-    let venue = null;
+    const cities = citiesRaw.map((c: any) => ({
+      id: c._id || c.id,
+      name: c.name,
+      slug: c.slug,
+      areas: c.areas || [],
+    }));
+
+    const cityMap: Record<string, any> = {};
+    cities.forEach((c) => {
+      cityMap[c.id] = c;
+      cityMap[c.slug] = c;
+      cityMap[c.name] = c;
+    });
+
+    const allVenues = allVenuesRaw.map((v: any) => ({
+      id: v._id,
+      name: v.name,
+      slug: v.slug,
+      status: v.status,
+    }));
+
+    let targetVenueRaw = null;
     if (venueId) {
-      venue = await prisma.venue.findFirst({
-        where: {
-          id: venueId,
-          ...(currentUser.role === "VENUE_OWNER" ? { ownerId: currentUser.id } : {}),
-        },
-        include: {
-          city: true,
-          area: true,
-          packages: true,
-          amenities: true,
-          images: {
-            orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
-          },
-        },
-      });
-    } else if (allVenues.length > 0) {
-      venue = await prisma.venue.findFirst({
-        where: { id: allVenues[0].id },
-        include: {
-          city: true,
-          area: true,
-          packages: true,
-          amenities: true,
-          images: {
-            orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
-          },
-        },
-      });
+      targetVenueRaw = allVenuesRaw.find((v: any) => v._id === venueId);
+    } else if (allVenuesRaw.length > 0) {
+      targetVenueRaw = allVenuesRaw[0];
+    }
+
+    let venue = null;
+    if (targetVenueRaw) {
+      const c = cityMap[targetVenueRaw.cityId] || { name: targetVenueRaw.cityId, id: targetVenueRaw.cityId, areas: [] };
+      const matchingArea = c.areas?.find((a: any) => a._id === targetVenueRaw.areaId || a.id === targetVenueRaw.areaId);
+
+      venue = {
+        ...targetVenueRaw,
+        id: targetVenueRaw._id,
+        type: targetVenueRaw.venueType,
+        capacity: targetVenueRaw.maxCapacity,
+        city: { id: c.id, name: c.name },
+        area: matchingArea ? { id: matchingArea._id || matchingArea.id, name: matchingArea.name } : null,
+        packages: (targetVenueRaw.packages || []).map((p: any) => ({ ...p, id: p._id || p.id })),
+        amenities: (targetVenueRaw.amenities || []).map((a: any) => ({ ...a, id: a._id || a.id })),
+        images: (targetVenueRaw.images || []).map((img: any) => ({ ...img, id: img._id || img.id, isPrimary: img.isCover })),
+      };
     }
 
     return NextResponse.json({
@@ -90,6 +103,8 @@ export async function POST(request: Request) {
       );
     }
 
+    await connectMongo();
+
     const body = await request.json();
     const {
       name,
@@ -114,59 +129,56 @@ export async function POST(request: Request) {
     const slugBase = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const slug = `${slugBase}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-    const venue = await prisma.venue.create({
-      data: {
-        ownerId: currentUser.id,
-        name,
-        slug,
-        type: type || "Kalyan Mandap",
-        address,
-        cityId,
-        capacity: Number(capacity) || 300,
-        startingPrice: Number(startingPrice),
-        description: description || `${name} offers full-service event hosting, celebrations, and hospitality.`,
-        parkingCap: parkingCap ? Number(parkingCap) : 0,
-        roomCount: roomCount ? Number(roomCount) : 0,
-        status: currentUser.role === "ADMIN" ? "APPROVED" : "PENDING",
-        isVerified: currentUser.role === "ADMIN",
-        images: Array.isArray(images) && images.length > 0 ? {
-          create: images.map((img: any, idx: number) => ({
+    const venueImages =
+      Array.isArray(images) && images.length > 0
+        ? images.map((img: any, idx: number) => ({
+            _id: crypto.randomUUID(),
             url: img.url,
             caption: img.caption || `${img.category || "Main Hall"} view`,
             category: img.category || "Main Hall",
-            isPrimary: img.isPrimary !== undefined ? Boolean(img.isPrimary) : idx === 0,
-            sortOrder: idx,
-          })),
-        } : undefined,
-      },
-      include: {
-        images: true,
-        city: true,
-      },
+            isCover: img.isPrimary !== undefined ? Boolean(img.isPrimary) : idx === 0,
+            displayOrder: idx,
+          }))
+        : [];
+
+    const venueId = crypto.randomUUID();
+    const venue = await Venue.create({
+      _id: venueId,
+      ownerId: currentUser.id,
+      name,
+      slug,
+      venueType: type || "Kalyan Mandap",
+      address,
+      cityId,
+      maxCapacity: Number(capacity) || 300,
+      minCapacity: Math.round((Number(capacity) || 300) * 0.25),
+      rentPerDay: Number(startingPrice),
+      description: description || `${name} offers full-service event hosting, celebrations, and hospitality.`,
+      status: currentUser.role === "ADMIN" ? "APPROVED" : "PENDING",
+      isVerified: currentUser.role === "ADMIN",
+      images: venueImages,
+      coverImage: venueImages[0]?.url || "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1200",
     });
 
-    // Notify admins if owner added a new venue
     if (currentUser.role === "VENUE_OWNER") {
-      await prisma.notification.create({
-        data: {
-          role: "ADMIN",
-          title: "New Venue Added by Owner",
-          message: `${currentUser.name} added a new venue '${venue.name}' for verification.`,
-          link: "/admin/venues",
-        },
+      await Notification.create({
+        _id: crypto.randomUUID(),
+        role: "ADMIN",
+        title: "New Venue Added by Owner",
+        message: `${currentUser.name} added a new venue '${venue.name}' for verification.`,
+        link: "/admin/venues",
       });
     }
 
-    await prisma.auditLog.create({
-      data: {
-        userId: currentUser.id,
-        userName: currentUser.name,
-        userRole: currentUser.role,
-        action: "CREATED_VENUE",
-        entity: "Venue",
-        entityId: venue.id,
-        newValue: JSON.stringify({ name: venue.name, status: venue.status, imageCount: venue.images?.length || 0 }),
-      },
+    await AuditLog.create({
+      _id: crypto.randomUUID(),
+      userId: currentUser.id,
+      userName: currentUser.name,
+      userRole: currentUser.role,
+      action: "CREATED_VENUE",
+      entity: "Venue",
+      entityId: venueId,
+      newValue: JSON.stringify({ name: venue.name, status: venue.status, imageCount: venue.images?.length || 0 }),
     });
 
     return NextResponse.json({
@@ -193,6 +205,8 @@ export async function PATCH(request: Request) {
       );
     }
 
+    await connectMongo();
+
     const body = await request.json();
     const {
       venueId,
@@ -201,15 +215,11 @@ export async function PATCH(request: Request) {
       description,
       address,
       capacity,
-      indoorCap,
-      outdoorCap,
-      parkingCap,
-      roomCount,
       startingPrice,
       imagesToAdd,
     } = body;
 
-    const venue = await prisma.venue.findUnique({ where: { id: venueId } });
+    const venue = await Venue.findOne({ $or: [{ _id: venueId }, { id: venueId }] });
     if (!venue) {
       return NextResponse.json(
         { success: false, error: { code: "NOT_FOUND", message: "Venue not found" } },
@@ -217,59 +227,53 @@ export async function PATCH(request: Request) {
       );
     }
 
-    if (currentUser.role === "VENUE_OWNER" && venue.ownerId !== currentUser.id) {
+    if (
+      currentUser.role === "VENUE_OWNER" &&
+      venue.ownerId !== currentUser.id &&
+      venue.ownerId !== currentUser._id
+    ) {
       return NextResponse.json(
         { success: false, error: { code: "FORBIDDEN", message: "You can only edit your own venue" } },
         { status: 403 }
       );
     }
 
-    const updated = await prisma.venue.update({
-      where: { id: venueId },
-      data: {
-        name: name || venue.name,
-        type: type || venue.type,
-        description: description !== undefined ? description : venue.description,
-        address: address || venue.address,
-        capacity: Number(capacity) || venue.capacity,
-        indoorCap: indoorCap !== undefined ? Number(indoorCap) : venue.indoorCap,
-        outdoorCap: outdoorCap !== undefined ? Number(outdoorCap) : venue.outdoorCap,
-        parkingCap: parkingCap !== undefined ? Number(parkingCap) : venue.parkingCap,
-        roomCount: roomCount !== undefined ? Number(roomCount) : venue.roomCount,
-        startingPrice: startingPrice !== undefined ? Number(startingPrice) : venue.startingPrice,
-      },
-    });
+    if (name) venue.name = name;
+    if (type) venue.venueType = type;
+    if (description !== undefined) venue.description = description;
+    if (address) venue.address = address;
+    if (capacity) venue.maxCapacity = Number(capacity);
+    if (startingPrice !== undefined) venue.rentPerDay = Number(startingPrice);
 
-    // If new images were also provided during update
     if (Array.isArray(imagesToAdd) && imagesToAdd.length > 0) {
-      const existingImageCount = await prisma.venueImage.count({ where: { venueId } });
-      await prisma.venueImage.createMany({
-        data: imagesToAdd.map((img: any, idx: number) => ({
-          venueId,
+      const existingCount = venue.images?.length || 0;
+      imagesToAdd.forEach((img: any, idx: number) => {
+        venue.images.push({
+          _id: crypto.randomUUID(),
           url: img.url,
           caption: img.caption || `${img.category || "Main Hall"} view`,
-          category: img.category || "Main Hall",
-          isPrimary: existingImageCount === 0 && idx === 0,
-          sortOrder: existingImageCount + idx,
-        })),
+          isCover: existingCount === 0 && idx === 0,
+          displayOrder: existingCount + idx,
+        });
       });
     }
 
-    await prisma.auditLog.create({
-      data: {
-        userId: currentUser.id,
-        userName: currentUser.name,
-        userRole: currentUser.role,
-        action: "UPDATED_VENUE_PROFILE",
-        entity: "Venue",
-        entityId: venueId,
-        newValue: JSON.stringify({ name: updated.name, startingPrice: updated.startingPrice }),
-      },
+    await venue.save();
+
+    await AuditLog.create({
+      _id: crypto.randomUUID(),
+      userId: currentUser.id,
+      userName: currentUser.name,
+      userRole: currentUser.role,
+      action: "UPDATED_VENUE_PROFILE",
+      entity: "Venue",
+      entityId: venueId,
+      newValue: JSON.stringify({ name: venue.name, startingPrice: venue.rentPerDay }),
     });
 
     return NextResponse.json({
       success: true,
-      data: { venue: updated },
+      data: { venue },
       message: "Venue details updated successfully",
     });
   } catch (error) {

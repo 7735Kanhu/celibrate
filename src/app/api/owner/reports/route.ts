@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Venue, Enquiry, Booking, EventExpense, Commission } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET(request: Request) {
@@ -9,53 +10,84 @@ export async function GET(request: Request) {
       return NextResponse.json({ success: false, error: { code: "FORBIDDEN", message: "Unauthorized" } }, { status: 403 });
     }
 
+    await connectMongo();
+
     const { searchParams } = new URL(request.url);
     const venueId = searchParams.get("venueId");
 
-    const venueFilter = venueId && venueId !== "ALL"
-      ? { venueId }
-      : currentUser.role === "ADMIN"
-      ? {}
-      : { venue: { ownerId: currentUser.id } };
+    const ownerIds = [currentUser.id, currentUser._id].filter(Boolean);
+    const venueQuery: any = { isArchived: { $ne: true } };
+    if (currentUser.role !== "ADMIN") {
+      venueQuery.ownerId = { $in: ownerIds };
+    }
+    if (venueId && venueId !== "ALL") {
+      venueQuery.$or = [{ _id: venueId }, { id: venueId }];
+    }
+
+    const venues = await Venue.find(venueQuery).select("_id").lean();
+    const venueIds = venues.map((v: any) => v._id);
+
+    const venueFilter = { venueId: { $in: venueIds } };
 
     const [
       totalEnquiries,
       bookedEnquiries,
       totalBookings,
       confirmedBookings,
-      bookingSums,
-      expensesSum,
-      commissions,
-      eventTypes,
+      bookingSumsRes,
+      expensesSumRes,
+      commissionsRes,
+      eventTypesRaw,
     ] = await Promise.all([
-      prisma.enquiry.count({ where: venueFilter }),
-      prisma.enquiry.count({ where: { ...venueFilter, status: "BOOKED" } }),
-      prisma.booking.count({ where: venueFilter }),
-      prisma.booking.count({ where: { ...venueFilter, status: "CONFIRMED" } }),
-      prisma.booking.aggregate({
-        where: venueFilter,
-        _sum: { totalAmount: true, paidAmount: true, balanceAmount: true },
-      }),
-      prisma.eventExpense.aggregate({
-        where: venueFilter,
-        _sum: { amount: true },
-      }),
-      prisma.commission.aggregate({
-        where: venueFilter,
-        _sum: { commissionAmount: true, ownerAmount: true },
-      }),
-      prisma.booking.groupBy({
-        by: ["eventType"],
-        where: venueFilter,
-        _count: { id: true },
-        _sum: { totalAmount: true },
-      }),
+      Enquiry.countDocuments(venueFilter),
+      Enquiry.countDocuments({ ...venueFilter, status: "BOOKED" }),
+      Booking.countDocuments(venueFilter),
+      Booking.countDocuments({ ...venueFilter, status: "CONFIRMED" }),
+      Booking.aggregate([
+        { $match: venueFilter },
+        {
+          $group: {
+            _id: null,
+            totalAmount: { $sum: "$totalAmount" },
+            paidAmount: { $sum: "$paidAmount" },
+            balanceAmount: { $sum: "$balanceAmount" },
+          },
+        },
+      ]),
+      EventExpense.aggregate([
+        { $match: venueFilter },
+        { $group: { _id: null, amount: { $sum: "$amount" } } },
+      ]),
+      Commission.aggregate([
+        { $match: venueFilter },
+        {
+          $group: {
+            _id: null,
+            commissionAmount: { $sum: "$commissionAmount" },
+            ownerAmount: { $sum: "$ownerAmount" },
+          },
+        },
+      ]),
+      Booking.aggregate([
+        { $match: venueFilter },
+        {
+          $group: {
+            _id: "$eventType",
+            count: { $sum: 1 },
+            revenue: { $sum: "$totalAmount" },
+          },
+        },
+      ]),
     ]);
 
-    const grossValue = bookingSums._sum.totalAmount || 0;
-    const platformCommission = commissions._sum.commissionAmount || Math.round(grossValue * 0.05);
-    const netOwnerAmount = commissions._sum.ownerAmount || (grossValue - platformCommission);
-    const totalExpenses = expensesSum._sum.amount || 0;
+    const bookingSums = bookingSumsRes[0] || { totalAmount: 0, paidAmount: 0, balanceAmount: 0 };
+    const expensesSum = expensesSumRes[0] || { amount: 0 };
+    const commissions = commissionsRes[0] || { commissionAmount: 0, ownerAmount: 0 };
+
+    const grossValue = bookingSums.totalAmount || 0;
+    const platformCommission = commissions.commissionAmount || Math.round(grossValue * 0.05);
+    const netOwnerAmount = commissions.ownerAmount || (grossValue - platformCommission);
+    const totalExpenses = expensesSum.amount || 0;
     const estimatedNetProfit = netOwnerAmount - totalExpenses;
     const conversionRate = totalEnquiries > 0 ? Math.round((bookedEnquiries / totalEnquiries) * 100) : 0;
 
@@ -69,17 +101,17 @@ export async function GET(request: Request) {
           totalBookings,
           confirmedBookings,
           grossBookingValue: grossValue,
-          totalCollected: bookingSums._sum.paidAmount || 0,
-          pendingPayments: bookingSums._sum.balanceAmount || 0,
+          totalCollected: bookingSums.paidAmount || 0,
+          pendingPayments: bookingSums.balanceAmount || 0,
           platformCommission,
           netOwnerAmount,
           totalExpenses,
           estimatedNetProfit,
         },
-        eventTypes: eventTypes.map((et) => ({
-          type: et.eventType,
-          bookings: et._count.id,
-          revenue: et._sum.totalAmount || 0,
+        eventTypes: eventTypesRaw.map((et: any) => ({
+          type: et._id || "Other",
+          bookings: et.count,
+          revenue: et.revenue || 0,
         })),
       },
     });

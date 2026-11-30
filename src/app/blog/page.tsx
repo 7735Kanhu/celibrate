@@ -1,18 +1,24 @@
 import { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { BlogPost } from "@/models";
 import Link from "next/link";
 import Image from "next/image";
 import { Clock, ChevronRight } from "lucide-react";
 import { formatDate } from "@/lib/utils";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Blog & Event Planning Tips | Celibrate",
 };
 
 export default async function BlogPage() {
-  const posts = await prisma.blogPost.findMany({
-    orderBy: { createdAt: "desc" }
-  });
+  await connectMongo();
+  const rawPosts = await BlogPost.find({ isPublished: true }).sort({ createdAt: -1 }).lean();
+  const posts = rawPosts.map((post: any) => ({
+    ...post,
+    id: String(post._id),
+  }));
 
   if (posts.length === 0) {
     return <div className="py-20 text-center">No blog posts available at the moment.</div>;

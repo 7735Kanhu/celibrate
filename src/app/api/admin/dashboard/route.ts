@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { User, Venue, Enquiry, Booking, Commission, City } from "@/models";
 import { authenticateApi } from "@/lib/auth";
 
 export async function GET() {
@@ -7,12 +8,13 @@ export async function GET() {
     const auth = await authenticateApi(["ADMIN"]);
     if (!auth.authenticated) return auth.errorResponse!;
 
+    await connectMongo();
+
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
     const todayEnd = new Date();
     todayEnd.setHours(23, 59, 59, 999);
 
-    // Month start
     const now = new Date();
     const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
@@ -26,77 +28,106 @@ export async function GET() {
       activeEnquiries,
       confirmedBookings,
       todayEvents,
-      bookingSums,
-      monthBookingSums,
-      commissionsSum,
-      recentEnquiries,
-      recentBookings,
-      venuesByCity,
-      enquiriesByCategory,
+      bookingSumsRes,
+      monthBookingSumsRes,
+      commissionsSumRes,
+      recentEnquiriesRaw,
+      recentBookingsRaw,
+      venuesByCityRaw,
+      enquiriesByCategoryRaw,
+      cities,
     ] = await Promise.all([
-      prisma.user.count({ where: { role: "CUSTOMER" } }),
-      prisma.user.count({ where: { role: "VENUE_OWNER" } }),
-      prisma.venue.count({ where: { isArchived: false } }),
-      prisma.venue.count({ where: { status: "PENDING" } }),
-      prisma.venueOwnerProfile.count({ where: { status: "PENDING_APPROVAL" } }),
-      prisma.enquiry.count({ where: { status: "NEW" } }),
-      prisma.enquiry.count({ where: { status: { notIn: ["COMPLETED", "CANCELLED", "LOST"] } } }),
-      prisma.booking.count({ where: { status: "CONFIRMED" } }),
-      prisma.booking.count({
-        where: {
-          eventDate: { gte: todayStart, lte: todayEnd },
-          status: { notIn: ["CANCELLED"] },
+      User.countDocuments({ role: "CUSTOMER" }),
+      User.countDocuments({ role: "VENUE_OWNER" }),
+      Venue.countDocuments({ isArchived: { $ne: true } }),
+      Venue.countDocuments({ status: "PENDING" }),
+      User.countDocuments({ "ownerProfile.status": "PENDING_APPROVAL" }),
+      Enquiry.countDocuments({ status: "NEW" }),
+      Enquiry.countDocuments({ status: { $nin: ["COMPLETED", "CANCELLED", "LOST"] } }),
+      Booking.countDocuments({ status: "CONFIRMED" }),
+      Booking.countDocuments({
+        eventDate: { $gte: todayStart, $lte: todayEnd },
+        status: { $ne: "CANCELLED" },
+      }),
+      Booking.aggregate([
+        {
+          $group: {
+            _id: null,
+            totalAmount: { $sum: "$totalAmount" },
+            paidAmount: { $sum: "$paidAmount" },
+            balanceAmount: { $sum: "$balanceAmount" },
+          },
         },
-      }),
-      prisma.booking.aggregate({
-        _sum: {
-          totalAmount: true,
-          paidAmount: true,
-          balanceAmount: true,
-        },
-      }),
-      prisma.booking.aggregate({
-        where: { createdAt: { gte: currentMonthStart } },
-        _sum: { totalAmount: true },
-      }),
-      prisma.commission.aggregate({
-        _sum: { commissionAmount: true },
-      }),
-      prisma.enquiry.findMany({
-        take: 6,
-        orderBy: { createdAt: "desc" },
-        include: {
-          venue: { select: { name: true, city: { select: { name: true } } } },
-        },
-      }),
-      prisma.booking.findMany({
-        take: 6,
-        orderBy: { createdAt: "desc" },
-        include: {
-          venue: { select: { name: true } },
-        },
-      }),
-      prisma.venue.groupBy({
-        by: ["cityId"],
-        _count: { id: true },
-      }),
-      prisma.enquiry.groupBy({
-        by: ["eventType"],
-        _count: { id: true },
-      }),
+      ]),
+      Booking.aggregate([
+        { $match: { createdAt: { $gte: currentMonthStart } } },
+        { $group: { _id: null, totalAmount: { $sum: "$totalAmount" } } },
+      ]),
+      Commission.aggregate([
+        { $group: { _id: null, commissionAmount: { $sum: "$commissionAmount" } } },
+      ]),
+      Enquiry.find().sort({ createdAt: -1 }).limit(6).lean(),
+      Booking.find().sort({ createdAt: -1 }).limit(6).lean(),
+      Venue.aggregate([
+        { $match: { isArchived: { $ne: true } } },
+        { $group: { _id: "$cityId", count: { $sum: 1 } } },
+      ]),
+      Enquiry.aggregate([
+        { $group: { _id: "$eventType", count: { $sum: 1 } } },
+      ]),
+      City.find().select("name slug _id").lean(),
     ]);
 
-    // Format cities data
-    const cities = await prisma.city.findMany({ select: { id: true, name: true } });
-    const cityCountMap: Record<string, string> = {};
-    cities.forEach((c) => (cityCountMap[c.id] = c.name));
+    const bookingSums = bookingSumsRes[0] || { totalAmount: 0, paidAmount: 0, balanceAmount: 0 };
+    const monthBookingSums = monthBookingSumsRes[0] || { totalAmount: 0 };
+    const commissionsSum = commissionsSumRes[0] || { commissionAmount: 0 };
 
-    const popularCities = venuesByCity.map((v) => ({
-      name: cityCountMap[v.cityId] || "Other",
-      count: v._count.id,
+    const cityCountMap: Record<string, string> = {};
+    cities.forEach((c: any) => {
+      cityCountMap[c._id] = c.name;
+      cityCountMap[c.slug] = c.name;
+      cityCountMap[c.name] = c.name;
+    });
+
+    const popularCities = venuesByCityRaw.map((v: any) => ({
+      name: cityCountMap[v._id] || v._id || "Other",
+      count: v.count,
     }));
 
-    // Realistic monthly trend data for charts
+    // Attach venue details to recentEnquiries and recentBookings
+    const venueIds = [
+      ...recentEnquiriesRaw.map((e: any) => e.venueId),
+      ...recentBookingsRaw.map((b: any) => b.venueId),
+    ];
+    const venues = await Venue.find({ _id: { $in: venueIds } }).select("name cityId").lean();
+    const venueMap: Record<string, any> = {};
+    venues.forEach((v: any) => {
+      venueMap[v._id] = v;
+    });
+
+    const recentEnquiries = recentEnquiriesRaw.map((e: any) => {
+      const v = venueMap[e.venueId];
+      return {
+        ...e,
+        id: e.prismaEnquiryId || String(e._id),
+        venue: {
+          name: v?.name || e.venueName || "Venue",
+          city: { name: v ? cityCountMap[v.cityId] || v.cityId : "City" },
+        },
+      };
+    });
+
+    const recentBookings = recentBookingsRaw.map((b: any) => {
+      const v = venueMap[b.venueId];
+      return {
+        ...b,
+        id: b._id,
+        venue: {
+          name: v?.name || "Venue",
+        },
+      };
+    });
+
     const monthlyStats = [
       { month: "May", enquiries: 24, bookings: 7, revenue: 640000 },
       { month: "Jun", enquiries: 31, bookings: 9, revenue: 820000 },
@@ -119,16 +150,16 @@ export async function GET() {
           activeEnquiries,
           confirmedBookings,
           todayEvents,
-          totalBookingValue: bookingSums._sum.totalAmount || 0,
-          totalPaid: bookingSums._sum.paidAmount || 0,
-          pendingPayments: bookingSums._sum.balanceAmount || 0,
-          monthBookingValue: monthBookingSums._sum.totalAmount || (bookingSums._sum.totalAmount || 0) * 0.4,
-          platformCommission: commissionsSum._sum.commissionAmount || 0,
+          totalBookingValue: bookingSums.totalAmount || 0,
+          totalPaid: bookingSums.paidAmount || 0,
+          pendingPayments: bookingSums.balanceAmount || 0,
+          monthBookingValue: monthBookingSums.totalAmount || (bookingSums.totalAmount || 0) * 0.4,
+          platformCommission: commissionsSum.commissionAmount || 0,
         },
         monthlyStats,
-        popularCategories: enquiriesByCategory.map((e) => ({
-          name: e.eventType,
-          count: e._count.id,
+        popularCategories: enquiriesByCategoryRaw.map((e: any) => ({
+          name: e._id || "Other",
+          count: e.count,
         })),
         popularCities,
         recentEnquiries,

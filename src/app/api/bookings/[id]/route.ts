@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Booking, Venue, Quotation, BookingPayment, Event, EventExpense, Commission, AuditLog } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET(
@@ -10,35 +11,11 @@ export async function GET(
     const { id } = await params;
     const currentUser = await getCurrentUser();
 
-    const booking = await prisma.booking.findFirst({
-      where: {
-        OR: [{ id }, { bookingNumber: id }],
-      },
-      include: {
-        venue: {
-          include: {
-            city: true,
-            area: true,
-            images: { where: { isPrimary: true }, take: 1 },
-          },
-        },
-        quotation: {
-          include: { items: true },
-        },
-        payments: {
-          orderBy: { paymentDate: "desc" },
-        },
-        schedules: {
-          orderBy: { dueDate: "asc" },
-        },
-        eventDetails: {
-          include: {
-            expenses: { orderBy: { date: "desc" } },
-          },
-        },
-        commission: true,
-      },
-    });
+    await connectMongo();
+
+    const booking = await Booking.findOne({
+      $or: [{ _id: id }, { bookingNumber: id }],
+    }).lean();
 
     if (!booking) {
       return NextResponse.json(
@@ -46,6 +23,15 @@ export async function GET(
         { status: 404 }
       );
     }
+
+    const [venue, quotation, payments, eventDoc, expenses, commission] = await Promise.all([
+      Venue.findOne({ $or: [{ _id: booking.venueId }, { id: booking.venueId }] }).lean(),
+      booking.quotationId ? Quotation.findOne({ _id: booking.quotationId }).lean() : null,
+      BookingPayment.find({ bookingId: booking._id }).sort({ paymentDate: -1 }).lean(),
+      Event.findOne({ bookingId: booking._id }).lean(),
+      EventExpense.find({ bookingId: booking._id }).sort({ date: -1 }).lean(),
+      Commission.findOne({ bookingId: booking._id }).lean(),
+    ]);
 
     // Role check
     const isCustomer = currentUser?.role === "CUSTOMER" || (!currentUser && false);
@@ -57,7 +43,11 @@ export async function GET(
         );
       }
     } else if (currentUser?.role === "VENUE_OWNER") {
-      if (booking.venue.ownerId !== currentUser.id) {
+      if (
+        venue &&
+        venue.ownerId !== currentUser.id &&
+        venue.ownerId !== currentUser._id
+      ) {
         return NextResponse.json(
           { success: false, error: { code: "FORBIDDEN", message: "Access denied to this venue booking" } },
           { status: 403 }
@@ -65,29 +55,43 @@ export async function GET(
       }
     }
 
-    // Calculate internal financial summary (Internal to Owner & Admin only!)
-    let totalExpenses = 0;
-    if (booking.eventDetails?.expenses) {
-      totalExpenses = booking.eventDetails.expenses.reduce((sum, exp) => sum + exp.amount, 0);
-    }
+    const totalExpenses = expenses.reduce((sum: number, exp: any) => sum + exp.amount, 0);
     const estimatedProfit = booking.totalAmount - totalExpenses;
 
-    const data: any = { booking };
+    const formattedBooking = {
+      ...booking,
+      id: booking._id,
+      venue: venue
+        ? {
+            ...venue,
+            id: venue._id,
+            city: { name: venue.cityId },
+            images: (venue.images || []).filter((img: any) => img.isCover),
+          }
+        : { name: "Venue", city: { name: "City" } },
+      quotation: quotation ? { ...quotation, id: quotation._id } : null,
+      payments: payments.map((p: any) => ({ ...p, id: p._id })),
+      schedules: (booking.schedules || []).map((s: any) => ({ ...s, id: s._id || s.id })),
+      eventDetails: eventDoc
+        ? {
+            ...eventDoc,
+            id: eventDoc._id,
+            expenses: isCustomer ? [] : expenses.map((e: any) => ({ ...e, id: e._id })),
+          }
+        : null,
+      commission: isCustomer ? null : commission,
+    };
+
+    const data: any = { booking: formattedBooking };
 
     if (!isCustomer) {
       data.internalFinancials = {
         totalRevenue: booking.totalAmount,
         totalExpenses,
         estimatedProfit,
-        platformCommission: booking.commission?.commissionAmount || 0,
-        netOwnerAmount: (booking.commission?.ownerAmount || booking.totalAmount) - totalExpenses,
+        platformCommission: commission?.commissionAmount || 0,
+        netOwnerAmount: (commission?.ownerAmount || booking.totalAmount) - totalExpenses,
       };
-    } else {
-      // Strip internal financial expenses and commission from customer response
-      if (data.booking.eventDetails) {
-        data.booking.eventDetails.expenses = [];
-      }
-      delete data.booking.commission;
     }
 
     return NextResponse.json({ success: true, data });
@@ -115,14 +119,12 @@ export async function PATCH(
       );
     }
 
+    await connectMongo();
+
     const body = await request.json();
     const { status, specialNotes, eventOperations } = body;
 
-    const booking = await prisma.booking.findUnique({
-      where: { id },
-      include: { venue: true, eventDetails: true },
-    });
-
+    const booking = await Booking.findOne({ $or: [{ _id: id }, { id }] });
     if (!booking) {
       return NextResponse.json(
         { success: false, error: { code: "NOT_FOUND", message: "Booking not found" } },
@@ -130,26 +132,15 @@ export async function PATCH(
       );
     }
 
-    if (currentUser.role === "VENUE_OWNER" && booking.venue.ownerId !== currentUser.id) {
-      return NextResponse.json(
-        { success: false, error: { code: "FORBIDDEN", message: "Unauthorized" } },
-        { status: 403 }
-      );
-    }
+    if (status) booking.status = status;
+    if (specialNotes !== undefined) booking.specialNotes = specialNotes;
+    await booking.save();
 
-    const updated = await prisma.$transaction(async (tx) => {
-      const b = await tx.booking.update({
-        where: { id },
-        data: {
-          status: status || booking.status,
-          specialNotes: specialNotes !== undefined ? specialNotes : booking.specialNotes,
-        },
-      });
-
-      if (eventOperations && booking.eventDetails) {
-        await tx.event.update({
-          where: { id: booking.eventDetails.id },
-          data: {
+    if (eventOperations) {
+      await Event.findOneAndUpdate(
+        { bookingId: booking._id },
+        {
+          $set: {
             notes: eventOperations.notes,
             decorationInstructions: eventOperations.decorationInstructions,
             cateringInstructions: eventOperations.cateringInstructions,
@@ -158,28 +149,26 @@ export async function PATCH(
             guestRequirements: eventOperations.guestRequirements,
             specialRequests: eventOperations.specialRequests,
           },
-        });
-      }
-
-      await tx.auditLog.create({
-        data: {
-          userId: currentUser.id,
-          userName: currentUser.name,
-          userRole: currentUser.role,
-          action: "UPDATED_BOOKING",
-          entity: "Booking",
-          entityId: id,
-          oldValue: JSON.stringify({ status: booking.status }),
-          newValue: JSON.stringify({ status: b.status }),
         },
-      });
+        { upsert: true }
+      );
+    }
 
-      return b;
+    await AuditLog.create({
+      _id: crypto.randomUUID(),
+      userId: currentUser.id,
+      userName: currentUser.name,
+      userRole: currentUser.role,
+      action: "UPDATED_BOOKING",
+      entity: "Booking",
+      entityId: booking._id,
+      oldValue: JSON.stringify({ status: booking.status }),
+      newValue: JSON.stringify({ status }),
     });
 
     return NextResponse.json({
       success: true,
-      data: { booking: updated },
+      data: { booking: { ...booking.toJSON(), id: booking._id } },
       message: "Booking updated successfully",
     });
   } catch (error) {

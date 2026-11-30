@@ -1,21 +1,30 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { PlatformSetting, AuditLog } from "@/models";
 import { authenticateApi } from "@/lib/auth";
+import crypto from "crypto";
 
 export async function GET() {
   try {
-    const settings = await prisma.platformSetting.findMany({
-      orderBy: { key: "asc" },
-    });
+    await connectMongo();
+
+    const settings = await PlatformSetting.find().sort({ key: 1 }).lean();
 
     const settingsMap: Record<string, string> = {};
-    settings.forEach((s) => {
+    settings.forEach((s: any) => {
       settingsMap[s.key] = s.value;
     });
 
+    const formattedSettings = settings.map((s: any) => ({
+      ...s,
+      id: s._id,
+    }));
+
     return NextResponse.json({
       success: true,
-      data: { settings, map: settingsMap },
+      data: { settings: formattedSettings, map: settingsMap },
+      settings: formattedSettings,
+      map: settingsMap,
     });
   } catch (error) {
     console.error("GET /api/admin/settings error:", error);
@@ -28,36 +37,37 @@ export async function POST(request: Request) {
     const auth = await authenticateApi(["ADMIN"]);
     if (!auth.authenticated) return auth.errorResponse!;
 
+    await connectMongo();
+
     const body = await request.json();
-    const { settings } = body; // Array of { key, value, description } or object { key: value }
+    const { settings } = body;
 
     if (Array.isArray(settings)) {
       for (const s of settings) {
-        await prisma.platformSetting.upsert({
-          where: { key: s.key },
-          update: { value: String(s.value), description: s.description },
-          create: { key: s.key, value: String(s.value), description: s.description },
-        });
+        await PlatformSetting.findOneAndUpdate(
+          { key: s.key },
+          { $set: { value: String(s.value), description: s.description } },
+          { upsert: true, new: true, setDefaultsOnInsert: true }
+        );
       }
-    } else if (typeof settings === "object") {
+    } else if (typeof settings === "object" && settings !== null) {
       for (const [key, val] of Object.entries(settings)) {
-        await prisma.platformSetting.upsert({
-          where: { key },
-          update: { value: String(val) },
-          create: { key, value: String(val) },
-        });
+        await PlatformSetting.findOneAndUpdate(
+          { key },
+          { $set: { value: String(val) } },
+          { upsert: true, new: true, setDefaultsOnInsert: true }
+        );
       }
     }
 
-    await prisma.auditLog.create({
-      data: {
-        userId: auth.user!.id,
-        userName: auth.user!.name,
-        userRole: "ADMIN",
-        action: "UPDATED_PLATFORM_SETTINGS",
-        entity: "PlatformSetting",
-        newValue: JSON.stringify(settings),
-      },
+    await AuditLog.create({
+      _id: crypto.randomUUID(),
+      userId: auth.user!.id,
+      userName: auth.user!.name,
+      userRole: "ADMIN",
+      action: "UPDATED_PLATFORM_SETTINGS",
+      entity: "PlatformSetting",
+      newValue: JSON.stringify(settings),
     });
 
     return NextResponse.json({

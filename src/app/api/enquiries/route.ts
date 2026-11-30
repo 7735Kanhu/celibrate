@@ -1,21 +1,21 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { User, Venue, Enquiry, Notification, Quotation, Booking } from "@/models";
 import { EnquirySchema } from "@/lib/validations";
 import { getCurrentUser } from "@/lib/auth";
 import bcrypt from "bcryptjs";
-import { connectMongo } from "@/lib/mongodb";
-import { MongoUser } from "@/models/MongoUser";
-import { MongoEnquiry } from "@/models/MongoEnquiry";
 import { sendEnquiryConfirmationEmail } from "@/lib/mail";
+import crypto from "crypto";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const validatedData = EnquirySchema.parse(body);
 
+    await connectMongo();
+
     const currentUser = await getCurrentUser();
 
-    // Normalize customer credentials
     const normalizedEmail = validatedData.customerEmail.toLowerCase().trim();
     const customerPhone = validatedData.customerPhone.trim();
     const customerName = validatedData.customerName.trim();
@@ -27,10 +27,9 @@ export async function POST(request: Request) {
     const enquiryNumber = `ENQ-${yearMonth}-${randomDigits}`;
 
     // Verify venue exists
-    const venue = await prisma.venue.findUnique({
-      where: { id: validatedData.venueId },
-      include: { owner: true },
-    });
+    const venue = await Venue.findOne({
+      $or: [{ _id: validatedData.venueId }, { id: validatedData.venueId }],
+    }).lean();
 
     if (!venue) {
       return NextResponse.json(
@@ -39,176 +38,114 @@ export async function POST(request: Request) {
       );
     }
 
-    // Auto-create or update customer account:
-    // Email is Login ID, and Password is Phone Number.
-    // If the same email is already present, only the password is replaced with the new phone number.
     const hashedPassword = await bcrypt.hash(customerPhone, 10);
 
-    const existingUser = await prisma.user.findUnique({
-      where: { email: normalizedEmail },
-    });
-
+    let user = await User.findOne({ email: normalizedEmail });
     let assignedUserId: string;
     let isNewAccount = false;
 
-    if (existingUser) {
-      // Existing user: replace password with phone number
-      await prisma.user.update({
-        where: { id: existingUser.id },
-        data: {
-          password: hashedPassword,
-          phone: customerPhone,
-        },
-      });
-      assignedUserId = existingUser.id;
+    if (user) {
+      user.password = hashedPassword;
+      user.phone = customerPhone;
+      await user.save();
+      assignedUserId = user.prismaId || String(user._id);
       isNewAccount = false;
-      console.log(`[Account] Updated password for existing customer: ${normalizedEmail}`);
     } else {
-      // New user: auto-create account with email and phone number as password
-      const newUser = await prisma.user.create({
-        data: {
-          name: customerName,
-          email: normalizedEmail,
-          password: hashedPassword,
-          phone: customerPhone,
-          role: "CUSTOMER",
-          isActive: true,
-          isVerified: true,
-        },
-      });
-      assignedUserId = newUser.id;
-      isNewAccount = true;
-      console.log(`[Account] Created new customer account for: ${normalizedEmail}`);
-    }
-
-    // Also persist / sync user to MongoDB
-    try {
-      const { syncUserToMongo } = await import("@/lib/mongodb");
-      await syncUserToMongo({
+      const newUserId = crypto.randomUUID();
+      user = await User.create({
+        _id: newUserId,
+        prismaId: newUserId,
         name: customerName,
         email: normalizedEmail,
         password: hashedPassword,
         phone: customerPhone,
-        role: existingUser?.role || "CUSTOMER",
-        prismaId: assignedUserId,
+        role: "CUSTOMER",
         isActive: true,
         isVerified: true,
       });
-    } catch (mongoErr: any) {
-      console.warn("[MongoDB] User sync warning:", mongoErr.message);
+      assignedUserId = newUserId;
+      isNewAccount = true;
     }
 
-    // Create Enquiry in Prisma
     const targetUserId =
       currentUser && currentUser.role === "CUSTOMER"
         ? currentUser.id
         : assignedUserId;
 
-    const enquiry = await prisma.enquiry.create({
-      data: {
-        enquiryNumber,
-        userId: targetUserId,
-        venueId: venue.id,
-        customerName,
-        customerPhone,
-        customerEmail: normalizedEmail,
-        eventType: validatedData.eventType,
-        eventDate: new Date(validatedData.eventDate),
-        guestCount: validatedData.guestCount,
-        preferredTime: validatedData.preferredTime || "Evening",
-        budget: validatedData.budget || "Not Specified",
-        message: validatedData.message || null,
-        status: "NEW",
-      },
-    });
-
-    // Save requested services if any
     const services =
       validatedData.services && validatedData.services.length > 0
         ? validatedData.services
         : ["Venue"];
 
-    for (const serviceName of services) {
-      await prisma.enquiryService.create({
-        data: {
-          enquiryId: enquiry.id,
-          serviceName,
-        },
-      });
-    }
+    const enquiryId = crypto.randomUUID();
 
-    // Persist Enquiry to MongoDB
-    try {
-      const { syncEnquiryToMongo } = await import("@/lib/mongodb");
-      await syncEnquiryToMongo({
-        enquiryNumber,
-        userId: targetUserId,
-        prismaEnquiryId: enquiry.id,
-        venueId: venue.id,
-        venueName: venue.name,
-        customerName,
-        customerPhone,
-        customerEmail: normalizedEmail,
-        eventType: validatedData.eventType,
-        eventDate: new Date(validatedData.eventDate),
-        guestCount: validatedData.guestCount,
-        preferredTime: validatedData.preferredTime || "Evening",
-        budget: validatedData.budget || "Not Specified",
-        services,
-        message: validatedData.message || "",
-        status: "NEW",
-        autoCreatedAccount: isNewAccount,
-      });
-      console.log(`[MongoDB] Enquiry ${enquiryNumber} stored in MongoDB (celibrate)`);
-    } catch (mongoErr: any) {
-      console.warn("[MongoDB] Enquiry save warning:", mongoErr.message);
-    }
-
-    // Create Initial Status History & Activity Log
-    await prisma.enquiryStatusHistory.create({
-      data: {
-        enquiryId: enquiry.id,
+    const initialHistory = [
+      {
+        _id: crypto.randomUUID(),
         status: "NEW",
         note: isNewAccount
           ? "Enquiry submitted by new customer (account auto-created with phone number password)"
           : "Enquiry submitted by customer (account password refreshed)",
+        createdAt: new Date(),
       },
-    });
+    ];
 
-    await prisma.enquiryActivity.create({
-      data: {
-        enquiryId: enquiry.id,
+    const initialActivities = [
+      {
+        _id: crypto.randomUUID(),
         type: "STATUS_CHANGE",
         note: `Enquiry submitted by customer ${customerName}`,
         userId: assignedUserId,
         userName: customerName,
+        createdAt: new Date(),
       },
+    ];
+
+    const enquiry = await Enquiry.create({
+      _id: enquiryId,
+      prismaEnquiryId: enquiryId,
+      enquiryNumber,
+      userId: targetUserId,
+      venueId: venue._id,
+      venueName: venue.name,
+      customerName,
+      customerPhone,
+      customerEmail: normalizedEmail,
+      eventType: validatedData.eventType,
+      eventDate: new Date(validatedData.eventDate),
+      guestCount: validatedData.guestCount,
+      preferredTime: validatedData.preferredTime || "Evening",
+      budget: validatedData.budget || "Not Specified",
+      message: validatedData.message || null,
+      status: "NEW",
+      services,
+      statusHistory: initialHistory,
+      activities: initialActivities,
+      autoCreatedAccount: isNewAccount,
     });
 
     // Notify Venue Owner
     if (venue.ownerId) {
-      await prisma.notification.create({
-        data: {
-          userId: venue.ownerId,
-          role: "VENUE_OWNER",
-          title: "New Enquiry Received!",
-          message: `New ${validatedData.eventType} enquiry (${enquiryNumber}) for ${venue.name} from ${customerName}.`,
-          link: `/owner/enquiries/${enquiry.id}`,
-        },
+      await Notification.create({
+        _id: crypto.randomUUID(),
+        userId: venue.ownerId,
+        role: "VENUE_OWNER",
+        title: "New Enquiry Received!",
+        message: `New ${validatedData.eventType} enquiry (${enquiryNumber}) for ${venue.name} from ${customerName}.`,
+        link: `/owner/enquiries/${enquiryId}`,
       });
     }
 
     // Notify Platform Admin
-    await prisma.notification.create({
-      data: {
-        role: "ADMIN",
-        title: "New Customer Enquiry",
-        message: `Enquiry ${enquiryNumber} submitted for ${venue.name} by ${customerName}.`,
-        link: `/admin/enquiries?search=${enquiryNumber}`,
-      },
+    await Notification.create({
+      _id: crypto.randomUUID(),
+      role: "ADMIN",
+      title: "New Customer Enquiry",
+      message: `Enquiry ${enquiryNumber} submitted for ${venue.name} by ${customerName}.`,
+      link: `/admin/enquiries?search=${enquiryNumber}`,
     });
 
-    // Send email with enquiry details and login credentials
+    // Send confirmation email
     try {
       await sendEnquiryConfirmationEmail({
         customerName,
@@ -231,9 +168,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      enquiryNumber: enquiry.enquiryNumber, // backwards compatibility
+      enquiryNumber: enquiry.enquiryNumber,
       data: {
-        enquiryId: enquiry.id,
+        enquiryId,
         enquiryNumber: enquiry.enquiryNumber,
         customerEmail: normalizedEmail,
         customerPhone,
@@ -261,145 +198,133 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   try {
     const currentUser = await getCurrentUser();
-    const { searchParams } = new URL(request.url);
+    if (!currentUser) {
+      return NextResponse.json({ success: true, data: { enquiries: [] } });
+    }
 
+    await connectMongo();
+
+    const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");
     const venueId = searchParams.get("venueId");
     const search = searchParams.get("search");
 
-    const andConditions: any[] = [];
+    const query: any = {};
 
-    // Role-based data scoping (Requirement 55)
-    if (!currentUser) {
-      return NextResponse.json({ success: true, data: { enquiries: [] } });
-    } else if (currentUser.role === "CUSTOMER") {
-      // Customer sees ONLY their own enquiries (by userId, email, or phone)
-      const userConditions: any[] = [{ userId: currentUser.id }];
-      if (currentUser.email) {
-        userConditions.push({ customerEmail: currentUser.email.trim() });
-        userConditions.push({ customerEmail: currentUser.email.trim().toLowerCase() });
-      }
-      if (currentUser.phone) {
-        userConditions.push({ customerPhone: currentUser.phone.trim() });
-      }
-      andConditions.push({ OR: userConditions });
-
-      // Dual-DB sync check: ensure enquiries from MongoDB are present in SQLite
-      try {
-        const { connectMongo } = await import("@/lib/mongodb");
-        const { MongoEnquiry } = await import("@/models/MongoEnquiry");
-        await connectMongo();
-        const mongoEnqs = await MongoEnquiry.find({
-          $or: [
-            { customerEmail: currentUser.email.toLowerCase().trim() },
-            ...(currentUser.phone ? [{ customerPhone: currentUser.phone.trim() }] : []),
-          ],
-        }).lean();
-
-        for (const me of mongoEnqs) {
-          const exists = await prisma.enquiry.findUnique({
-            where: { enquiryNumber: me.enquiryNumber },
-          });
-          if (!exists) {
-            let venue = await prisma.venue.findUnique({ where: { id: me.venueId } });
-            if (!venue && me.venueName) {
-              venue = await prisma.venue.findFirst({
-                where: { name: { contains: me.venueName } },
-              });
-            }
-            if (!venue) {
-              venue = await prisma.venue.findFirst();
-            }
-            if (venue) {
-              const created = await prisma.enquiry.create({
-                data: {
-                  enquiryNumber: me.enquiryNumber,
-                  userId: currentUser.id,
-                  venueId: venue.id,
-                  customerName: me.customerName,
-                  customerPhone: me.customerPhone,
-                  customerEmail: me.customerEmail.toLowerCase().trim(),
-                  eventType: me.eventType,
-                  eventDate: new Date(me.eventDate),
-                  guestCount: me.guestCount,
-                  preferredTime: me.preferredTime || "Evening",
-                  budget: me.budget || "Not Specified",
-                  message: me.message || null,
-                  status: me.status || "NEW",
-                  createdAt: me.createdAt ? new Date(me.createdAt) : new Date(),
-                },
-              });
-              if (me.services && Array.isArray(me.services)) {
-                for (const s of me.services) {
-                  await prisma.enquiryService.create({
-                    data: { enquiryId: created.id, serviceName: s },
-                  });
-                }
-              }
-            }
-          }
-        }
-      } catch (syncErr: any) {
-        console.warn("[Enquiry GET] MongoDB customer sync warning:", syncErr.message);
-      }
+    if (currentUser.role === "CUSTOMER") {
+      const userConditions: any[] = [
+        { userId: currentUser.id },
+        { customerEmail: currentUser.email.toLowerCase().trim() },
+      ];
+      if (currentUser._id) userConditions.push({ userId: currentUser._id });
+      if (currentUser.phone) userConditions.push({ customerPhone: currentUser.phone.trim() });
+      query.$or = userConditions;
     } else if (currentUser.role === "VENUE_OWNER") {
-      // Owner sees ONLY enquiries for venues they own
-      andConditions.push({ venue: { ownerId: currentUser.id } });
+      const ownerIds = [currentUser.id, currentUser._id].filter(Boolean);
+      const ownedVenues = await Venue.find({ ownerId: { $in: ownerIds } }).select("_id").lean();
+      const ownedIds = ownedVenues.map((v: any) => v._id);
+
       if (venueId && venueId !== "ALL") {
-        andConditions.push({ venueId });
+        query.venueId = venueId;
+      } else {
+        query.venueId = { $in: ownedIds };
       }
     } else if (currentUser.role === "ADMIN") {
-      // Admin sees all enquiries
       if (venueId && venueId !== "ALL") {
-        andConditions.push({ venueId });
+        query.venueId = venueId;
       }
     }
 
     if (status && status !== "ALL") {
-      andConditions.push({ status });
+      query.status = status;
     }
 
     if (search) {
-      andConditions.push({
-        OR: [
-          { enquiryNumber: { contains: search } },
-          { customerName: { contains: search } },
-          { customerPhone: { contains: search } },
-          { customerEmail: { contains: search } },
-          { venue: { name: { contains: search } } },
-        ],
-      });
+      const regex = new RegExp(search, "i");
+      const searchConditions = [
+        { enquiryNumber: regex },
+        { customerName: regex },
+        { customerPhone: regex },
+        { customerEmail: regex },
+        { venueName: regex },
+      ];
+      if (query.$or) {
+        query.$and = [{ $or: query.$or }, { $or: searchConditions }];
+        delete query.$or;
+      } else {
+        query.$or = searchConditions;
+      }
     }
 
-    const where = andConditions.length > 0 ? { AND: andConditions } : {};
+    const enquiries = await Enquiry.find(query).sort({ createdAt: -1 }).lean();
 
-    const enquiries = await prisma.enquiry.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      include: {
+    const venueIds = enquiries.map((e: any) => e.venueId);
+    const venues = await Venue.find({ _id: { $in: venueIds } })
+      .select("name slug ownerId cityId coverImage images")
+      .lean();
+
+    const venueMap: Record<string, any> = {};
+    venues.forEach((v: any) => {
+      venueMap[v._id] = v;
+    });
+
+    const enqIds = enquiries.map((e: any) => e.prismaEnquiryId || String(e._id));
+    const [quotations, bookings] = await Promise.all([
+      Quotation.find({ enquiryId: { $in: enqIds } })
+        .select("quotationNumber grandTotal status enquiryId")
+        .lean(),
+      Booking.find({ enquiryId: { $in: enqIds } })
+        .select("bookingNumber status totalAmount enquiryId")
+        .lean(),
+    ]);
+
+    const quotationMap: Record<string, any[]> = {};
+    quotations.forEach((q: any) => {
+      if (!quotationMap[q.enquiryId]) quotationMap[q.enquiryId] = [];
+      quotationMap[q.enquiryId].push({
+        id: q._id,
+        quotationNumber: q.quotationNumber,
+        total: q.grandTotal,
+        status: q.status,
+      });
+    });
+
+    const bookingMap: Record<string, any> = {};
+    bookings.forEach((b: any) => {
+      bookingMap[b.enquiryId] = {
+        id: b._id,
+        bookingNumber: b.bookingNumber,
+        status: b.status,
+        totalAmount: b.totalAmount,
+      };
+    });
+
+    const formattedEnquiries = enquiries.map((e: any) => {
+      const eId = e.prismaEnquiryId || String(e._id);
+      const v = venueMap[e.venueId] || { name: e.venueName || "Venue", cityId: "City" };
+      const cover = (v.images || []).find((img: any) => img.isCover)?.url || v.coverImage;
+
+      return {
+        ...e,
+        id: eId,
         venue: {
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            ownerId: true,
-            city: { select: { name: true } },
-            images: { where: { isPrimary: true }, take: 1 },
-          },
+          id: e.venueId,
+          name: v.name,
+          slug: v.slug,
+          ownerId: v.ownerId,
+          city: { name: v.cityId },
+          images: cover ? [{ url: cover, isPrimary: true }] : [],
         },
-        services: true,
-        quotations: {
-          select: { id: true, quotationNumber: true, total: true, status: true },
-        },
-        booking: {
-          select: { id: true, bookingNumber: true, status: true, totalAmount: true },
-        },
-      },
+        services: (e.services || []).map((s: string) => ({ serviceName: s, name: s })),
+        quotations: quotationMap[eId] || [],
+        booking: bookingMap[eId] || null,
+      };
     });
 
     return NextResponse.json({
       success: true,
-      data: { enquiries },
+      data: { enquiries: formattedEnquiries },
+      enquiries: formattedEnquiries,
     });
   } catch (error: any) {
     console.error("GET /api/enquiries error:", error);

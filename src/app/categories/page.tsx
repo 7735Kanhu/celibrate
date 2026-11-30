@@ -1,7 +1,10 @@
 import { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { EventCategory } from "@/models";
 import Link from "next/link";
 import Image from "next/image";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Event Categories | Celibrate",
@@ -9,9 +12,12 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesPage() {
-  const categories = await prisma.eventCategory.findMany({
-    orderBy: { name: "asc" }
-  });
+  await connectMongo();
+  const rawCategories = await EventCategory.find().sort({ name: 1 }).lean();
+  const categories = rawCategories.map((category: any) => ({
+    ...category,
+    id: String(category._id),
+  }));
 
   return (
     <div className="bg-gray-50 min-h-screen py-16">

@@ -1,19 +1,26 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { connectMongo } from "@/lib/mongodb";
+import { Venue } from "@/models";
 import { getCurrentUser } from "@/lib/auth";
+import crypto from "crypto";
 
 export async function GET(request: Request) {
   try {
+    await connectMongo();
+
     const { searchParams } = new URL(request.url);
     const venueId = searchParams.get("venueId");
     if (!venueId) {
       return NextResponse.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Venue ID required" } }, { status: 400 });
     }
 
-    const images = await prisma.venueImage.findMany({
-      where: { venueId },
-      orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
-    });
+    const venue = await Venue.findOne({ $or: [{ _id: venueId }, { id: venueId }] }).lean();
+
+    const images = (venue?.images || []).map((img: any) => ({
+      ...img,
+      id: img._id || img.id,
+      isPrimary: img.isCover,
+    }));
 
     const categories = [
       "Exterior",
@@ -29,6 +36,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       success: true,
       data: { images, categories },
+      images,
     });
   } catch (error) {
     console.error("GET /api/owner/gallery error:", error);
@@ -43,6 +51,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: { code: "FORBIDDEN", message: "Unauthorized" } }, { status: 403 });
     }
 
+    await connectMongo();
+
     const body = await request.json();
     const { venueId, url, images, category = "Main Hall", caption, isPrimary = false } = body;
 
@@ -50,27 +60,30 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Venue ID required" } }, { status: 400 });
     }
 
-    // Support multiple images upload in a single request
-    if (Array.isArray(images) && images.length > 0) {
-      const existingCount = await prisma.venueImage.count({ where: { venueId } });
-      const createdImages = [];
+    const venue = await Venue.findOne({ $or: [{ _id: venueId }, { id: venueId }] });
+    if (!venue) {
+      return NextResponse.json({ success: false, error: { code: "NOT_FOUND", message: "Venue not found" } }, { status: 404 });
+    }
 
-      for (let i = 0; i < images.length; i++) {
-        const img = images[i];
+    if (Array.isArray(images) && images.length > 0) {
+      const createdImages: any[] = [];
+      const existingCount = venue.images?.length || 0;
+
+      images.forEach((img: any, idx: number) => {
         if (img.url) {
-          const created = await prisma.venueImage.create({
-            data: {
-              venueId,
-              url: img.url,
-              category: img.category || "Main Hall",
-              caption: img.caption || `${img.category || "Main Hall"} view`,
-              isPrimary: Boolean(img.isPrimary),
-              sortOrder: existingCount + i,
-            },
-          });
-          createdImages.push(created);
+          const newImg = {
+            _id: crypto.randomUUID(),
+            url: img.url,
+            caption: img.caption || `${img.category || category} view`,
+            isCover: Boolean(img.isPrimary),
+            displayOrder: existingCount + idx,
+          };
+          venue.images.push(newImg as any);
+          createdImages.push({ ...newImg, id: newImg._id, isPrimary: newImg.isCover });
         }
-      }
+      });
+
+      await venue.save();
 
       return NextResponse.json({
         success: true,
@@ -83,19 +96,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Image URL or images array required" } }, { status: 400 });
     }
 
-    const image = await prisma.venueImage.create({
-      data: {
-        venueId,
-        url,
-        category,
-        caption: caption || `${category} view`,
-        isPrimary: Boolean(isPrimary),
-      },
-    });
+    const newImg = {
+      _id: crypto.randomUUID(),
+      url,
+      caption: caption || `${category} view`,
+      isCover: Boolean(isPrimary),
+      displayOrder: venue.images?.length || 0,
+    };
+
+    if (isPrimary) {
+      venue.images.forEach((img: any) => {
+        img.isCover = false;
+      });
+      venue.coverImage = url;
+    }
+
+    venue.images.push(newImg as any);
+    await venue.save();
 
     return NextResponse.json({
       success: true,
-      data: { image },
+      data: { image: { ...newImg, id: newImg._id, isPrimary: newImg.isCover } },
       message: "Image added to gallery",
     });
   } catch (error) {
@@ -111,20 +132,28 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false, error: { code: "FORBIDDEN", message: "Unauthorized" } }, { status: 403 });
     }
 
+    await connectMongo();
+
     const body = await request.json();
     const { id, venueId, setPrimary } = body;
 
-    if (setPrimary && venueId) {
-      await prisma.$transaction(async (tx) => {
-        await tx.venueImage.updateMany({
-          where: { venueId },
-          data: { isPrimary: false },
-        });
-        await tx.venueImage.update({
-          where: { id },
-          data: { isPrimary: true },
-        });
+    const venue = await Venue.findOne(venueId ? { $or: [{ _id: venueId }, { id: venueId }] } : { "images._id": id });
+    if (!venue) {
+      return NextResponse.json({ success: false, error: { code: "NOT_FOUND", message: "Venue not found" } }, { status: 404 });
+    }
+
+    if (setPrimary) {
+      let coverUrl = "";
+      venue.images.forEach((img: any) => {
+        if (img._id === id) {
+          img.isCover = true;
+          coverUrl = img.url;
+        } else {
+          img.isCover = false;
+        }
       });
+      if (coverUrl) venue.coverImage = coverUrl;
+      await venue.save();
     }
 
     return NextResponse.json({ success: true, message: "Cover image set successfully" });
@@ -141,13 +170,18 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ success: false, error: { code: "FORBIDDEN", message: "Unauthorized" } }, { status: 403 });
     }
 
+    await connectMongo();
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id) {
       return NextResponse.json({ success: false, error: { code: "VALIDATION_ERROR", message: "ID is required" } }, { status: 400 });
     }
 
-    await prisma.venueImage.delete({ where: { id } });
+    await Venue.updateOne(
+      { "images._id": id },
+      { $pull: { images: { _id: id } } }
+    );
 
     return NextResponse.json({ success: true, message: "Image removed from gallery" });
   } catch (error) {
