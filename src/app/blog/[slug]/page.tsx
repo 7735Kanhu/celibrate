@@ -13,21 +13,30 @@ export async function generateMetadata(
   props: { params: Promise<{ slug: string }> }
 ): Promise<Metadata> {
   const params = await props.params;
-  await connectMongo();
-  const post = await BlogPost.findOne({ slug: params.slug }).lean();
+  try {
+    await connectMongo();
+    const post = await BlogPost.findOne({ slug: params.slug }).lean();
 
-  if (!post) return { title: "Post Not Found" };
+    if (!post) return { title: "Post Not Found" };
 
-  return {
-    title: `${(post as any).title} | Celibrate Blog`,
-    description: (post as any).excerpt,
-  };
+    return {
+      title: `${(post as any).title} | Celibrate Blog`,
+      description: (post as any).excerpt,
+    };
+  } catch {
+    return { title: "Blog Post | Celibrate" };
+  }
 }
 
 export default async function BlogPostPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
-  await connectMongo();
-  const post = await BlogPost.findOne({ slug: params.slug }).lean();
+  let post: any = null;
+  try {
+    await connectMongo();
+    post = await BlogPost.findOne({ slug: params.slug }).lean();
+  } catch (err) {
+    console.warn("BlogPostPage fetch fallback:", err);
+  }
 
   if (!post) notFound();
 

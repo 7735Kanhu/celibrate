@@ -12,12 +12,17 @@ export const metadata: Metadata = {
 };
 
 export default async function CitiesPage() {
-  await connectMongo();
-  const rawCities = await City.find().sort({ venueCount: -1 }).lean();
-  const cities = rawCities.map((city: any) => ({
-    ...city,
-    id: String(city._id),
-  }));
+  let cities: any[] = [];
+  try {
+    await connectMongo();
+    const rawCities = await City.find().sort({ venueCount: -1 }).lean();
+    cities = rawCities.map((city: any) => ({
+      ...city,
+      id: String(city._id),
+    }));
+  } catch (err) {
+    console.warn("CitiesPage fetch fallback:", err);
+  }
 
   return (
     <div className="bg-gray-50 min-h-screen py-16">

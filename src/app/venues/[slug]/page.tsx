@@ -15,36 +15,54 @@ export async function generateMetadata(
   props: { params: Promise<{ slug: string }> }
 ): Promise<Metadata> {
   const params = await props.params;
-  await connectMongo();
-  const venue = await Venue.findOne({ slug: params.slug }).lean();
+  try {
+    await connectMongo();
+    const venue = await Venue.findOne({ slug: params.slug }).lean();
 
-  if (!venue) return { title: "Venue Not Found" };
+    if (!venue) return { title: "Venue Not Found" };
 
-  const city = await City.findOne({ $or: [{ _id: (venue as any).cityId }, { slug: (venue as any).cityId }] }).lean();
-  const cityName = city?.name || (venue as any).cityName || (venue as any).cityId;
+    const city = await City.findOne({ $or: [{ _id: (venue as any).cityId }, { slug: (venue as any).cityId }] }).lean();
+    const cityName = city?.name || (venue as any).cityName || (venue as any).cityId;
 
-  return {
-    title: `${(venue as any).name}, ${cityName} | Celibrate`,
-    description: `Explore ${(venue as any).name} in ${cityName} for weddings, receptions, and events. View photos, capacity, amenities and send an enquiry.`,
-  };
+    return {
+      title: `${(venue as any).name}, ${cityName} | Celibrate`,
+      description: `Explore ${(venue as any).name} in ${cityName} for weddings, receptions, and events. View photos, capacity, amenities and send an enquiry.`,
+    };
+  } catch {
+    return { title: "Venue Details | Celibrate" };
+  }
 }
 
 export default async function VenueDetailPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
-  await connectMongo();
+  let venueRaw: any = null;
+  let city: any = null;
+  let reviewsRaw: any[] = [];
+  let similarVenuesRaw: any[] = [];
 
-  const venueRaw: any = await Venue.findOne({ slug: params.slug }).lean();
+  try {
+    await connectMongo();
+
+    venueRaw = await Venue.findOne({ slug: params.slug }).lean();
+
+    if (!venueRaw) notFound();
+
+    const [cityDoc, reviews, similar] = await Promise.all([
+      City.findOne({ $or: [{ _id: venueRaw.cityId }, { slug: venueRaw.cityId }] }).lean(),
+      Review.find({ venueId: String(venueRaw._id), status: "APPROVED" }).sort({ createdAt: -1 }).limit(5).lean(),
+      Venue.find({
+        _id: { $ne: venueRaw._id },
+        cityId: venueRaw.cityId,
+      }).limit(4).lean(),
+    ]);
+    city = cityDoc;
+    reviewsRaw = reviews;
+    similarVenuesRaw = similar;
+  } catch (err) {
+    console.warn("VenueDetailPage fetch fallback:", err);
+  }
 
   if (!venueRaw) notFound();
-
-  const [city, reviewsRaw, similarVenuesRaw] = await Promise.all([
-    City.findOne({ $or: [{ _id: venueRaw.cityId }, { slug: venueRaw.cityId }] }).lean(),
-    Review.find({ venueId: String(venueRaw._id), status: "APPROVED" }).sort({ createdAt: -1 }).limit(5).lean(),
-    Venue.find({
-      _id: { $ne: venueRaw._id },
-      cityId: venueRaw.cityId,
-    }).limit(4).lean(),
-  ]);
 
   const matchingArea = city?.areas?.find((a: any) => a._id === venueRaw.areaId || a.id === venueRaw.areaId || a.slug === venueRaw.areaId);
 

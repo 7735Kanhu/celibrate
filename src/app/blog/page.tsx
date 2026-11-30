@@ -13,12 +13,17 @@ export const metadata: Metadata = {
 };
 
 export default async function BlogPage() {
-  await connectMongo();
-  const rawPosts = await BlogPost.find({ isPublished: true }).sort({ createdAt: -1 }).lean();
-  const posts = rawPosts.map((post: any) => ({
-    ...post,
-    id: String(post._id),
-  }));
+  let posts: any[] = [];
+  try {
+    await connectMongo();
+    const rawPosts = await BlogPost.find({ isPublished: true }).sort({ createdAt: -1 }).lean();
+    posts = rawPosts.map((post: any) => ({
+      ...post,
+      id: String(post._id),
+    }));
+  } catch (err) {
+    console.warn("BlogPage fetch fallback:", err);
+  }
 
   if (posts.length === 0) {
     return <div className="py-20 text-center">No blog posts available at the moment.</div>;

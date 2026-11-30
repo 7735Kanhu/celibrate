@@ -19,12 +19,61 @@ import {
   Check,
   X,
   Image as ImageIcon,
+  UserCheck,
+  Users,
+  Car,
+  Bed,
+  Layers,
+  Sparkle,
+  PlusCircle,
 } from "lucide-react";
 import MultiImageUpload, { VenueImageItem } from "@/components/ui/MultiImageUpload";
+
+const STANDARD_AMENITIES = [
+  "Air Conditioning (AC)",
+  "Power Backup / Generator",
+  "In-House Kitchen",
+  "Bridal Dressing Room",
+  "Guest Rooms",
+  "Stage & Mandap Setup",
+  "Sound & DJ Setup",
+  "High Speed Wi-Fi",
+  "Lift / Elevator",
+  "Wheelchair Accessible",
+  "Valet Parking",
+  "Dedicated Dining Hall",
+  "Outside Catering Allowed",
+  "Decorators Allowed",
+  "CCTV & 24/7 Security",
+  "Lawn Lighting",
+];
+
+const defaultVenueForm = {
+  name: "",
+  type: "Kalyan Mandap",
+  cityId: "",
+  address: "",
+  capacity: 500,
+  startingPrice: 100000,
+  description: "",
+  ownerId: "",
+  indoorCap: 400,
+  outdoorCap: 600,
+  parkingCap: 50,
+  roomCount: 4,
+  amenities: [
+    "Air Conditioning (AC)",
+    "Power Backup / Generator",
+    "In-House Kitchen",
+    "Bridal Dressing Room",
+    "Valet Parking",
+  ] as string[],
+};
 
 export default function AdminVenuesPage() {
   const [venues, setVenues] = useState<any[]>([]);
   const [cities, setCities] = useState<any[]>([]);
+  const [owners, setOwners] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -33,15 +82,14 @@ export default function AdminVenuesPage() {
   // Create Modal state
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newImages, setNewImages] = useState<VenueImageItem[]>([]);
-  const [newVenue, setNewVenue] = useState({
-    name: "",
-    type: "Kalyan Mandap",
-    cityId: "",
-    address: "",
-    capacity: 500,
-    startingPrice: 100000,
-    description: "",
-  });
+  const [newVenue, setNewVenue] = useState(defaultVenueForm);
+  const [customAmenity, setCustomAmenity] = useState("");
+
+  // Edit Modal state
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingVenueId, setEditingVenueId] = useState<string | null>(null);
+  const [editVenue, setEditVenue] = useState(defaultVenueForm);
+  const [customEditAmenity, setCustomEditAmenity] = useState("");
 
   useEffect(() => {
     fetchVenues();
@@ -60,6 +108,9 @@ export default function AdminVenuesPage() {
       if (json.success) {
         setVenues(json.data.venues);
         setCities(json.data.cities);
+        if (json.data.owners) {
+          setOwners(json.data.owners);
+        }
         if (!newVenue.cityId && json.data.cities.length > 0) {
           setNewVenue((prev) => ({ ...prev, cityId: json.data.cities[0].id }));
         }
@@ -68,6 +119,46 @@ export default function AdminVenuesPage() {
       console.error("Failed to fetch venues:", err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleToggleAmenity = (amenity: string, isEdit = false) => {
+    if (isEdit) {
+      setEditVenue((prev) => {
+        const exists = prev.amenities.includes(amenity);
+        return {
+          ...prev,
+          amenities: exists
+            ? prev.amenities.filter((a) => a !== amenity)
+            : [...prev.amenities, amenity],
+        };
+      });
+    } else {
+      setNewVenue((prev) => {
+        const exists = prev.amenities.includes(amenity);
+        return {
+          ...prev,
+          amenities: exists
+            ? prev.amenities.filter((a) => a !== amenity)
+            : [...prev.amenities, amenity],
+        };
+      });
+    }
+  };
+
+  const handleAddCustomAmenity = (isEdit = false) => {
+    const val = (isEdit ? customEditAmenity : customAmenity).trim();
+    if (!val) return;
+    if (isEdit) {
+      if (!editVenue.amenities.includes(val)) {
+        setEditVenue((prev) => ({ ...prev, amenities: [...prev.amenities, val] }));
+      }
+      setCustomEditAmenity("");
+    } else {
+      if (!newVenue.amenities.includes(val)) {
+        setNewVenue((prev) => ({ ...prev, amenities: [...prev.amenities, val] }));
+      }
+      setCustomAmenity("");
     }
   };
 
@@ -113,6 +204,53 @@ export default function AdminVenuesPage() {
     }
   };
 
+  const handleOpenEdit = (v: any) => {
+    setEditingVenueId(v.id);
+    const existingAmenities = Array.isArray(v.amenities)
+      ? v.amenities.map((a: any) => (typeof a === "string" ? a : a.name))
+      : [];
+
+    setEditVenue({
+      name: v.name || "",
+      type: v.type || v.venueType || "Banquet Hall",
+      cityId: v.city?.id || v.cityId || "",
+      address: v.address || "",
+      capacity: v.capacity || 500,
+      startingPrice: v.startingPrice || 50000,
+      description: v.description || "",
+      ownerId: v.owner ? (v.owner.id || v.ownerId) : (v.ownerId || ""),
+      indoorCap: v.indoorCap ?? 400,
+      outdoorCap: v.outdoorCap ?? 600,
+      parkingCap: v.parkingCap ?? 50,
+      roomCount: v.roomCount ?? 4,
+      amenities: existingAmenities,
+    });
+    setShowEditModal(true);
+  };
+
+  const handleUpdateVenue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingVenueId) return;
+
+    try {
+      const res = await fetch(`/api/admin/venues/${editingVenueId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editVenue),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setShowEditModal(false);
+        setEditingVenueId(null);
+        fetchVenues();
+      } else {
+        alert(json.error?.message || "Failed to update venue");
+      }
+    } catch {
+      alert("Error updating venue");
+    }
+  };
+
   const handleCreateVenue = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -129,13 +267,8 @@ export default function AdminVenuesPage() {
         setShowCreateModal(false);
         setNewImages([]);
         setNewVenue({
-          name: "",
-          type: "Kalyan Mandap",
+          ...defaultVenueForm,
           cityId: cities[0]?.id || "",
-          address: "",
-          capacity: 500,
-          startingPrice: 100000,
-          description: "",
         });
         fetchVenues();
       } else {
@@ -153,7 +286,7 @@ export default function AdminVenuesPage() {
         <div>
           <h1 className="text-2xl font-black text-gray-900 tracking-tight">Venue Directory Management</h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-            Oversee venue verification, approval status, ratings, capacity, and active listings.
+            Oversee venue verification, owner link, facilities, amenities, and active listings.
           </p>
         </div>
 
@@ -206,7 +339,7 @@ export default function AdminVenuesPage() {
         </div>
       </div>
 
-      {/* Venues Table (Desktop) / Cards (Mobile) */}
+      {/* Venues Table */}
       <div className="bg-white rounded-3xl border border-gray-100 shadow-card overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-gray-400 animate-pulse">Loading venues data...</div>
@@ -220,7 +353,7 @@ export default function AdminVenuesPage() {
                   <th className="py-3.5 px-4 sm:px-6">Venue & Location</th>
                   <th className="py-3.5 px-4">Owner / Partner</th>
                   <th className="py-3.5 px-4">Type</th>
-                  <th className="py-3.5 px-4">Capacity & Price</th>
+                  <th className="py-3.5 px-4">Capacity & Facilities</th>
                   <th className="py-3.5 px-4">Status</th>
                   <th className="py-3.5 px-4">Enquiries / Bookings</th>
                   <th className="py-3.5 px-4 text-right">Actions</th>
@@ -273,19 +406,34 @@ export default function AdminVenuesPage() {
                     <td className="py-4 px-4">
                       {v.owner ? (
                         <div>
-                          <div className="font-semibold text-gray-800">{v.owner.name}</div>
-                          <div className="text-[11px] text-gray-400">{v.owner.ownerProfile?.businessName || v.owner.phone}</div>
+                          <div className="font-semibold text-gray-800 flex items-center gap-1">
+                            <UserCheck className="w-3.5 h-3.5 text-brand-600" />
+                            {v.owner.name}
+                          </div>
+                          <div className="text-[11px] text-gray-500 font-medium">
+                            {v.owner.ownerProfile?.businessName || v.owner.email}
+                          </div>
+                          {v.owner.phone && (
+                            <div className="text-[10px] text-gray-400">{v.owner.phone}</div>
+                          )}
                         </div>
                       ) : (
-                        <span className="text-gray-400 italic">Celibrate Direct</span>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 text-[10px] font-semibold">
+                          Celibrate Direct
+                        </span>
                       )}
                     </td>
 
                     <td className="py-4 px-4 text-gray-700 font-medium">{v.type}</td>
 
                     <td className="py-4 px-4">
-                      <div className="font-semibold text-gray-900">{v.capacity} guests</div>
+                      <div className="font-semibold text-gray-900">{v.capacity} guests max</div>
                       <div className="text-gray-500 text-[11px]">Starts ₹{v.startingPrice?.toLocaleString("en-IN")}</div>
+                      <div className="text-gray-400 text-[10px] flex items-center gap-1.5 mt-0.5">
+                        {v.indoorCap && <span>Indoor: {v.indoorCap}</span>}
+                        {v.outdoorCap && <span>• Lawn: {v.outdoorCap}</span>}
+                        {v.parkingCap && <span>• Cars: {v.parkingCap}</span>}
+                      </div>
                     </td>
 
                     <td className="py-4 px-4">
@@ -321,6 +469,14 @@ export default function AdminVenuesPage() {
                         >
                           <Eye className="w-4 h-4" />
                         </Link>
+
+                        <button
+                          onClick={() => handleOpenEdit(v)}
+                          className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                          title="Edit Venue, Facilities & Amenities"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </button>
 
                         <button
                           onClick={() => handleToggleFeatured(v.id, v.isFeatured)}
@@ -372,108 +528,270 @@ export default function AdminVenuesPage() {
       {/* Add New Venue Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl space-y-6 animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">Add New Venue Listing</h2>
-                <p className="text-xs text-gray-500">Create a new listing and upload Cloudinary photos.</p>
+                <h2 className="text-xl font-bold text-gray-900">Add New Venue Listing</h2>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Link with a Venue Owner, specify Facilities breakdown, and select Amenities.
+                </p>
               </div>
               <button
                 onClick={() => {
                   setShowCreateModal(false);
                   setNewImages([]);
                 }}
-                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+                className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateVenue} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Venue Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={newVenue.name}
-                  onChange={(e) => setNewVenue({ ...newVenue, name: e.target.value })}
-                  placeholder="e.g. Grand Celebration Lawn & Banquet"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 font-medium text-gray-900"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Type *</label>
-                  <select
-                    value={newVenue.type}
-                    onChange={(e) => setNewVenue({ ...newVenue, type: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
-                  >
-                    <option value="Kalyan Mandap">Kalyan Mandap</option>
-                    <option value="Banquet Hall">Banquet Hall</option>
-                    <option value="Hotel">Hotel</option>
-                    <option value="Resort">Resort</option>
-                    <option value="Lawn">Lawn</option>
-                    <option value="Convention Centre">Convention Centre</option>
-                  </select>
+            <form onSubmit={handleCreateVenue} className="space-y-6 text-xs">
+              {/* SECTION 1: Basic Information */}
+              <div className="space-y-3 bg-gray-50/70 p-4 rounded-2xl border border-gray-100">
+                <div className="flex items-center gap-1.5 font-bold text-gray-800 text-sm">
+                  <Building2 className="w-4 h-4 text-brand-500" />
+                  <span>1. Basic Details</span>
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-gray-700 mb-1">City *</label>
-                  <select
-                    value={newVenue.cityId}
-                    onChange={(e) => setNewVenue({ ...newVenue, cityId: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
-                  >
-                    {cities.map((c) => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Address *</label>
-                <input
-                  type="text"
-                  required
-                  value={newVenue.address}
-                  onChange={(e) => setNewVenue({ ...newVenue, address: e.target.value })}
-                  placeholder="e.g. Plot 45, Patia, Bhubaneswar"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Guest Capacity</label>
+                  <label className="block font-semibold text-gray-700 mb-1">Venue Name *</label>
                   <input
-                    type="number"
-                    value={newVenue.capacity}
-                    onChange={(e) => setNewVenue({ ...newVenue, capacity: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500"
+                    type="text"
+                    required
+                    value={newVenue.name}
+                    onChange={(e) => setNewVenue({ ...newVenue, name: e.target.value })}
+                    placeholder="e.g. Grand Celebration Lawn & Banquet"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 font-medium text-gray-900 bg-white"
                   />
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Type *</label>
+                    <select
+                      value={newVenue.type}
+                      onChange={(e) => setNewVenue({ ...newVenue, type: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                    >
+                      <option value="Kalyan Mandap">Kalyan Mandap</option>
+                      <option value="Banquet Hall">Banquet Hall</option>
+                      <option value="Hotel">Hotel</option>
+                      <option value="Resort">Resort</option>
+                      <option value="Lawn">Lawn</option>
+                      <option value="Convention Centre">Convention Centre</option>
+                      <option value="Farmhouse">Farmhouse</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">City *</label>
+                    <select
+                      value={newVenue.cityId}
+                      onChange={(e) => setNewVenue({ ...newVenue, cityId: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                    >
+                      {cities.map((c) => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
                 <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Starting Price (₹)</label>
+                  <label className="block font-semibold text-gray-700 mb-1">Address / Locality *</label>
                   <input
-                    type="number"
-                    value={newVenue.startingPrice}
-                    onChange={(e) => setNewVenue({ ...newVenue, startingPrice: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 font-semibold"
+                    type="text"
+                    required
+                    value={newVenue.address}
+                    onChange={(e) => setNewVenue({ ...newVenue, address: e.target.value })}
+                    placeholder="e.g. Plot 45, Patia, Near Infocity, Bhubaneswar"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
                   />
                 </div>
               </div>
 
+              {/* SECTION 2: Link with Venue Owner */}
+              <div className="space-y-3 bg-amber-50/50 p-4 rounded-2xl border border-amber-200/60">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 font-bold text-gray-900 text-sm">
+                    <UserCheck className="w-4 h-4 text-amber-600" />
+                    <span>2. Link with Venue Owner</span>
+                  </div>
+                  <span className="text-[10px] bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded-full">
+                    Partner Assignment
+                  </span>
+                </div>
+                <p className="text-[11px] text-gray-500">
+                  Select a registered venue owner to give them dashboard management access (calendar, quotations, customer enquiries, bookings).
+                </p>
+
+                <select
+                  value={newVenue.ownerId}
+                  onChange={(e) => setNewVenue({ ...newVenue, ownerId: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 focus:outline-none focus:border-brand-500 bg-white font-medium text-gray-900"
+                >
+                  <option value="">Celibrate Direct Listing (No Owner Assigned)</option>
+                  {owners.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.businessName ? `${o.businessName} • ` : ""}{o.name} ({o.phone || o.email})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* SECTION 3: Facilities Breakdown */}
+              <div className="space-y-3 bg-blue-50/40 p-4 rounded-2xl border border-blue-100">
+                <div className="flex items-center gap-1.5 font-bold text-gray-900 text-sm">
+                  <Layers className="w-4 h-4 text-blue-600" />
+                  <span>3. Facilities Breakdown & Pricing</span>
+                </div>
+                <p className="text-[11px] text-gray-500">
+                  Detailed hall, lawn, rooms, and parking slots shown on the public venue profile.
+                </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Total Max Capacity *</label>
+                    <input
+                      type="number"
+                      required
+                      value={newVenue.capacity}
+                      onChange={(e) => setNewVenue({ ...newVenue, capacity: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                      placeholder="e.g. 500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Indoor Hall Cap.</label>
+                    <input
+                      type="number"
+                      value={newVenue.indoorCap}
+                      onChange={(e) => setNewVenue({ ...newVenue, indoorCap: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                      placeholder="e.g. 400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Outdoor Lawn Cap.</label>
+                    <input
+                      type="number"
+                      value={newVenue.outdoorCap}
+                      onChange={(e) => setNewVenue({ ...newVenue, outdoorCap: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                      placeholder="e.g. 600"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Parking Slots</label>
+                    <input
+                      type="number"
+                      value={newVenue.parkingCap}
+                      onChange={(e) => setNewVenue({ ...newVenue, parkingCap: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                      placeholder="e.g. 50"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Guest Rooms</label>
+                    <input
+                      type="number"
+                      value={newVenue.roomCount}
+                      onChange={(e) => setNewVenue({ ...newVenue, roomCount: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                      placeholder="e.g. 4"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Starting Rent (₹) *</label>
+                    <input
+                      type="number"
+                      required
+                      value={newVenue.startingPrice}
+                      onChange={(e) => setNewVenue({ ...newVenue, startingPrice: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white font-bold text-gray-900"
+                      placeholder="e.g. 100000"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* SECTION 4: Amenities & Features */}
+              <div className="space-y-3 bg-emerald-50/40 p-4 rounded-2xl border border-emerald-100">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 font-bold text-gray-900 text-sm">
+                    <Sparkles className="w-4 h-4 text-emerald-600" />
+                    <span>4. Amenities & Features</span>
+                  </div>
+                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
+                    {newVenue.amenities.length} Selected
+                  </span>
+                </div>
+                <p className="text-[11px] text-gray-500">
+                  Click badges to toggle standard venue amenities, or add custom ones below.
+                </p>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {STANDARD_AMENITIES.map((item) => {
+                    const isSelected = newVenue.amenities.includes(item);
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => handleToggleAmenity(item, false)}
+                        className={`px-3 py-1.5 rounded-xl font-medium text-xs flex items-center gap-1.5 transition-all ${
+                          isSelected
+                            ? "bg-emerald-600 text-white shadow-xs"
+                            : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+                        }`}
+                      >
+                        {isSelected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5 text-gray-400" />}
+                        <span>{item}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Custom Amenity Adder */}
+                <div className="flex items-center gap-2 pt-2">
+                  <input
+                    type="text"
+                    value={customAmenity}
+                    onChange={(e) => setCustomAmenity(e.target.value)}
+                    placeholder="Add custom amenity (e.g. Swimming Pool, Mandap Lawn)..."
+                    className="flex-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddCustomAmenity(false);
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleAddCustomAmenity(false)}
+                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* SECTION 5: Description */}
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">Description</label>
+                <label className="block font-semibold text-gray-700 mb-1">Description & Highlights</label>
                 <textarea
                   rows={3}
                   value={newVenue.description}
                   onChange={(e) => setNewVenue({ ...newVenue, description: e.target.value })}
-                  placeholder="Describe venue highlights, lawns, catering policies, etc."
+                  placeholder="Describe venue highlights, catering policies, decoration rules, etc."
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 leading-relaxed"
                 />
               </div>
@@ -505,6 +823,285 @@ export default function AdminVenuesPage() {
                   className="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold shadow-sm"
                 >
                   Create Venue
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Venue Modal */}
+      {showEditModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl space-y-6 animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Edit Venue Listing</h2>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Update Owner link, Facilities breakdown, and Amenities.
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setShowEditModal(false);
+                  setEditingVenueId(null);
+                }}
+                className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateVenue} className="space-y-6 text-xs">
+              {/* SECTION 1: Basic Information */}
+              <div className="space-y-3 bg-gray-50/70 p-4 rounded-2xl border border-gray-100">
+                <div className="flex items-center gap-1.5 font-bold text-gray-800 text-sm">
+                  <Building2 className="w-4 h-4 text-brand-500" />
+                  <span>1. Basic Details</span>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Venue Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editVenue.name}
+                    onChange={(e) => setEditVenue({ ...editVenue, name: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 font-medium text-gray-900 bg-white"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Type *</label>
+                    <select
+                      value={editVenue.type}
+                      onChange={(e) => setEditVenue({ ...editVenue, type: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                    >
+                      <option value="Kalyan Mandap">Kalyan Mandap</option>
+                      <option value="Banquet Hall">Banquet Hall</option>
+                      <option value="Hotel">Hotel</option>
+                      <option value="Resort">Resort</option>
+                      <option value="Lawn">Lawn</option>
+                      <option value="Convention Centre">Convention Centre</option>
+                      <option value="Farmhouse">Farmhouse</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">City *</label>
+                    <select
+                      value={editVenue.cityId}
+                      onChange={(e) => setEditVenue({ ...editVenue, cityId: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                    >
+                      {cities.map((c) => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Address / Locality *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editVenue.address}
+                    onChange={(e) => setEditVenue({ ...editVenue, address: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                  />
+                </div>
+              </div>
+
+              {/* SECTION 2: Link with Venue Owner */}
+              <div className="space-y-3 bg-amber-50/50 p-4 rounded-2xl border border-amber-200/60">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 font-bold text-gray-900 text-sm">
+                    <UserCheck className="w-4 h-4 text-amber-600" />
+                    <span>2. Link with Venue Owner</span>
+                  </div>
+                  <span className="text-[10px] bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded-full">
+                    Partner Assignment
+                  </span>
+                </div>
+                <p className="text-[11px] text-gray-500">
+                  Select a registered venue owner to link this venue to their dashboard portal.
+                </p>
+
+                <select
+                  value={editVenue.ownerId}
+                  onChange={(e) => setEditVenue({ ...editVenue, ownerId: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 focus:outline-none focus:border-brand-500 bg-white font-medium text-gray-900"
+                >
+                  <option value="">Celibrate Direct Listing (No Owner Assigned)</option>
+                  {owners.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.businessName ? `${o.businessName} • ` : ""}{o.name} ({o.phone || o.email})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* SECTION 3: Facilities Breakdown */}
+              <div className="space-y-3 bg-blue-50/40 p-4 rounded-2xl border border-blue-100">
+                <div className="flex items-center gap-1.5 font-bold text-gray-900 text-sm">
+                  <Layers className="w-4 h-4 text-blue-600" />
+                  <span>3. Facilities Breakdown & Pricing</span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Total Max Capacity *</label>
+                    <input
+                      type="number"
+                      required
+                      value={editVenue.capacity}
+                      onChange={(e) => setEditVenue({ ...editVenue, capacity: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Indoor Hall Cap.</label>
+                    <input
+                      type="number"
+                      value={editVenue.indoorCap}
+                      onChange={(e) => setEditVenue({ ...editVenue, indoorCap: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Outdoor Lawn Cap.</label>
+                    <input
+                      type="number"
+                      value={editVenue.outdoorCap}
+                      onChange={(e) => setEditVenue({ ...editVenue, outdoorCap: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Parking Slots</label>
+                    <input
+                      type="number"
+                      value={editVenue.parkingCap}
+                      onChange={(e) => setEditVenue({ ...editVenue, parkingCap: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Guest Rooms</label>
+                    <input
+                      type="number"
+                      value={editVenue.roomCount}
+                      onChange={(e) => setEditVenue({ ...editVenue, roomCount: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Starting Rent (₹) *</label>
+                    <input
+                      type="number"
+                      required
+                      value={editVenue.startingPrice}
+                      onChange={(e) => setEditVenue({ ...editVenue, startingPrice: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white font-bold text-gray-900"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* SECTION 4: Amenities & Features */}
+              <div className="space-y-3 bg-emerald-50/40 p-4 rounded-2xl border border-emerald-100">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 font-bold text-gray-900 text-sm">
+                    <Sparkles className="w-4 h-4 text-emerald-600" />
+                    <span>4. Amenities & Features</span>
+                  </div>
+                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
+                    {editVenue.amenities.length} Selected
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {STANDARD_AMENITIES.map((item) => {
+                    const isSelected = editVenue.amenities.includes(item);
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => handleToggleAmenity(item, true)}
+                        className={`px-3 py-1.5 rounded-xl font-medium text-xs flex items-center gap-1.5 transition-all ${
+                          isSelected
+                            ? "bg-emerald-600 text-white shadow-xs"
+                            : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+                        }`}
+                      >
+                        {isSelected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5 text-gray-400" />}
+                        <span>{item}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Custom Amenity Adder */}
+                <div className="flex items-center gap-2 pt-2">
+                  <input
+                    type="text"
+                    value={customEditAmenity}
+                    onChange={(e) => setCustomEditAmenity(e.target.value)}
+                    placeholder="Add custom amenity..."
+                    className="flex-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddCustomAmenity(true);
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleAddCustomAmenity(true)}
+                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* SECTION 5: Description */}
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Description & Highlights</label>
+                <textarea
+                  rows={3}
+                  value={editVenue.description}
+                  onChange={(e) => setEditVenue({ ...editVenue, description: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 leading-relaxed"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4 border-t border-gray-100 sticky bottom-0 bg-white py-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEditModal(false);
+                    setEditingVenueId(null);
+                  }}
+                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold shadow-sm"
+                >
+                  Save Changes
                 </button>
               </div>
             </form>

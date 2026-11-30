@@ -75,7 +75,25 @@ export async function PATCH(
     await connectMongo();
     const { id } = await params;
     const body = await request.json();
-    const { action, status, isFeatured, isVerified } = body;
+    const {
+      action,
+      status,
+      isFeatured,
+      isVerified,
+      name,
+      type,
+      address,
+      cityId,
+      capacity,
+      startingPrice,
+      description,
+      ownerId,
+      amenities,
+      indoorCap,
+      outdoorCap,
+      parkingCap,
+      roomCount,
+    } = body;
 
     const existing = await Venue.findOne({ $or: [{ _id: id }, { id }] });
     if (!existing) {
@@ -83,6 +101,57 @@ export async function PATCH(
         { success: false, error: { code: "NOT_FOUND", message: "Venue not found" } },
         { status: 404 }
       );
+    }
+
+    if (name) existing.name = name.trim();
+    if (type) {
+      existing.type = type;
+      existing.venueType = type;
+    }
+    if (address) existing.address = address.trim();
+    if (cityId) existing.cityId = cityId;
+    if (description !== undefined) existing.description = description;
+
+    if (capacity !== undefined && capacity !== "") {
+      const capNum = Number(capacity);
+      existing.capacity = capNum;
+      existing.maxCapacity = capNum;
+    }
+    if (startingPrice !== undefined && startingPrice !== "") {
+      const priceNum = Number(startingPrice);
+      existing.startingPrice = priceNum;
+      existing.rentPerDay = priceNum;
+    }
+
+    if (ownerId !== undefined) {
+      existing.ownerId = ownerId && ownerId !== "DIRECT" ? ownerId : null;
+    }
+
+    if (indoorCap !== undefined) {
+      existing.indoorCap = indoorCap !== "" && indoorCap !== null ? Number(indoorCap) : null;
+    }
+    if (outdoorCap !== undefined) {
+      existing.outdoorCap = outdoorCap !== "" && outdoorCap !== null ? Number(outdoorCap) : null;
+    }
+    if (parkingCap !== undefined) {
+      existing.parkingCap = parkingCap !== "" && parkingCap !== null ? Number(parkingCap) : null;
+    }
+    if (roomCount !== undefined) {
+      existing.roomCount = roomCount !== "" && roomCount !== null ? Number(roomCount) : null;
+    }
+
+    if (Array.isArray(amenities)) {
+      existing.amenities = amenities.map((am: any) => {
+        if (typeof am === "string") {
+          return { _id: crypto.randomUUID(), name: am.trim(), icon: "Check", category: "General" };
+        }
+        return {
+          _id: am._id || crypto.randomUUID(),
+          name: am.name || String(am),
+          icon: am.icon || "Check",
+          category: am.category || "General",
+        };
+      });
     }
 
     if (status) existing.status = status;
@@ -101,11 +170,11 @@ export async function PATCH(
       userId: auth.user!.id,
       userName: auth.user!.name,
       userRole: "ADMIN",
-      action: action ? `VENUE_${action}` : "UPDATE_VENUE_STATUS",
+      action: action ? `VENUE_${action}` : "UPDATE_VENUE",
       entity: "Venue",
       entityId: id,
       oldValue: JSON.stringify({ status: existing.status, isFeatured: existing.isFeatured }),
-      newValue: JSON.stringify({ status, isFeatured, isVerified, action }),
+      newValue: JSON.stringify({ status, isFeatured, isVerified, ownerId, action }),
     });
 
     return NextResponse.json({

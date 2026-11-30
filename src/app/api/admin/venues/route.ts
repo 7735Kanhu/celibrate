@@ -30,9 +30,10 @@ export async function GET(request: Request) {
       query.$or = [{ name: regex }, { address: regex }];
     }
 
-    const [rawVenues, cities] = await Promise.all([
+    const [rawVenues, cities, allOwners] = await Promise.all([
       Venue.find(query).sort({ createdAt: -1 }).lean(),
       City.find().select("name slug areas").lean(),
+      User.find({ role: "VENUE_OWNER" }).select("name email phone ownerProfile").sort({ name: 1 }).lean(),
     ]);
 
     const cityMap: Record<string, any> = {};
@@ -132,11 +133,20 @@ export async function GET(request: Request) {
       name: c.name,
     }));
 
+    const formattedOwners = allOwners.map((o: any) => ({
+      id: o.prismaId || String(o._id),
+      name: o.name,
+      email: o.email,
+      phone: o.phone,
+      businessName: o.ownerProfile?.businessName || o.name,
+    }));
+
     return NextResponse.json({
       success: true,
-      data: { venues: formattedVenues, cities: formattedCities },
+      data: { venues: formattedVenues, cities: formattedCities, owners: formattedOwners },
       venues: formattedVenues,
       cities: formattedCities,
+      owners: formattedOwners,
     });
   } catch (error) {
     console.error("GET /api/admin/venues error:", error);
@@ -155,7 +165,25 @@ export async function POST(request: Request) {
     await connectMongo();
 
     const body = await request.json();
-    const { name, type, address, cityId, areaId, capacity, startingPrice, description, ownerId, images } = body;
+    const {
+      name,
+      type,
+      address,
+      cityId,
+      areaId,
+      capacity,
+      startingPrice,
+      description,
+      ownerId,
+      images,
+      amenities,
+      indoorCap,
+      outdoorCap,
+      parkingCap,
+      roomCount,
+      pricePerPlateVeg,
+      pricePerPlateNonVeg,
+    } = body;
 
     if (!name || !type || !cityId || !startingPrice) {
       return NextResponse.json(
@@ -179,6 +207,20 @@ export async function POST(request: Request) {
           }))
         : [];
 
+    const venueAmenities = Array.isArray(amenities)
+      ? amenities.map((am: any) => {
+          if (typeof am === "string") {
+            return { _id: crypto.randomUUID(), name: am.trim(), icon: "Check", category: "General" };
+          }
+          return {
+            _id: am._id || crypto.randomUUID(),
+            name: am.name || String(am),
+            icon: am.icon || "Check",
+            category: am.category || "General",
+          };
+        })
+      : [];
+
     const venueId = crypto.randomUUID();
     const venue = await Venue.create({
       _id: venueId,
@@ -192,12 +234,19 @@ export async function POST(request: Request) {
       capacity: Number(capacity) || 500,
       maxCapacity: Number(capacity) || 500,
       minCapacity: Math.round((Number(capacity) || 500) * 0.25),
+      indoorCap: indoorCap !== undefined && indoorCap !== "" ? Number(indoorCap) : null,
+      outdoorCap: outdoorCap !== undefined && outdoorCap !== "" ? Number(outdoorCap) : null,
+      parkingCap: parkingCap !== undefined && parkingCap !== "" ? Number(parkingCap) : null,
+      roomCount: roomCount !== undefined && roomCount !== "" ? Number(roomCount) : null,
+      pricePerPlateVeg: pricePerPlateVeg ? Number(pricePerPlateVeg) : undefined,
+      pricePerPlateNonVeg: pricePerPlateNonVeg ? Number(pricePerPlateNonVeg) : undefined,
       startingPrice: Number(startingPrice) || 50000,
       rentPerDay: Number(startingPrice),
       description: description || `${name} is an event venue suitable for weddings and celebrations.`,
-      ownerId: ownerId || null,
+      ownerId: ownerId && ownerId !== "DIRECT" ? ownerId : null,
       status: "APPROVED",
       isVerified: true,
+      amenities: venueAmenities,
       images: venueImages,
       coverImage: venueImages[0]?.url || "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1200",
     });

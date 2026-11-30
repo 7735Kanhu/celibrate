@@ -12,12 +12,17 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesPage() {
-  await connectMongo();
-  const rawCategories = await EventCategory.find().sort({ name: 1 }).lean();
-  const categories = rawCategories.map((category: any) => ({
-    ...category,
-    id: String(category._id),
-  }));
+  let categories: any[] = [];
+  try {
+    await connectMongo();
+    const rawCategories = await EventCategory.find().sort({ name: 1 }).lean();
+    categories = rawCategories.map((category: any) => ({
+      ...category,
+      id: String(category._id),
+    }));
+  } catch (err) {
+    console.warn("CategoriesPage fetch fallback:", err);
+  }
 
   return (
     <div className="bg-gray-50 min-h-screen py-16">
