@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | Celibrate",
+  title: "Terms & Conditions | Venuza",
 };
 
 export default function TermsPage() {
@@ -15,12 +15,12 @@ export default function TermsPage() {
           
           <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">1. Introduction</h2>
           <p>
-            Welcome to Celibrate. These Terms & Conditions govern your use of our website and services. By accessing or using Celibrate, you agree to be bound by these terms.
+            Welcome to Venuza. These Terms & Conditions govern your use of our website and services. By accessing or using Venuza, you agree to be bound by these terms.
           </p>
 
           <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">2. Our Services</h2>
           <p>
-            Celibrate is an event venue discovery and enquiry platform. We do not directly own or operate the venues listed on our platform. We act as an intermediary to help you discover venues and connect with their representatives.
+            Venuza is an event venue discovery and enquiry platform. We do not directly own or operate the venues listed on our platform. We act as an intermediary to help you discover venues and connect with their representatives.
           </p>
           <p>
             We do not facilitate online bookings or payments through our platform. All bookings, negotiations, and payments are handled directly between you and the venue or through our offline coordination team.
@@ -28,7 +28,7 @@ export default function TermsPage() {
 
           <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">3. Enquiries and Communication</h2>
           <p>
-            By submitting an enquiry through Celibrate, you consent to being contacted by our event coordinators or venue representatives via phone, email, or WhatsApp regarding your event requirements.
+            By submitting an enquiry through Venuza, you consent to being contacted by our event coordinators or venue representatives via phone, email, or WhatsApp regarding your event requirements.
           </p>
 
           <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">4. Pricing and Availability</h2>

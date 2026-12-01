@@ -123,7 +123,7 @@ export default function OwnerPaymentsPage() {
     const phone = p.booking?.customerPhone ? p.booking.customerPhone.replace(/[^0-9]/g, "") : "";
     const phoneParam = phone.length === 10 ? `91${phone}` : phone;
     const text = encodeURIComponent(
-      `Hello ${p.booking?.customerName}, this is Celibrate confirming receipt of ₹${p.amount?.toLocaleString(
+      `Hello ${p.booking?.customerName}, this is Venuza confirming receipt of ₹${p.amount?.toLocaleString(
         "en-IN"
       )} for booking ${p.booking?.bookingNumber} via ${p.paymentMethod}. Official Receipt: ${p.receiptNumber}. Thank you!`
     );
@@ -410,9 +410,12 @@ export default function OwnerPaymentsPage() {
             <div className="p-6 border border-slate-200 rounded-2xl space-y-4 print:border-none print:p-0 text-xs">
               <div className="flex justify-between items-start border-b border-slate-200 pb-4">
                 <div>
-                  <div className="text-xl font-black text-rose-500 tracking-tight">CELIBRATE</div>
+                  <div className="flex items-center gap-2">
+                    <img src="/images/venuza-icon.png" alt="Venuza" className="w-7 h-7 object-contain" />
+                    <div className="text-xl font-black text-[#58123F] tracking-tight">VENUZA</div>
+                  </div>
                   <p className="text-[10px] text-slate-400">Official Payment Receipt</p>
-                  <p className="font-bold text-slate-700 mt-2">{selectedReceipt.venue?.name || "Celibrate Partner Venue"}</p>
+                  <p className="font-bold text-slate-700 mt-2">{selectedReceipt.venue?.name || "Venuza Partner Venue"}</p>
                 </div>
                 <div className="text-right">
                   <div className="font-mono font-bold text-slate-900 text-sm">{selectedReceipt.receiptNumber}</div>
@@ -448,7 +451,7 @@ export default function OwnerPaymentsPage() {
               </div>
 
               <div className="pt-4 border-t border-slate-200 flex justify-between items-center text-[10px] text-slate-400">
-                <span>Authorized Celibrate Venue Partner</span>
+                <span>Authorized Venuza Venue Partner</span>
                 <span>Automated Computer Generated Receipt</span>
               </div>
             </div>

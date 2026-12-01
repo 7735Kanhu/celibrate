@@ -23,7 +23,7 @@ const BlogPostSchema = new Schema<IBlogPost>(
     excerpt: { type: String, required: true },
     content: { type: String, required: true },
     image: { type: String, required: true },
-    author: { type: String, default: "Celibrate Team" },
+    author: { type: String, default: "Venuza Team" },
     category: { type: String, required: true, index: true },
     readTime: { type: String, default: "5 min read" },
   },

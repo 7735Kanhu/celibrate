@@ -7,7 +7,7 @@ import Image from "next/image";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Cities | Celibrate",
+  title: "Cities | Venuza",
   description: "Browse event venues across top cities in India.",
 };
 
@@ -37,14 +37,16 @@ export default async function CitiesPage() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           {cities.map((city) => (
             <Link key={city.id} href={`/venues?city=${city.slug}`} className="group block text-center">
-              <div className="relative aspect-square rounded-full overflow-hidden mb-4 border-4 border-white shadow-soft mx-auto w-full">
+              <div className="relative aspect-square rounded-full overflow-hidden mb-4 border-4 border-white ring-1 ring-gray-200/70 group-hover:ring-brand-300 shadow-soft bg-gray-100 mx-auto w-full max-w-[210px] transition-all duration-300">
                 <Image 
-                  src={city.image}
+                  src={city.image || `/images/cities/${city.slug}.jpg`}
                   alt={city.name}
                   fill
-                  className="object-cover group-hover:scale-110 transition-transform duration-500"
+                  sizes="(max-width: 768px) 45vw, 210px"
+                  quality={90}
+                  className="object-cover object-center group-hover:scale-110 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-300"></div>
+                <div className="absolute inset-0 bg-black/15 group-hover:bg-black/0 transition-colors duration-300"></div>
               </div>
               <div>
                 <h3 className="font-bold text-gray-900 text-lg group-hover:text-brand-500 transition-colors">{city.name}</h3>

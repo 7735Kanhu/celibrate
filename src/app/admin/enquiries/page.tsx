@@ -249,7 +249,7 @@ export default function AdminEnquiriesPage() {
     const phone = enq?.customerPhone?.replace(/[^0-9]/g, "") || "";
     const cleanPhone = phone.startsWith("91") ? phone : `91${phone}`;
     const text = encodeURIComponent(
-      `Hello ${enq?.customerName}, this is Celibrate regarding your ${enq?.eventType} enquiry (${enq?.enquiryNumber}) for ${enq?.venue?.name}. Please let us know a convenient time to discuss your requirements.`
+      `Hello ${enq?.customerName}, this is Venuza regarding your ${enq?.eventType} enquiry (${enq?.enquiryNumber}) for ${enq?.venue?.name}. Please let us know a convenient time to discuss your requirements.`
     );
     return `https://wa.me/${cleanPhone}?text=${text}`;
   };

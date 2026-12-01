@@ -6,7 +6,7 @@ import VenueCard from "@/components/ui/VenueCard";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Search Venues | Celibrate",
+  title: "Search Venues | Venuza",
   description: "Find and compare the best event venues, kalyan mandaps, and hotels.",
 };
 

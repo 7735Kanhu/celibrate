@@ -49,7 +49,7 @@ export default function ContactPage() {
         <div className="text-center mb-16">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Contact Us</h1>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Have questions about booking a venue or listing your property? We're here to help. Reach out to the Celibrate team today.
+            Have questions about booking a venue or listing your property? We're here to help. Reach out to the Venuza team today.
           </p>
         </div>
 
@@ -81,8 +81,8 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-gray-900 mb-1">Email</h3>
-                    <p className="text-gray-600 mb-2">support@celibrate.com</p>
-                    <a href="mailto:support@celibrate.com" className="text-sm font-medium text-brand-600 hover:text-brand-700">Drop us a line</a>
+                    <p className="text-gray-600 mb-2">support@venuza.com</p>
+                    <a href="mailto:support@venuza.com" className="text-sm font-medium text-brand-600 hover:text-brand-700">Drop us a line</a>
                   </div>
                 </div>
 
@@ -93,7 +93,7 @@ export default function ContactPage() {
                   <div>
                     <h3 className="font-semibold text-gray-900 mb-1">Office Address</h3>
                     <p className="text-gray-600">
-                      Celibrate Headquarters<br/>
+                      Venuza Headquarters<br/>
                       Near KIIT Square<br/>
                       Bhubaneswar, Odisha 751024<br/>
                       India

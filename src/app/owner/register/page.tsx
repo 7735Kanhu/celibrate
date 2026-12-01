@@ -67,7 +67,7 @@ export default function OwnerRegisterPage() {
               Your venue owner account has been submitted for verification.
             </div>
             <p className="text-gray-600 text-sm mt-3">
-              Our Celibrate admin team will review your business credentials and verify your venue details. Once approved, you can publish your venue, manage bookings, and receive enquiries.
+              Our Venuza admin team will review your business credentials and verify your venue details. Once approved, you can publish your venue, manage bookings, and receive enquiries.
             </p>
           </div>
 
@@ -96,7 +96,7 @@ export default function OwnerRegisterPage() {
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-xs font-semibold mb-3">
             <Building2 className="w-3.5 h-3.5" />
-            Partner With Celibrate
+            Partner With Venuza
           </div>
           <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl tracking-tight">
             Register Your Venue
@@ -279,7 +279,7 @@ export default function OwnerRegisterPage() {
               <div>
                 <p className="font-semibold text-gray-800">Verification Process</p>
                 <p className="mt-0.5">
-                  Upon registration, your account status is set to <span className="font-bold text-amber-600">PENDING_APPROVAL</span>. You will be able to access your dashboard, configure packages, and preview your venue. The venue becomes publicly searchable once verified by Celibrate Admin.
+                  Upon registration, your account status is set to <span className="font-bold text-amber-600">PENDING_APPROVAL</span>. You will be able to access your dashboard, configure packages, and preview your venue. The venue becomes publicly searchable once verified by Venuza Admin.
                 </p>
               </div>
             </div>

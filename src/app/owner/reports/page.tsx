@@ -44,7 +44,7 @@ export default function OwnerReportsPage() {
     if (!data) return;
     const { summary, eventTypes } = data;
     const rows = [
-      ["CELIBRATE VENUE OWNER FINANCIAL REPORT"],
+      ["VENUZA VENUE OWNER FINANCIAL REPORT"],
       ["Generated At", new Date().toLocaleString()],
       [],
       ["METRIC", "VALUE (INR)"],
@@ -68,7 +68,7 @@ export default function OwnerReportsPage() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Celibrate_Owner_Report_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `Venuza_Owner_Report_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -125,7 +125,7 @@ export default function OwnerReportsPage() {
           <div className="text-2xl font-black text-rose-600 mt-1">
             -₹{summary.platformCommission?.toLocaleString("en-IN") || 0}
           </div>
-          <span className="text-[11px] text-slate-400">Celibrate lead service fee</span>
+          <span className="text-[11px] text-slate-400">Venuza lead service fee</span>
         </div>
 
         {/* Net Owner Amount */}

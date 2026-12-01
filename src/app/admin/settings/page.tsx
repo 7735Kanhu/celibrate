@@ -5,10 +5,10 @@ import { Settings, Save, CheckCircle, Percent, Phone, Mail, MessageSquare, Globe
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Record<string, string>>({
-    platform_name: "Celibrate",
+    platform_name: "Venuza",
     tagline: "Find the Perfect Place for Every Celebration",
     contact_phone: "+91 98765 43210",
-    contact_email: "support@celibrate.in",
+    contact_email: "support@venuza.in",
     whatsapp_number: "919876543210",
     commission_type: "PERCENTAGE",
     commission_rate: "5.0",

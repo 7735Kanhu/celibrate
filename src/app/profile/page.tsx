@@ -9,7 +9,7 @@ import ProfileClient from "./ProfileClient";
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "My Profile | Celibrate",
+  title: "My Profile | Venuza",
 };
 
 export default async function ProfilePage() {

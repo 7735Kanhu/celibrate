@@ -25,7 +25,7 @@ export async function POST(request: Request) {
 
     if (!user.isActive) {
       return NextResponse.json(
-        { success: false, error: { code: "ACCOUNT_INACTIVE", message: "Your account has been deactivated. Please contact Celibrate support." } },
+        { success: false, error: { code: "ACCOUNT_INACTIVE", message: "Your account has been deactivated. Please contact Venuza support." } },
         { status: 403 }
       );
     }

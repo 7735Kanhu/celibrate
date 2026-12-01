@@ -7,7 +7,7 @@ import Image from "next/image";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Event Categories | Celibrate",
+  title: "Event Categories | Venuza",
   description: "Browse venues by event type. Find the perfect venue for your wedding, birthday, or corporate event.",
 };
 
@@ -39,13 +39,15 @@ export default async function CategoriesPage() {
             <Link 
               key={category.id} 
               href={`/venues?eventType=${category.slug}`}
-              className="group relative overflow-hidden rounded-2xl aspect-[4/5] shadow-card hover:shadow-card-hover transition-all duration-300"
+              className="group relative overflow-hidden rounded-2xl aspect-[4/5] bg-gray-100 shadow-card hover:shadow-card-hover transition-all duration-300"
             >
               <Image 
-                src={category.image}
+                src={category.image || `/images/categories/${category.slug}.jpg`}
                 alt={category.name}
                 fill
-                className="object-cover transition-transform duration-700 group-hover:scale-110"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 25vw"
+                quality={90}
+                className="object-cover object-center transition-transform duration-700 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
               <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6 text-white">

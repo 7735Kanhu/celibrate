@@ -639,7 +639,7 @@ export default function OwnerBookingDetailPage() {
 
             <a
               href={`https://wa.me/${booking.customerPhone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                `Hello ${booking.customerName}, this is Celibrate regarding your upcoming booking ${booking.bookingNumber} at ${booking.venue?.name}.`
+                `Hello ${booking.customerName}, this is Venuza regarding your upcoming booking ${booking.bookingNumber} at ${booking.venue?.name}.`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -872,7 +872,10 @@ export default function OwnerBookingDetailPage() {
             <div className="p-6 border border-slate-200 rounded-2xl space-y-4 print:border-none print:p-0 text-xs">
               <div className="flex justify-between items-start border-b border-slate-200 pb-4">
                 <div>
-                  <div className="text-xl font-black text-rose-500 tracking-tight">CELIBRATE</div>
+                  <div className="flex items-center gap-2">
+                    <img src="/images/venuza-icon.png" alt="Venuza" className="w-7 h-7 object-contain" />
+                    <div className="text-xl font-black text-[#58123F] tracking-tight">VENUZA</div>
+                  </div>
                   <p className="text-[10px] text-slate-400">Official Payment Receipt</p>
                   <p className="font-bold text-slate-700 mt-2">{booking.venue?.name}</p>
                 </div>
@@ -910,7 +913,7 @@ export default function OwnerBookingDetailPage() {
               </div>
 
               <div className="pt-4 border-t border-slate-200 flex justify-between items-center text-[10px] text-slate-400">
-                <span>Authorized Celibrate Venue Partner</span>
+                <span>Authorized Venuza Venue Partner</span>
                 <span>Automated Computer Generated Receipt</span>
               </div>
             </div>

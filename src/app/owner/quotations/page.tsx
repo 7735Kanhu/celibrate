@@ -58,7 +58,7 @@ function OwnerQuotationsContent() {
     tax: 0,
     validUntil: "",
     terms: "1. 25% Advance payment required to confirm booking.\n2. Music allowed until 10:00 PM per city guidelines.\n3. Outside decor allowed with prior approval.",
-    notes: "We look forward to hosting your dream celebration with Celibrate!",
+    notes: "We look forward to hosting your dream celebration with Venuza!",
   });
 
   const [items, setItems] = useState<any[]>([
@@ -189,7 +189,7 @@ function OwnerQuotationsContent() {
     const cleanPhone = q.customerPhone ? q.customerPhone.replace(/[^0-9]/g, "") : "";
     const phoneParam = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
     const text = encodeURIComponent(
-      `Hello ${q.customerName}, here is your official Celibrate Quotation (${q.quotationNumber}) for ${q.venue?.name}.\nEvent: ${q.eventType} on ${new Date(q.eventDate).toLocaleDateString()}\nTotal Amount: ₹${q.total.toLocaleString("en-IN")}\n\nPlease review and let us know if you would like to proceed with the booking!`
+      `Hello ${q.customerName}, here is your official Venuza Quotation (${q.quotationNumber}) for ${q.venue?.name}.\nEvent: ${q.eventType} on ${new Date(q.eventDate).toLocaleDateString()}\nTotal Amount: ₹${q.total.toLocaleString("en-IN")}\n\nPlease review and let us know if you would like to proceed with the booking!`
     );
     return phoneParam ? `https://wa.me/${phoneParam}?text=${text}` : `https://wa.me/?text=${text}`;
   };
@@ -620,8 +620,11 @@ function OwnerQuotationsContent() {
               {/* Letterhead */}
               <div className="flex justify-between items-start border-b border-slate-200 pb-5">
                 <div>
-                  <div className="text-2xl font-black text-rose-500 tracking-tight">CELIBRATE</div>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Find the Perfect Place for Every Celebration</p>
+                  <div className="flex items-center gap-2">
+                    <img src="/images/venuza-icon.png" alt="Venuza" className="w-8 h-8 object-contain" />
+                    <div className="text-2xl font-black text-[#58123F] tracking-tight">VENUZA</div>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Discover. Celebrate. Cherish.</p>
                   <p className="text-xs text-slate-600 font-semibold mt-2">{selectedQuotation.venue?.name}</p>
                   <p className="text-[11px] text-slate-500">{selectedQuotation.venue?.address || "Bhubaneswar, Odisha"}</p>
                 </div>
@@ -707,7 +710,7 @@ function OwnerQuotationsContent() {
                 <p className="font-bold text-slate-700 uppercase tracking-wider text-[10px]">Terms & Conditions</p>
                 <p className="whitespace-pre-line">{selectedQuotation.terms || "Advance required upon confirmation."}</p>
                 <div className="pt-3 flex justify-between items-center text-slate-400 text-[10px]">
-                  <span>Authorized Celibrate Venue Partner</span>
+                  <span>Authorized Venuza Venue Partner</span>
                   <span>Customer Acceptance Signature: __________________</span>
                 </div>
               </div>

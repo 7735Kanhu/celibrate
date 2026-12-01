@@ -20,11 +20,11 @@ export async function generateMetadata(
     if (!post) return { title: "Post Not Found" };
 
     return {
-      title: `${(post as any).title} | Celibrate Blog`,
+      title: `${(post as any).title} | Venuza Blog`,
       description: (post as any).excerpt,
     };
   } catch {
-    return { title: "Blog Post | Celibrate" };
+    return { title: "Blog Post | Venuza" };
   }
 }
 
@@ -106,7 +106,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
                 </div>
                 <div>
                   <p className="font-bold text-gray-900">{post.author}</p>
-                  <p className="text-sm text-gray-500">Event Expert at Celibrate</p>
+                  <p className="text-sm text-gray-500">Event Expert at Venuza</p>
                 </div>
               </div>
               <button className="btn-secondary py-2 px-4 text-sm">Share Article</button>

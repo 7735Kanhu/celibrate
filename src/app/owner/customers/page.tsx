@@ -296,7 +296,7 @@ function OwnerCustomersContent() {
                         </a>
                         <a
                           href={`https://wa.me/${c.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                            `Hello ${c.name}, this is Celibrate reaching out regarding your event venue enquiry.`
+                            `Hello ${c.name}, this is Venuza reaching out regarding your event venue enquiry.`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"

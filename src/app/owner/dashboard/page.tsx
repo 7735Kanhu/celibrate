@@ -261,7 +261,7 @@ export default function OwnerDashboardPage() {
                 Managed by Admin
               </span>
             </div>
-            <p className="text-[11px] text-gray-500">Inbound customer enquiries managed directly by Celibrate Admin</p>
+            <p className="text-[11px] text-gray-500">Inbound customer enquiries managed directly by Venuza Admin</p>
           </div>
           <Link href="/owner/enquiries" className="text-xs font-semibold text-brand-600 hover:underline">
             View All Enquiries →

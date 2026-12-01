@@ -419,7 +419,7 @@ export default function AdminVenuesPage() {
                         </div>
                       ) : (
                         <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 text-[10px] font-semibold">
-                          Celibrate Direct
+                          Venuza Direct
                         </span>
                       )}
                     </td>
@@ -632,7 +632,7 @@ export default function AdminVenuesPage() {
                   onChange={(e) => setNewVenue({ ...newVenue, ownerId: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 focus:outline-none focus:border-brand-500 bg-white font-medium text-gray-900"
                 >
-                  <option value="">Celibrate Direct Listing (No Owner Assigned)</option>
+                  <option value="">Venuza Direct Listing (No Owner Assigned)</option>
                   {owners.map((o) => (
                     <option key={o.id} value={o.id}>
                       {o.businessName ? `${o.businessName} • ` : ""}{o.name} ({o.phone || o.email})
@@ -935,7 +935,7 @@ export default function AdminVenuesPage() {
                   onChange={(e) => setEditVenue({ ...editVenue, ownerId: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 focus:outline-none focus:border-brand-500 bg-white font-medium text-gray-900"
                 >
-                  <option value="">Celibrate Direct Listing (No Owner Assigned)</option>
+                  <option value="">Venuza Direct Listing (No Owner Assigned)</option>
                   {owners.map((o) => (
                     <option key={o.id} value={o.id}>
                       {o.businessName ? `${o.businessName} • ` : ""}{o.name} ({o.phone || o.email})

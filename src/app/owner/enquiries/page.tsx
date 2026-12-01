@@ -69,7 +69,7 @@ export default function OwnerEnquiriesPage() {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-gray-500">
-            View inbound celebration leads for your venue. Lead qualification and customer negotiations are managed directly by Celibrate Admin.
+            View inbound celebration leads for your venue. Lead qualification and customer negotiations are managed directly by Venuza Admin.
           </p>
         </div>
 
@@ -100,7 +100,7 @@ export default function OwnerEnquiriesPage() {
       <div className="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 shadow-2xs">
         <ShieldCheck className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
         <div className="text-xs text-amber-900 leading-relaxed">
-          <span className="font-bold">Managed by Admin:</span> Customer enquiries are received, verified, and managed exclusively by the Celibrate central admin team. You have read-only visibility into lead requirements and progress. Confirmed bookings will automatically appear in your Bookings & Calendar tabs.
+          <span className="font-bold">Managed by Admin:</span> Customer enquiries are received, verified, and managed exclusively by the Venuza central admin team. You have read-only visibility into lead requirements and progress. Confirmed bookings will automatically appear in your Bookings & Calendar tabs.
         </div>
       </div>
 

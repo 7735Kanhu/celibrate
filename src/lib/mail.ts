@@ -67,8 +67,8 @@ export async function sendEnquiryConfirmationEmail(params: SendEnquiryEmailParam
     day: "numeric",
   });
 
-  const fromEmail = process.env.SMTP_FROM || `"Celibrate Support" <noreply@celibrate.in>`;
-  const subject = `🎉 Enquiry Confirmed (${enquiryNumber}) & Your Celibrate Account Access`;
+  const fromEmail = process.env.SMTP_FROM || `"Venuza Support" <noreply@venuza.in>`;
+  const subject = `🎉 Enquiry Confirmed (${enquiryNumber}) & Your Venuza Account Access`;
 
   const htmlContent = `
 <!DOCTYPE html>
@@ -115,7 +115,7 @@ export async function sendEnquiryConfirmationEmail(params: SendEnquiryEmailParam
 <body>
   <div class="container">
     <div class="header">
-      <h1>Celibrate</h1>
+      <h1>Venuza</h1>
       <p>Find the Perfect Place for Every Celebration</p>
     </div>
     
@@ -175,7 +175,7 @@ export async function sendEnquiryConfirmationEmail(params: SendEnquiryEmailParam
         <p class="creds-note">
           ${
             isNewAccount
-              ? "We have automatically created your Celibrate Customer Account so you can track your enquiry, review official quotations, schedule site visits, and manage bookings anytime."
+              ? "We have automatically created your Venuza Customer Account so you can track your enquiry, review official quotations, schedule site visits, and manage bookings anytime."
               : "An account with this email was already registered. As requested, your password has been securely updated to your phone number for convenient access."
           }
         </p>
@@ -214,7 +214,7 @@ export async function sendEnquiryConfirmationEmail(params: SendEnquiryEmailParam
     </div>
 
     <div class="footer">
-      <p style="margin: 0 0 6px 0;">© ${new Date().getFullYear()} Celibrate. All rights reserved.</p>
+      <p style="margin: 0 0 6px 0;">© ${new Date().getFullYear()} Venuza. All rights reserved.</p>
       <p style="margin: 0;">Find the perfect venue for Weddings, Birthdays, Receptions & Corporate Events.</p>
     </div>
   </div>
@@ -241,7 +241,7 @@ Services: ${services.join(", ")}
 ${message ? `Notes: ${message}\n` : ""}
 
 ========================================
-YOUR CELIBRATE LOGIN CREDENTIALS:
+YOUR VENUZA LOGIN CREDENTIALS:
 ========================================
 ${
   isNewAccount
@@ -262,7 +262,7 @@ Instructions:
 For support, call +91 98765 43210 or reply to this email.
 
 Best regards,
-Celibrate Team
+Venuza Team
   `.trim();
 
   try {
@@ -284,7 +284,7 @@ Celibrate Team
       // Print detailed notification preview so developers can see credentials & instructions.
       console.log(`
 =================================================================================
-📧 [CELIBRATE EMAIL SERVICE - SIMULATED PREVIEW]
+📧 [VENUZA EMAIL SERVICE - SIMULATED PREVIEW]
 ---------------------------------------------------------------------------------
 To: ${customerEmail}
 Subject: ${subject}

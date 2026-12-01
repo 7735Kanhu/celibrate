@@ -20,7 +20,7 @@ export default async function Home() {
     const [categoriesRaw, popularVenuesRaw, citiesRaw, allCities] = await Promise.all([
       EventCategory.find().limit(8).lean(),
       Venue.find({ isFeatured: true }).limit(6).lean(),
-      City.find({ isPopular: true }).sort({ venueCount: -1 }).limit(6).lean(),
+      City.find().sort({ isPopular: -1, venueCount: -1 }).limit(6).lean(),
       City.find().lean(),
     ]);
 
@@ -123,18 +123,20 @@ export default async function Home() {
               <Link 
                 key={category.id} 
                 href={`/venues?eventType=${category.slug}`}
-                className="group relative overflow-hidden rounded-2xl aspect-square md:aspect-[4/5] shadow-card hover:shadow-card-hover transition-all duration-300"
+                className="group relative overflow-hidden rounded-2xl aspect-[4/5] bg-gray-100 shadow-card hover:shadow-card-hover transition-all duration-300"
               >
                 <Image 
-                  src={category.image}
+                  src={category.image || `/images/categories/${category.slug}.jpg`}
                   alt={category.name}
                   fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-110"
+                  sizes="(max-width: 768px) 50vw, 25vw"
+                  quality={90}
+                  className="object-cover object-center transition-transform duration-700 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-                <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6 text-white">
-                  <h3 className="text-xl md:text-2xl font-bold mb-1">{category.name}</h3>
-                  <p className="text-sm text-gray-200 opacity-0 group-hover:opacity-100 transition-opacity duration-300 line-clamp-2 md:line-clamp-none">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5 md:p-6 text-white">
+                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold mb-1">{category.name}</h3>
+                  <p className="text-xs sm:text-sm text-gray-200 opacity-0 group-hover:opacity-100 transition-opacity duration-300 line-clamp-2 md:line-clamp-none">
                     {category.description}
                   </p>
                 </div>
@@ -169,7 +171,14 @@ export default async function Home() {
       <section className="py-24 bg-white relative overflow-hidden">
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">How Celibrate Works</h2>
+            <div className="inline-block mb-6 rounded-3xl overflow-hidden border border-amber-200/80 shadow-card bg-[#FDF9F0] max-w-xs sm:max-w-sm mx-auto">
+              <img
+                src="/images/venuza-logo-full.jpg"
+                alt="Venuza — Discover. Celebrate. Cherish."
+                className="w-full h-auto object-contain"
+              />
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">How Venuza Works</h2>
             <p className="text-gray-600 text-lg">We make venue booking simple. No online payments, just personalized assistance.</p>
           </div>
 
@@ -217,15 +226,17 @@ export default async function Home() {
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
             {cities.map((city) => (
-              <Link key={city.id} href={`/cities/${city.slug}`} className="group block">
-                <div className="relative aspect-square rounded-full overflow-hidden mb-4 border-4 border-white shadow-soft mx-auto w-32 md:w-full max-w-[200px]">
+              <Link key={city.id} href={`/venues?city=${city.slug}`} className="group block">
+                <div className="relative aspect-square rounded-full overflow-hidden mb-4 border-4 border-white ring-1 ring-gray-200/70 group-hover:ring-brand-300 shadow-soft bg-gray-100 mx-auto w-32 sm:w-36 md:w-full max-w-[190px] transition-all duration-300">
                   <Image 
-                    src={city.image}
+                    src={city.image || `/images/cities/${city.slug}.jpg`}
                     alt={city.name}
                     fill
-                    className="object-cover group-hover:scale-110 transition-transform duration-500"
+                    sizes="(max-width: 768px) 144px, 190px"
+                    quality={90}
+                    className="object-cover object-center group-hover:scale-110 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-300"></div>
+                  <div className="absolute inset-0 bg-black/15 group-hover:bg-black/0 transition-colors duration-300"></div>
                 </div>
                 <div className="text-center">
                   <h3 className="font-bold text-gray-900 text-lg group-hover:text-brand-500 transition-colors">{city.name}</h3>
@@ -254,7 +265,7 @@ export default async function Home() {
         <div className="container mx-auto px-4 relative z-10 text-center">
           <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">Planning Something Special?</h2>
           <p className="text-brand-100 text-lg md:text-xl max-w-2xl mx-auto mb-10">
-            Let Celibrate help you find the perfect venue for your celebration. Our experts are ready to assist you.
+            Let Venuza help you find the perfect venue for your celebration. Our experts are ready to assist you.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/venues" className="w-full sm:w-auto px-8 py-4 bg-white text-brand-600 font-bold rounded-xl shadow-lg hover:bg-brand-50 hover:scale-105 transition-all text-lg">

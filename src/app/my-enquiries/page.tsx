@@ -8,7 +8,7 @@ import { MapPin, Calendar, Users, ChevronRight, FileText, CheckCircle } from "lu
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "My Enquiries | Celibrate",
+  title: "My Enquiries | Venuza",
 };
 
 export default async function MyEnquiriesPage() {

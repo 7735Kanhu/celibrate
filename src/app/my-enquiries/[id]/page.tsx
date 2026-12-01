@@ -8,7 +8,7 @@ import { ChevronLeft, Calendar, Users, MapPin, IndianRupee, MessageSquare, Phone
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Enquiry Details | Celibrate",
+  title: "Enquiry Details | Venuza",
 };
 
 export default async function EnquiryDetailPage(props: { params: Promise<{ id: string }> }) {
@@ -255,13 +255,13 @@ export default async function EnquiryDetailPage(props: { params: Promise<{ id: s
 
             <div className="bg-brand-50 rounded-2xl border border-brand-100 p-6">
               <h3 className="font-bold text-brand-900 mb-2">Need Assistance?</h3>
-              <p className="text-sm text-brand-800 mb-4">Your dedicated Celibrate event coordinator is here to help.</p>
+              <p className="text-sm text-brand-800 mb-4">Your dedicated Venuza event coordinator is here to help.</p>
               <div className="space-y-3">
                 <a href="tel:+919876543210" className="flex items-center gap-2 text-sm font-semibold text-brand-700 bg-white p-2 rounded-lg border border-brand-200">
                   <Phone className="w-4 h-4 text-brand-500"/> +91 98765 43210
                 </a>
-                <a href="mailto:support@celibrate.com" className="flex items-center gap-2 text-sm font-semibold text-brand-700 bg-white p-2 rounded-lg border border-brand-200">
-                  <Mail className="w-4 h-4 text-brand-500"/> support@celibrate.com
+                <a href="mailto:support@venuza.com" className="flex items-center gap-2 text-sm font-semibold text-brand-700 bg-white p-2 rounded-lg border border-brand-200">
+                  <Mail className="w-4 h-4 text-brand-500"/> support@venuza.com
                 </a>
               </div>
             </div>

@@ -95,7 +95,7 @@ export default function OwnerReviewsPage() {
         </div>
 
         <div className="flex-1 text-xs text-slate-500">
-          <p className="font-semibold text-slate-700">Celibrate Verified Experience</p>
+          <p className="font-semibold text-slate-700">Venuza Verified Experience</p>
           <p className="mt-1">
             Customers who complete their wedding or celebration booking are invited to leave a review of your hospitality, catering, and decor arrangements.
           </p>

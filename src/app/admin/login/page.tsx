@@ -53,11 +53,11 @@ export default function AdminLoginPage() {
 
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-pink-500 text-white shadow-lg shadow-brand-500/20 mb-4 ring-8 ring-slate-900">
-            <Shield className="w-7 h-7" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 shadow-lg shadow-brand-500/20 mb-4 ring-4 ring-slate-900/70 p-2">
+            <img src="/images/venuza-icon.png" alt="Venuza" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            CELIBRATE <span className="text-brand-400 font-normal text-lg sm:text-xl">ADMIN</span>
+            VENUZA <span className="text-brand-400 font-normal text-lg sm:text-xl">ADMIN</span>
           </h1>
           <p className="text-slate-400 text-xs sm:text-sm mt-1">
             Platform Management & System Control Portal
@@ -82,7 +82,7 @@ export default function AdminLoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@celibrate.com"
+                  placeholder="admin@venuza.com"
                   className="w-full pl-10 pr-4 py-2.5 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white text-sm placeholder:text-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                 />
               </div>
@@ -117,7 +117,7 @@ export default function AdminLoginPage() {
 
         <div className="text-center mt-6">
           <Link href="/" className="text-xs text-slate-500 hover:text-slate-400 transition-colors">
-            ← Return to Celibrate Public Website
+            ← Return to Venuza Public Website
           </Link>
         </div>
       </div>

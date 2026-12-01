@@ -4,8 +4,8 @@ import Link from "next/link";
 import { CheckCircle2, Heart, Search, Users } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "About Us | Celibrate",
-  description: "Learn about Celibrate, India's premier event venue discovery platform.",
+  title: "About Us | Venuza",
+  description: "Learn about Venuza, India's premier event venue discovery platform.",
 };
 
 export default function AboutPage() {
@@ -15,11 +15,18 @@ export default function AboutPage() {
       {/* Hero Section */}
       <section className="relative py-24 bg-brand-50 overflow-hidden">
         <div className="container mx-auto px-4 relative z-10 text-center max-w-3xl">
+          <div className="inline-block mb-8 rounded-3xl overflow-hidden border border-amber-200 shadow-card bg-[#FDF9F0] max-w-sm mx-auto">
+            <img
+              src="/images/venuza-logo-full.jpg"
+              alt="Venuza — Discover. Celebrate. Cherish."
+              className="w-full h-auto object-contain"
+            />
+          </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
             Find the Perfect Place for <span className="text-brand-500">Every Celebration</span>
           </h1>
           <p className="text-lg md:text-xl text-gray-600">
-            Celibrate helps people discover beautiful venues and event services for weddings, birthdays, corporate events and celebrations across India.
+            Venuza helps people discover beautiful venues and event services for weddings, birthdays, anniversaries, corporate events and celebrations across India.
           </p>
         </div>
       </section>
@@ -31,7 +38,7 @@ export default function AboutPage() {
             <div>
               <h2 className="text-3xl font-bold text-gray-900 mb-6">Our Enquiry-Based Model</h2>
               <p className="text-gray-600 text-lg mb-6 leading-relaxed">
-                Unlike confusing booking platforms, Celibrate operates on a personalized enquiry model. We believe that booking a venue for a milestone event requires human touch, negotiation, and careful planning.
+                Unlike confusing booking platforms, Venuza operates on a personalized enquiry model. We believe that booking a venue for a milestone event requires human touch, negotiation, and careful planning.
               </p>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
@@ -67,7 +74,7 @@ export default function AboutPage() {
             <div className="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl">
               <Image 
                 src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1000" 
-                alt="Celibrate Wedding Coordination" 
+                alt="Venuza Wedding Coordination" 
                 fill 
                 className="object-cover"
               />

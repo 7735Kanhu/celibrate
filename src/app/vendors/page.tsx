@@ -8,7 +8,7 @@ import Link from "next/link";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Search Vendors | Celibrate",
+  title: "Search Vendors | Venuza",
   description: "Find and compare the best event vendors including photographers, caterers, and decorators.",
 };
 

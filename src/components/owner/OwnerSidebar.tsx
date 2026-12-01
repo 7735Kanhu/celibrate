@@ -22,6 +22,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import VenuzaLogo from "@/components/ui/VenuzaLogo";
 
 interface OwnerSidebarProps {
   isOpen: boolean;
@@ -86,10 +87,10 @@ export default function OwnerSidebar({
         )}
       >
         {/* Header */}
-        <div className="h-16 px-6 border-b border-gray-100 flex items-center justify-between">
-          <Link href="/owner/dashboard" className="flex items-center gap-2" onClick={onClose}>
-            <span className="text-xl font-black text-brand-500 tracking-tight">CELIBRATE</span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 border border-brand-200 uppercase tracking-wide">
+        <div className="h-16 px-4 border-b border-gray-100 flex items-center justify-between">
+          <Link href="/owner/dashboard" className="flex items-center gap-1.5" onClick={onClose}>
+            <VenuzaLogo variant="compact" />
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 border border-brand-200 uppercase tracking-wide whitespace-nowrap">
               Owner ERP
             </span>
           </Link>

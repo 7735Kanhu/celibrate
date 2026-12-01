@@ -30,7 +30,7 @@ export default function AdminCategoriesPage() {
       <div>
         <h1 className="text-2xl font-black text-gray-900 tracking-tight">Event Categories Management</h1>
         <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-          Standard celebration categories configured across Celibrate venue discovery filters.
+          Standard celebration categories configured across Venuza venue discovery filters.
         </p>
       </div>
 

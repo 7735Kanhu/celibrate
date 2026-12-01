@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Facebook, Instagram, Youtube, MapPin, Phone, Mail } from "lucide-react";
+import VenuzaLogo from "@/components/ui/VenuzaLogo";
 
 export default function Footer() {
   return (
@@ -9,10 +10,17 @@ export default function Footer() {
           
           <div className="lg:col-span-2">
             <Link href="/" className="inline-block mb-4">
-              <span className="text-2xl font-bold text-brand-500 tracking-tight">CELIBRATE</span>
+              <VenuzaLogo showTagline />
             </Link>
+            <div className="mb-5 max-w-[260px] rounded-2xl overflow-hidden border border-amber-200/70 shadow-sm bg-[#FDF9F0]">
+              <img
+                src="/images/venuza-logo-full.jpg"
+                alt="Venuza — Discover. Celebrate. Cherish."
+                className="w-full h-auto object-contain"
+              />
+            </div>
             <p className="text-gray-600 mb-6 max-w-sm">
-              Find the Perfect Place for Every Celebration. Discover beautiful venues for weddings, birthdays, corporate events and every special moment across India.
+              Discover. Celebrate. Cherish. Find beautiful venues for weddings, birthdays, anniversaries, corporate events and every special moment across India.
             </p>
             <div className="flex flex-col gap-3 text-sm text-gray-600">
               <div className="flex items-start gap-3">
@@ -25,7 +33,7 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-3">
                 <Mail className="w-5 h-5 text-brand-500 shrink-0" />
-                <span>hello@celibrate.com</span>
+                <span>hello@venuza.com</span>
               </div>
             </div>
           </div>
@@ -34,8 +42,8 @@ export default function Footer() {
             <h3 className="font-semibold text-gray-900 text-lg mb-5 relative inline-block after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-1/2 after:h-0.5 after:bg-brand-500">Explore</h3>
             <ul className="flex flex-col gap-3 text-gray-600">
               <li><Link href="/venues" className="hover:text-brand-500 transition-colors">All Venues</Link></li>
-              <li><Link href="/categories/wedding" className="hover:text-brand-500 transition-colors">Wedding Venues</Link></li>
-              <li><Link href="/categories/birthday" className="hover:text-brand-500 transition-colors">Birthday Venues</Link></li>
+              <li><Link href="/venues?eventType=wedding" className="hover:text-brand-500 transition-colors">Wedding Venues</Link></li>
+              <li><Link href="/venues?eventType=birthday" className="hover:text-brand-500 transition-colors">Birthday Venues</Link></li>
               <li><Link href="/venues?venueType=Hotel" className="hover:text-brand-500 transition-colors">Luxury Hotels</Link></li>
               <li><Link href="/venues?venueType=Kalyan+Mandap" className="hover:text-brand-500 transition-colors">Kalyan Mandaps</Link></li>
             </ul>
@@ -44,11 +52,11 @@ export default function Footer() {
           <div>
             <h3 className="font-semibold text-gray-900 text-lg mb-5 relative inline-block after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-1/2 after:h-0.5 after:bg-brand-500">Popular Cities</h3>
             <ul className="flex flex-col gap-3 text-gray-600">
-              <li><Link href="/cities/bhubaneswar" className="hover:text-brand-500 transition-colors">Bhubaneswar</Link></li>
-              <li><Link href="/cities/cuttack" className="hover:text-brand-500 transition-colors">Cuttack</Link></li>
-              <li><Link href="/cities/puri" className="hover:text-brand-500 transition-colors">Puri</Link></li>
-              <li><Link href="/cities/kolkata" className="hover:text-brand-500 transition-colors">Kolkata</Link></li>
-              <li><Link href="/cities/hyderabad" className="hover:text-brand-500 transition-colors">Hyderabad</Link></li>
+              <li><Link href="/venues?city=bhubaneswar" className="hover:text-brand-500 transition-colors">Bhubaneswar</Link></li>
+              <li><Link href="/venues?city=cuttack" className="hover:text-brand-500 transition-colors">Cuttack</Link></li>
+              <li><Link href="/venues?city=puri" className="hover:text-brand-500 transition-colors">Puri</Link></li>
+              <li><Link href="/venues?city=rourkela" className="hover:text-brand-500 transition-colors">Rourkela</Link></li>
+              <li><Link href="/venues?city=kolkata" className="hover:text-brand-500 transition-colors">Kolkata</Link></li>
             </ul>
           </div>
 
@@ -67,7 +75,7 @@ export default function Footer() {
 
         <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-gray-200">
           <p className="text-gray-500 text-sm mb-4 md:mb-0">
-            © {new Date().getFullYear()} Celibrate. All rights reserved.
+            © {new Date().getFullYear()} Venuza. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
             <a href="#" className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:text-brand-500 hover:border-brand-500 transition-all">

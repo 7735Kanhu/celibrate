@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CheckCircle2, FileText, ArrowRight, Lock, Mail, KeyRound, Sparkles, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Enquiry Submitted | Celibrate",
+  title: "Enquiry Submitted | Venuza",
 };
 
 export default async function EnquirySuccessPage(props: {
@@ -29,7 +29,7 @@ export default async function EnquirySuccessPage(props: {
           </h1>
           
           <p className="text-gray-600 text-sm sm:text-base mb-6 max-w-lg mx-auto">
-            Thank you for choosing Celibrate. The venue coordinator has received your request and will contact you shortly.
+            Thank you for choosing Venuza. The venue coordinator has received your request and will contact you shortly.
           </p>
           
           {/* Enquiry ID Badge */}

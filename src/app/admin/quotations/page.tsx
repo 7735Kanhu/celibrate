@@ -54,7 +54,7 @@ function AdminQuotationsContent() {
     tax: 0,
     validUntil: "",
     terms: "1. 25% Advance payment required to confirm booking.\n2. Music allowed until 10:00 PM per city guidelines.\n3. Outside decor allowed with prior approval.",
-    notes: "We look forward to hosting your dream celebration with Celibrate!",
+    notes: "We look forward to hosting your dream celebration with Venuza!",
   });
 
   const [items, setItems] = useState<any[]>([
@@ -176,7 +176,7 @@ function AdminQuotationsContent() {
     const cleanPhone = q.customerPhone ? q.customerPhone.replace(/[^0-9]/g, "") : "";
     const phoneParam = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
     const text = encodeURIComponent(
-      `Hello ${q.customerName}, here is your official Celibrate quotation (${q.quotationNumber}) for ${q.venue?.name}.\nEvent: ${q.eventType} on ${new Date(q.eventDate).toLocaleDateString()}\nTotal Amount: ₹${q.total?.toLocaleString("en-IN")}\n\nPlease review and let us know if you have any questions or are ready to confirm!`
+      `Hello ${q.customerName}, here is your official Venuza quotation (${q.quotationNumber}) for ${q.venue?.name}.\nEvent: ${q.eventType} on ${new Date(q.eventDate).toLocaleDateString()}\nTotal Amount: ₹${q.total?.toLocaleString("en-IN")}\n\nPlease review and let us know if you have any questions or are ready to confirm!`
     );
     return phoneParam ? `https://wa.me/${phoneParam}?text=${text}` : `https://wa.me/?text=${text}`;
   };
@@ -565,9 +565,12 @@ function AdminQuotationsContent() {
               {/* Header Branding */}
               <div className="flex items-start justify-between border-b border-gray-100 pb-5">
                 <div>
-                  <div className="text-2xl font-black text-brand-500 tracking-tight">CELIBRATE</div>
-                  <p className="text-[10px] text-gray-500">Official Venue Discovery & Coordination</p>
-                  <p className="text-[10px] text-gray-400">support@celibrate.in | +91 98765 43210</p>
+                  <div className="flex items-center gap-2">
+                    <img src="/images/venuza-icon.png" alt="Venuza" className="w-8 h-8 object-contain" />
+                    <div className="text-2xl font-black text-[#58123F] tracking-tight">VENUZA</div>
+                  </div>
+                  <p className="text-[10px] text-gray-500 mt-0.5">Discover. Celebrate. Cherish.</p>
+                  <p className="text-[10px] text-gray-400">support@venuza.in | +91 98765 43210</p>
                 </div>
                 <div className="text-right">
                   <div className="text-sm font-bold text-gray-900">{selectedQuotation.venue?.name}</div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Heart, User, Search, Shield, Building2, MessageSquareText } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
+import VenuzaLogo from "@/components/ui/VenuzaLogo";
 
 export default async function Header() {
   const user = await getCurrentUser();
@@ -17,7 +18,7 @@ export default async function Header() {
       <div className="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
-          <span className="text-2xl font-bold text-brand-500 tracking-tight">CELIBRATE</span>
+          <VenuzaLogo />
         </Link>
 
         {/* Desktop Navigation */}

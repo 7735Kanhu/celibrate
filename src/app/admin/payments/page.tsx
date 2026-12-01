@@ -48,7 +48,7 @@ export default function AdminPaymentsPage() {
 
   const getWhatsAppReceiptLink = (p: any) => {
     const text = encodeURIComponent(
-      `Hello ${p.booking?.customerName}, here is your official Celibrate payment receipt (${p.receiptNumber}) for booking ${p.booking?.bookingNumber} at ${p.venue?.name}. Amount Paid: ₹${p.amount.toLocaleString("en-IN")}. Current Balance: ₹${p.booking?.balanceAmount?.toLocaleString("en-IN")}.`
+      `Hello ${p.booking?.customerName}, here is your official Venuza payment receipt (${p.receiptNumber}) for booking ${p.booking?.bookingNumber} at ${p.venue?.name}. Amount Paid: ₹${p.amount.toLocaleString("en-IN")}. Current Balance: ₹${p.booking?.balanceAmount?.toLocaleString("en-IN")}.`
     );
     return `https://wa.me/?text=${text}`;
   };
@@ -185,8 +185,11 @@ export default function AdminPaymentsPage() {
             {/* Receipt Body */}
             <div className="bg-white p-6 border border-gray-200 rounded-2xl space-y-5 text-xs text-gray-800 shadow-2xs">
               <div className="text-center border-b border-gray-100 pb-4">
-                <div className="text-xl font-black text-brand-500 tracking-tight">CELIBRATE</div>
-                <p className="text-[10px] text-gray-400">Payment Acknowledgement & Booking Receipt</p>
+                <div className="inline-flex items-center justify-center gap-2">
+                  <img src="/images/venuza-icon.png" alt="Venuza" className="w-7 h-7 object-contain" />
+                  <div className="text-xl font-black text-[#58123F] tracking-tight">VENUZA</div>
+                </div>
+                <p className="text-[10px] text-gray-400 mt-0.5">Payment Acknowledgement & Booking Receipt</p>
                 <div className="text-sm font-mono font-bold text-gray-900 mt-2">
                   Receipt: {selectedReceipt.receiptNumber}
                 </div>
@@ -234,7 +237,7 @@ export default function AdminPaymentsPage() {
               )}
 
               <div className="text-[10px] text-center text-gray-400 pt-3">
-                This is a computer-generated confirmation receipt issued by Celibrate.
+                This is a computer-generated confirmation receipt issued by Venuza.
               </div>
             </div>
           </div>

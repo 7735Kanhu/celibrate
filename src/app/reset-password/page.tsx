@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import VenuzaLogo from "@/components/ui/VenuzaLogo";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -37,13 +38,13 @@ export default function ResetPasswordPage() {
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link href="/" className="inline-block">
-          <span className="text-3xl font-extrabold text-brand-500 tracking-tight">CELIBRATE</span>
+          <VenuzaLogo variant="auth" showTagline />
         </Link>
         <h2 className="mt-4 text-2xl font-bold tracking-tight text-gray-900">
           Create New Password
         </h2>
         <p className="mt-2 text-sm text-gray-600">
-          Enter a new secure password for your Celibrate account.
+          Enter a new secure password for your Venuza account.
         </p>
       </div>
 

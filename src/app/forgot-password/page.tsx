@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Mail, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import VenuzaLogo from "@/components/ui/VenuzaLogo";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -26,7 +27,7 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link href="/" className="inline-block">
-          <span className="text-3xl font-extrabold text-brand-500 tracking-tight">CELIBRATE</span>
+          <VenuzaLogo variant="auth" showTagline />
         </Link>
         <h2 className="mt-4 text-2xl font-bold tracking-tight text-gray-900">
           Reset your password

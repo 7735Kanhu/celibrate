@@ -4,7 +4,7 @@ import { MessageCircle } from "lucide-react";
 
 export default function FloatingWhatsApp() {
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919876543210";
-  const message = encodeURIComponent("Hi Celibrate, I need help finding a venue for my event.");
+  const message = encodeURIComponent("Hi Venuza, I need help finding a venue for my event.");
   const url = `https://wa.me/${whatsappNumber}?text=${message}`;
 
   return (

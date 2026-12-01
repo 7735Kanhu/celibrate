@@ -9,7 +9,7 @@ import { formatDate } from "@/lib/utils";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Blog & Event Planning Tips | Celibrate",
+  title: "Blog & Event Planning Tips | Venuza",
 };
 
 export default async function BlogPage() {
@@ -37,7 +37,7 @@ export default async function BlogPage() {
       <div className="container mx-auto px-4 max-w-6xl">
         
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Celibrate Event Guide</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Venuza Event Guide</h1>
           <p className="text-lg text-gray-600">
             Expert advice, planning checklists, and inspiration for your weddings, birthdays, and celebrations.
           </p>

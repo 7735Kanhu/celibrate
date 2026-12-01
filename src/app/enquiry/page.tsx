@@ -6,7 +6,7 @@ import EnquiryForm from "@/components/enquiry/EnquiryForm";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Send Enquiry | Celibrate",
+  title: "Send Enquiry | Venuza",
   description: "Send your event details and let us find the perfect venue.",
 };
 

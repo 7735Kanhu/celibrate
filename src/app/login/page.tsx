@@ -4,6 +4,7 @@ import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Mail, Lock, AlertCircle, ArrowRight, Shield, Check } from "lucide-react";
+import VenuzaLogo from "@/components/ui/VenuzaLogo";
 
 function LoginContent() {
   const router = useRouter();
@@ -55,7 +56,7 @@ function LoginContent() {
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="text-center">
           <Link href="/" className="inline-block">
-            <span className="text-3xl font-extrabold text-brand-500 tracking-tight">CELIBRATE</span>
+            <VenuzaLogo variant="auth" showTagline />
           </Link>
           <h2 className="mt-4 text-2xl font-bold tracking-tight text-gray-900">
             Sign in to your account

@@ -191,7 +191,7 @@ export default function AdminCustomersPage() {
                           </a>
                           <a
                             href={`https://wa.me/${c.phone.replace(/[^0-9]/g, "").startsWith("91") ? c.phone.replace(/[^0-9]/g, "") : `91${c.phone.replace(/[^0-9]/g, "")}`}?text=${encodeURIComponent(
-                              `Hello ${c.name}, this is Celibrate reaching out regarding your venue enquiries and bookings.`
+                              `Hello ${c.name}, this is Venuza reaching out regarding your venue enquiries and bookings.`
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"

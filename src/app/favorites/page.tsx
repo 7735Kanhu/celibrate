@@ -7,7 +7,7 @@ import { Heart, Search } from "lucide-react";
 import VenueCard from "@/components/ui/VenueCard";
 
 export const metadata: Metadata = {
-  title: "My Favorites | Celibrate",
+  title: "My Favorites | Venuza",
 };
 
 export default async function FavoritesPage() {

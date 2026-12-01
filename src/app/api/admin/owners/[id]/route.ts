@@ -82,7 +82,7 @@ export async function PATCH(
         userId,
         role: "VENUE_OWNER",
         title: "Account Approved!",
-        message: "Congratulations! Your Celibrate venue owner account has been verified and approved. You can now publish and manage your venues.",
+        message: "Congratulations! Your Venuza venue owner account has been verified and approved. You can now publish and manage your venues.",
         link: "/owner/dashboard",
       });
     }

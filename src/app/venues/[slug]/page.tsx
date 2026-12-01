@@ -25,11 +25,11 @@ export async function generateMetadata(
     const cityName = city?.name || (venue as any).cityName || (venue as any).cityId;
 
     return {
-      title: `${(venue as any).name}, ${cityName} | Celibrate`,
+      title: `${(venue as any).name}, ${cityName} | Venuza`,
       description: `Explore ${(venue as any).name} in ${cityName} for weddings, receptions, and events. View photos, capacity, amenities and send an enquiry.`,
     };
   } catch {
-    return { title: "Venue Details | Celibrate" };
+    return { title: "Venue Details | Venuza" };
   }
 }
 
@@ -376,7 +376,7 @@ export default async function VenueDetailPage(props: { params: Promise<{ slug: s
               </div>
 
               <div className="bg-brand-50 p-4 rounded-xl">
-                <h4 className="font-semibold text-brand-900 text-sm mb-2">Why enquire through Celibrate?</h4>
+                <h4 className="font-semibold text-brand-900 text-sm mb-2">Why enquire through Venuza?</h4>
                 <ul className="text-sm text-brand-800 space-y-2">
                   <li className="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" /> Lowest price guarantee</li>
                   <li className="flex items-start gap-2"><CheckCircle className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" /> Dedicated event coordinator</li>
