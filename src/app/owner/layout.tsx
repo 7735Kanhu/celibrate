@@ -15,22 +15,28 @@ export default async function OwnerLayout({
     return <>{children}</>;
   }
 
-  await connectMongo();
-
-  const ownerIds = [user.id, user._id].filter(Boolean);
-  const where: any = { isArchived: { $ne: true } };
-  if (user.role !== "ADMIN") {
-    where.ownerId = { $in: ownerIds };
-  }
-
-  const rawVenues = await Venue.find(where).sort({ createdAt: -1 }).lean();
-
-  const venues = rawVenues.map((v: any) => ({
-    id: v._id,
+  // Reuse venues already loaded in getCurrentUser for VENUE_OWNER; only query all if ADMIN
+  let venues = (user.venues || []).map((v: any) => ({
+    id: String(v.id),
     name: v.name,
     slug: v.slug,
     status: v.status,
   }));
+
+  if (user.role === "ADMIN") {
+    await connectMongo();
+    const rawVenues = await Venue.find({ isArchived: { $ne: true } })
+      .select("_id name slug status")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    venues = rawVenues.map((v: any) => ({
+      id: String(v._id),
+      name: v.name,
+      slug: v.slug,
+      status: v.status,
+    }));
+  }
 
   return (
     <OwnerLayoutClient

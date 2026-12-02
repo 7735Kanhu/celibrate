@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { connectMongo } from "@/lib/mongodb";
-import { Venue, City } from "@/models";
+import { getCachedCities } from "@/lib/data-cache";
+import { Venue } from "@/models";
 
 export async function GET(request: Request) {
   try {
-    await connectMongo();
-
     const { searchParams } = new URL(request.url);
 
     const cityParam = searchParams.get("city");
@@ -55,8 +54,7 @@ export async function GET(request: Request) {
       query["amenities.name"] = { $in: amenities };
     }
 
-    // Handle city/area
-    const cities = await City.find().lean();
+    const [, cities] = await Promise.all([connectMongo(), getCachedCities()]);
     const cityMap: Record<string, any> = {};
     cities.forEach((c: any) => {
       cityMap[c._id] = c;
@@ -85,7 +83,12 @@ export async function GET(request: Request) {
     else if (sort === "newest") sortOption = { createdAt: -1 };
 
     const [rawVenues, total] = await Promise.all([
-      Venue.find(query).sort(sortOption).skip(skip).limit(limit).lean(),
+      Venue.find(query)
+        .select("_id name slug venueType type maxCapacity capacity rentPerDay startingPrice pricePerPlateVeg pricePerPlateNonVeg rating reviewCount cityId cityName areaId address coverImage images isFeatured isVerified")
+        .sort(sortOption)
+        .skip(skip)
+        .limit(limit)
+        .lean(),
       Venue.countDocuments(query),
     ]);
 

@@ -1,10 +1,9 @@
 import { Metadata } from "next";
-import { connectMongo } from "@/lib/mongodb";
-import { EventCategory } from "@/models";
+import { getCachedCategories } from "@/lib/data-cache";
 import Link from "next/link";
 import Image from "next/image";
 
-export const revalidate = 60;
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: "Event Categories | Venuza",
@@ -12,17 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesPage() {
-  let categories: any[] = [];
-  try {
-    await connectMongo();
-    const rawCategories = await EventCategory.find().sort({ name: 1 }).lean();
-    categories = rawCategories.map((category: any) => ({
-      ...category,
-      id: String(category._id),
-    }));
-  } catch (err) {
-    console.warn("CategoriesPage fetch fallback:", err);
-  }
+  const categories = await getCachedCategories();
 
   return (
     <div className="bg-gray-50 min-h-screen py-16">

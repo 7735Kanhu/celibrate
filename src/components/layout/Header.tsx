@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Heart, User, Search, Shield, Building2, MessageSquareText } from "lucide-react";
-import { getCurrentUser } from "@/lib/auth";
+import { getHeaderUser } from "@/lib/auth";
 import VenuzaLogo from "@/components/ui/VenuzaLogo";
 
 export default async function Header() {
-  const user = await getCurrentUser();
+  const user = await getHeaderUser();
 
   const getDashboardLink = () => {
     if (!user) return "/login";
@@ -33,7 +33,7 @@ export default async function Header() {
 
         {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-3">
-          <Link href="/search" className="p-2 text-gray-600 hover:text-brand-500 transition-colors rounded-full hover:bg-gray-50" title="Search venues">
+          <Link href="/venues" className="p-2 text-gray-600 hover:text-brand-500 transition-colors rounded-full hover:bg-gray-50" title="Search venues">
             <Search className="w-5 h-5" />
           </Link>
           <Link href="/favorites" className="p-2 text-gray-600 hover:text-brand-500 transition-colors rounded-full hover:bg-gray-50 flex items-center gap-1.5" title="Favorites">
@@ -87,7 +87,7 @@ export default async function Header() {
 
         {/* Mobile Actions */}
         <div className="flex md:hidden items-center gap-3">
-          <Link href="/search" className="p-2 text-gray-600">
+          <Link href="/venues" className="p-2 text-gray-600">
             <Search className="w-5 h-5" />
           </Link>
           {user ? (

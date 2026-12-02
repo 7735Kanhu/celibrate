@@ -45,8 +45,13 @@ export async function connectMongo(): Promise<typeof mongoose | null> {
   if (!cached.promise) {
     const opts: mongoose.ConnectOptions = {
       bufferCommands: false,
-      serverSelectionTimeoutMS: 8000,
-      autoIndex: true,
+      serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 5000,
+      socketTimeoutMS: 20000,
+      maxPoolSize: 15,
+      minPoolSize: 2,
+      maxIdleTimeMS: 60000,
+      autoIndex: process.env.NODE_ENV !== "production",
       dbName: "celibrate",
     };
 

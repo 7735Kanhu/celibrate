@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { connectMongo } from "@/lib/mongodb";
 import { Venue, City, User, Enquiry, Booking, Review, AuditLog } from "@/models";
 import { authenticateApi } from "@/lib/auth";
@@ -176,6 +177,9 @@ export async function PATCH(
       oldValue: JSON.stringify({ status: existing.status, isFeatured: existing.isFeatured }),
       newValue: JSON.stringify({ status, isFeatured, isVerified, ownerId, action }),
     });
+
+    revalidateTag("home");
+    revalidateTag("venues");
 
     return NextResponse.json({
       success: true,

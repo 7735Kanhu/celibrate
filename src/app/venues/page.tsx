@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { connectMongo } from "@/lib/mongodb";
-import { Venue, City } from "@/models";
+import { getCachedCities } from "@/lib/data-cache";
+import { Venue } from "@/models";
 import VenueFilters from "@/components/venues/VenueFilters";
 import VenueCard from "@/components/ui/VenueCard";
 import Link from "next/link";
@@ -18,7 +19,7 @@ export default async function VenuesPage(props: { searchParams: Promise<{ [key: 
   const limit = 12;
   const skip = (page - 1) * limit;
 
-  await connectMongo();
+  const [, cities] = await Promise.all([connectMongo(), getCachedCities()]);
 
   const query: any = { isArchived: { $ne: true } };
 
@@ -47,7 +48,6 @@ export default async function VenuesPage(props: { searchParams: Promise<{ [key: 
     }
   }
 
-  const cities = await City.find().lean();
   const cityMap: Record<string, any> = {};
   cities.forEach((c: any) => {
     cityMap[c._id] = c;
@@ -72,23 +72,35 @@ export default async function VenuesPage(props: { searchParams: Promise<{ [key: 
   else if (sort === "newest") sortOption = { createdAt: -1 };
 
   const [rawVenues, total] = await Promise.all([
-    Venue.find(query).sort(sortOption).skip(skip).limit(limit).lean(),
+    Venue.find(query)
+      .select("_id name slug venueType type maxCapacity capacity rentPerDay startingPrice pricePerPlateVeg rating reviewCount cityId cityName areaId address coverImage images isFeatured isVerified")
+      .sort(sortOption)
+      .skip(skip)
+      .limit(limit)
+      .lean(),
     Venue.countDocuments(query),
   ]);
 
   const venues = rawVenues.map((v: any) => {
-    const c = cityMap[v.cityId] || { name: v.cityId, id: v.cityId };
+    const c = cityMap[v.cityId] || { name: v.cityName || v.cityId, id: v.cityId };
     return {
-      ...v,
-      id: v._id,
-      type: v.venueType,
-      capacity: v.maxCapacity,
-      startingPrice: v.rentPerDay || 50000,
+      id: String(v._id),
+      name: v.name,
+      slug: v.slug,
+      type: v.venueType || v.type || "Banquet Hall",
+      capacity: v.maxCapacity || v.capacity || 500,
+      rating: v.rating ?? 4.5,
+      reviewCount: v.reviewCount ?? 0,
+      address: v.address || "",
+      isFeatured: Boolean(v.isFeatured),
+      isVerified: Boolean(v.isVerified),
+      startingPrice: v.rentPerDay || v.startingPrice || 50000,
+      cityName: c.name || v.cityId,
       city: { id: c._id || c.id || v.cityId, name: c.name || v.cityId },
-      images: (v.images || []).map((img: any) => ({
-        ...img,
-        id: img._id,
-        isPrimary: img.isCover,
+      images: (v.images || []).slice(0, 3).map((img: any) => ({
+        id: String(img._id || img.id || ""),
+        url: img.url,
+        isPrimary: Boolean(img.isCover || img.isPrimary),
       })),
     };
   });

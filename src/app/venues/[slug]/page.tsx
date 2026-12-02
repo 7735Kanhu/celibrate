@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin, Users, CheckCircle, Heart, Star, Phone, MessageCircle, Info, Wind, Car, Zap, Coffee, Music, Building, Accessibility } from "lucide-react";
 import { connectMongo } from "@/lib/mongodb";
+import { getCachedCities } from "@/lib/data-cache";
 import { Venue, City, Review } from "@/models";
 import { formatPrice } from "@/lib/utils";
 import VenueCard from "@/components/ui/VenueCard";
@@ -47,15 +48,20 @@ export default async function VenueDetailPage(props: { params: Promise<{ slug: s
 
     if (!venueRaw) notFound();
 
-    const [cityDoc, reviews, similar] = await Promise.all([
-      City.findOne({ $or: [{ _id: venueRaw.cityId }, { slug: venueRaw.cityId }] }).lean(),
+    const [cities, reviews, similar] = await Promise.all([
+      getCachedCities(),
       Review.find({ venueId: String(venueRaw._id), status: "APPROVED" }).sort({ createdAt: -1 }).limit(5).lean(),
       Venue.find({
         _id: { $ne: venueRaw._id },
         cityId: venueRaw.cityId,
-      }).limit(4).lean(),
+      })
+        .select("_id name slug venueType type maxCapacity capacity rentPerDay startingPrice pricePerPlateVeg rating reviewCount cityId cityName address coverImage images isFeatured isVerified")
+        .limit(4)
+        .lean(),
     ]);
-    city = cityDoc;
+    city = cities.find(
+      (c: any) => c._id === venueRaw.cityId || c.slug === venueRaw.cityId
+    ) || null;
     reviewsRaw = reviews;
     similarVenuesRaw = similar;
   } catch (err) {
@@ -141,7 +147,7 @@ export default async function VenueDetailPage(props: { params: Promise<{ slug: s
           <span>&gt;</span>
           <Link href="/venues" className="hover:text-brand-500">Venues</Link>
           <span>&gt;</span>
-          <Link href={`/cities/${venue.city.slug}`} className="hover:text-brand-500">{venue.city.name}</Link>
+          <Link href={`/venues?city=${venue.city.slug}`} className="hover:text-brand-500">{venue.city.name}</Link>
           <span>&gt;</span>
           <span className="text-gray-900 font-medium">{venue.name}</span>
         </div>

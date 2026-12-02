@@ -1,10 +1,9 @@
 import { Metadata } from "next";
-import { connectMongo } from "@/lib/mongodb";
-import { City } from "@/models";
+import { getCachedCities } from "@/lib/data-cache";
 import Link from "next/link";
 import Image from "next/image";
 
-export const revalidate = 60;
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: "Cities | Venuza",
@@ -12,17 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CitiesPage() {
-  let cities: any[] = [];
-  try {
-    await connectMongo();
-    const rawCities = await City.find().sort({ venueCount: -1 }).lean();
-    cities = rawCities.map((city: any) => ({
-      ...city,
-      id: String(city._id),
-    }));
-  } catch (err) {
-    console.warn("CitiesPage fetch fallback:", err);
-  }
+  const cities = await getCachedCities();
 
   return (
     <div className="bg-gray-50 min-h-screen py-16">

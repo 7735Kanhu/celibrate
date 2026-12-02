@@ -1,4 +1,5 @@
 import { cookies, headers } from "next/headers";
+import { cache } from "react";
 import jwt from "jsonwebtoken";
 import { connectMongo } from "./mongodb";
 import { User, Venue } from "@/models";
@@ -10,6 +11,7 @@ export interface JWTPayload {
   userId: string;
   email: string;
   role: "CUSTOMER" | "VENUE_OWNER" | "ADMIN" | string;
+  name?: string;
 }
 
 export function signToken(payload: JWTPayload): string {
@@ -24,7 +26,41 @@ export function verifyToken(token: string): JWTPayload | null {
   }
 }
 
-export async function getCurrentUser() {
+export const getHeaderUser = cache(async () => {
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("celibrate_token")?.value;
+    if (!token) return null;
+
+    const decoded = verifyToken(token);
+    if (!decoded || !decoded.userId) return null;
+
+    // Fast path: 0ms without DB round-trip when name is embedded in JWT
+    if (decoded.name && decoded.role) {
+      return {
+        id: decoded.userId,
+        email: decoded.email,
+        role: decoded.role,
+        name: decoded.name,
+      };
+    }
+
+    await connectMongo();
+    const user: any = await User.findByIdOrPrismaId(decoded.userId);
+    if (!user || !user.isActive) return null;
+
+    return {
+      id: (user.prismaId as string) || String(user._id),
+      email: user.email,
+      role: user.role,
+      name: user.name,
+    };
+  } catch {
+    return null;
+  }
+});
+
+export const getCurrentUser = cache(async () => {
   try {
     const cookieStore = await cookies();
     let token = cookieStore.get("celibrate_token")?.value;
@@ -53,17 +89,20 @@ export async function getCurrentUser() {
 
     const userId = (user.prismaId as string) || String(user._id);
 
-    // Fetch venues if owner
+    // Fetch venues if owner (projected to lightweight fields only)
     let venues: any[] = [];
     if (user.role === "VENUE_OWNER" || user.role === "ADMIN") {
       const ownerIds = [userId, user.prismaId, String(user._id)].filter(Boolean);
       const rawVenues = await Venue.find({
         ownerId: { $in: ownerIds as string[] },
         isArchived: { $ne: true },
-      }).lean();
+      })
+        .select("_id name slug status venueType cityId")
+        .sort({ createdAt: -1 })
+        .lean();
 
       venues = rawVenues.map((v: any) => ({
-        id: v._id,
+        id: String(v._id),
         name: v.name,
         slug: v.slug,
         status: v.status,
@@ -102,7 +141,7 @@ export async function getCurrentUser() {
   } catch {
     return null;
   }
-}
+});
 
 export async function requireAuth(allowedRoles?: string[]) {
   const user = await getCurrentUser();

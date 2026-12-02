@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import AppChrome from "@/components/layout/AppChrome";
+import NavigationProgress from "@/components/ui/NavigationProgress";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -28,7 +30,18 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable} font-sans min-h-screen flex flex-col bg-lightBg text-gray-900`}>
-        <AppChrome header={<Header />}>
+        <NavigationProgress />
+        <AppChrome
+          header={
+            <Suspense
+              fallback={
+                <header className="sticky top-0 z-50 w-full bg-white border-b border-gray-100 shadow-sm h-16 md:h-20" />
+              }
+            >
+              <Header />
+            </Suspense>
+          }
+        >
           {children}
         </AppChrome>
       </body>

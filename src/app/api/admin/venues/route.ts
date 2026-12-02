@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { connectMongo } from "@/lib/mongodb";
 import { Venue, City, User, Enquiry, Booking, Review, AuditLog } from "@/models";
 import { authenticateApi } from "@/lib/auth";
@@ -261,6 +262,9 @@ export async function POST(request: Request) {
       entityId: venueId,
       newValue: JSON.stringify({ name: venue.name, status: "APPROVED" }),
     });
+
+    revalidateTag("home");
+    revalidateTag("venues");
 
     return NextResponse.json({
       success: true,

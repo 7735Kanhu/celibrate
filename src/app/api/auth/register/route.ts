@@ -64,6 +64,7 @@ export async function POST(request: Request) {
       userId,
       email: user.email,
       role: user.role,
+      name: user.name,
     });
 
     const cookieStore = await cookies();
