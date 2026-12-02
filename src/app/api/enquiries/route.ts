@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { connectMongo } from "@/lib/mongodb";
-import { User, Venue, Enquiry, Notification, Quotation, Booking } from "@/models";
+import { User, Venue, Enquiry, Notification, Quotation, Booking, PlatformSetting } from "@/models";
 import { EnquirySchema } from "@/lib/validations";
 import { getCurrentUser } from "@/lib/auth";
 import bcrypt from "bcryptjs";
-import { sendEnquiryConfirmationEmail } from "@/lib/mail";
+import { sendEnquiryConfirmationEmail, sendAdminEnquiryNotificationEmail } from "@/lib/mail";
 import crypto from "crypto";
 
 export async function POST(request: Request) {
@@ -145,9 +145,24 @@ export async function POST(request: Request) {
       link: `/admin/enquiries?search=${enquiryNumber}`,
     });
 
-    // Send confirmation email
+    // Resolve Admin notification email from env or non-placeholder PlatformSetting
+    let adminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_USER;
+    if (!adminEmail) {
+      const setting = await PlatformSetting.findOne({
+        key: { $in: ["admin_notification_email", "contact_email"] },
+      }).lean();
+      if (
+        setting?.value &&
+        !setting.value.includes("celibrate.in") &&
+        !setting.value.includes(".demo")
+      ) {
+        adminEmail = setting.value;
+      }
+    }
+
+    // Send confirmation email to customer AND alert email to Admin in parallel
     try {
-      await sendEnquiryConfirmationEmail({
+      const emailPayload = {
         customerName,
         customerEmail: normalizedEmail,
         customerPhone,
@@ -160,10 +175,20 @@ export async function POST(request: Request) {
         budget: validatedData.budget || "Not Specified",
         services,
         message: validatedData.message || null,
-        isNewAccount,
-      });
+      };
+
+      await Promise.allSettled([
+        sendEnquiryConfirmationEmail({
+          ...emailPayload,
+          isNewAccount,
+        }),
+        sendAdminEnquiryNotificationEmail({
+          ...emailPayload,
+          adminEmail,
+        }),
+      ]);
     } catch (mailErr: any) {
-      console.warn("[Mail] Error sending confirmation email:", mailErr.message);
+      console.warn("[Mail] Error sending enquiry emails:", mailErr.message);
     }
 
     return NextResponse.json({
