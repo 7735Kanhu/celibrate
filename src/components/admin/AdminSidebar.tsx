@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import VenuzaLogo from "@/components/ui/VenuzaLogo";
+import { useAdminNotifications } from "./AdminNotificationsProvider";
 
 interface AdminSidebarProps {
   isOpen: boolean;
@@ -34,6 +35,7 @@ interface AdminSidebarProps {
 export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { unreadEnquiryCount } = useAdminNotifications();
 
   const handleLogout = async () => {
     try {
@@ -122,7 +124,15 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                     isActive ? "text-brand-600" : "text-gray-400 group-hover:text-gray-600"
                   )}
                 />
-                <span className="truncate">{link.name}</span>
+                <span className="truncate flex-1">{link.name}</span>
+                {link.href === "/admin/enquiries" && unreadEnquiryCount > 0 && (
+                  <span
+                    className="ml-auto px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-brand-500 text-white shadow-2xs animate-pulse"
+                    title={`${unreadEnquiryCount} unread inquiries`}
+                  >
+                    {unreadEnquiryCount > 99 ? "99+" : unreadEnquiryCount}
+                  </span>
+                )}
               </Link>
             );
           })}

@@ -5,6 +5,7 @@ import { EnquirySchema } from "@/lib/validations";
 import { getCurrentUser } from "@/lib/auth";
 import bcrypt from "bcryptjs";
 import { sendEnquiryConfirmationEmail, sendAdminEnquiryNotificationEmail } from "@/lib/mail";
+import { emitAdminInquiryNotification } from "@/lib/admin-events";
 import crypto from "crypto";
 
 export async function POST(request: Request) {
@@ -136,13 +137,43 @@ export async function POST(request: Request) {
       });
     }
 
-    // Notify Platform Admin
-    await Notification.create({
-      _id: crypto.randomUUID(),
+    // Notify Platform Admin (Persisted + Real-Time SSE Broadcast)
+    const adminNotifId = crypto.randomUUID();
+    const submittedAtIso = new Date().toISOString();
+    const eventDateIso = new Date(validatedData.eventDate).toISOString();
+    const adminNotifLink = `/admin/enquiries?highlight=${enquiryId}&search=${encodeURIComponent(enquiryNumber)}`;
+    const adminNotifTitle = "🔔 New Venue Inquiry Received!";
+    const adminNotifMessage = `${customerName} (${customerPhone}) inquired about ${venue.name} for ${validatedData.eventType}.`;
+    const adminNotifMeta = {
+      enquiryId,
+      enquiryNumber,
+      customerName,
+      customerPhone,
+      venueName: venue.name,
+      eventType: validatedData.eventType,
+      eventDate: eventDateIso,
+      submittedAt: submittedAtIso,
+    };
+
+    const createdAdminNotif = await Notification.create({
+      _id: adminNotifId,
       role: "ADMIN",
-      title: "New Customer Enquiry",
-      message: `Enquiry ${enquiryNumber} submitted for ${venue.name} by ${customerName}.`,
-      link: `/admin/enquiries?search=${enquiryNumber}`,
+      title: adminNotifTitle,
+      message: adminNotifMessage,
+      link: adminNotifLink,
+      meta: adminNotifMeta,
+    });
+
+    emitAdminInquiryNotification({
+      id: adminNotifId,
+      title: adminNotifTitle,
+      message: adminNotifMessage,
+      link: adminNotifLink,
+      isRead: false,
+      createdAt: createdAdminNotif?.createdAt
+        ? new Date(createdAdminNotif.createdAt).toISOString()
+        : submittedAtIso,
+      meta: adminNotifMeta,
     });
 
     // Resolve Admin notification email from env or non-placeholder PlatformSetting

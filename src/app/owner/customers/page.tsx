@@ -223,7 +223,7 @@ function OwnerCustomersContent() {
               <thead>
                 <tr className="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   <th className="py-3 px-4">Customer Name</th>
-                  <th className="py-3 px-4">Contact Info</th>
+                  {/* <th className="py-3 px-4">Contact Info</th> */}
                   <th className="py-3 px-4">City</th>
                   <th className="py-3 px-4">Enquiries / Bookings</th>
                   <th className="py-3 px-4">Latest Event</th>
@@ -253,10 +253,10 @@ function OwnerCustomersContent() {
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4">
+                    {/* <td className="py-3.5 px-4">
                       <div className="font-medium text-slate-700">{c.phone || "—"}</div>
                       <div className="text-[11px] text-slate-400">{c.email}</div>
-                    </td>
+                    </td> */}
                     <td className="py-3.5 px-4 text-slate-600">
                       {c.city}
                     </td>

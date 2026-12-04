@@ -24,6 +24,15 @@ export async function GET() {
       isRead: false,
     });
 
+    const unreadEnquiryCount = await Notification.countDocuments({
+      ...query,
+      isRead: false,
+      $or: [
+        { "meta.enquiryId": { $exists: true } },
+        { link: { $regex: "^/admin/enquiries" } },
+      ],
+    });
+
     const formattedNotifications = notifications.map((n: any) => ({
       ...n,
       id: n._id,
@@ -31,7 +40,7 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      data: { notifications: formattedNotifications, unreadCount },
+      data: { notifications: formattedNotifications, unreadCount, unreadEnquiryCount },
     });
   } catch (error) {
     console.error("GET /api/notifications error:", error);
@@ -62,7 +71,12 @@ export async function PATCH(request: Request) {
       );
     } else if (id) {
       await Notification.updateOne(
-        { $or: [{ _id: id }, { id }] },
+        {
+          $and: [
+            { $or: [{ _id: id }, { id }] },
+            { $or: [{ role: currentUser.role }, { userId: { $in: userIds } }] },
+          ],
+        },
         { $set: { isRead: true } }
       );
     }

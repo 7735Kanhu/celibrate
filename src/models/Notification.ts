@@ -9,6 +9,17 @@ export interface INotification {
   title: string;
   message: string;
   link?: string | null;
+  meta?: {
+    enquiryId?: string;
+    enquiryNumber?: string;
+    customerName?: string;
+    customerPhone?: string;
+    venueName?: string;
+    eventType?: string;
+    eventDate?: string | Date;
+    submittedAt?: string | Date;
+    [key: string]: any;
+  } | null;
   isRead: boolean;
   createdAt: Date;
 }
@@ -21,6 +32,7 @@ const NotificationSchema = new Schema<INotification>(
     title: { type: String, required: true },
     message: { type: String, required: true },
     link: { type: String },
+    meta: { type: Schema.Types.Mixed, default: null },
     isRead: { type: Boolean, default: false },
   },
   {

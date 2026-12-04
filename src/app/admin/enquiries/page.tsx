@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   MessageSquareText,
   Search,
@@ -25,12 +26,17 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-export default function AdminEnquiriesPage() {
+function AdminEnquiriesContent() {
+  const searchParams = useSearchParams();
+  const highlightParam = searchParams.get("highlight");
+  const initialSearch = searchParams.get("search") || "";
+
   const [enquiries, setEnquiries] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<"kanban" | "table">("kanban");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [highlightedId, setHighlightedId] = useState<string | null>(highlightParam);
 
   // Selected enquiry for detail drawer
   const [selectedEnquiryId, setSelectedEnquiryId] = useState<string | null>(null);
@@ -67,11 +73,7 @@ export default function AdminEnquiriesPage() {
     { id: "BOOKED", title: "Booked", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
   ];
 
-  useEffect(() => {
-    fetchEnquiries();
-  }, [statusFilter, search]);
-
-  const fetchEnquiries = async () => {
+  const fetchEnquiries = useCallback(async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -88,7 +90,50 @@ export default function AdminEnquiriesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, statusFilter]);
+
+  useEffect(() => {
+    fetchEnquiries();
+  }, [fetchEnquiries]);
+
+  // Sync URL query params (when clicking a desktop/in-app notification)
+  useEffect(() => {
+    const qSearch = searchParams.get("search");
+    if (qSearch !== null && qSearch !== search) {
+      setSearch(qSearch);
+    }
+    if (highlightParam) {
+      setHighlightedId(highlightParam);
+      handleOpenDetail(highlightParam);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [highlightParam, searchParams]);
+
+  // Scroll highlighted card/row into view once loaded
+  useEffect(() => {
+    if (!highlightedId || loading) return;
+    const el = document.getElementById(`enquiry-item-${highlightedId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [highlightedId, loading, enquiries]);
+
+  // Real-time live refresh when new enquiry arrives via SSE
+  useEffect(() => {
+    const handleNewEnquiry = (event: Event) => {
+      const custom = event as CustomEvent;
+      const newEnquiryId = custom.detail?.meta?.enquiryId;
+      if (newEnquiryId) {
+        setHighlightedId(newEnquiryId);
+      }
+      fetchEnquiries();
+    };
+
+    window.addEventListener("venuza:new-enquiry", handleNewEnquiry);
+    return () => {
+      window.removeEventListener("venuza:new-enquiry", handleNewEnquiry);
+    };
+  }, [fetchEnquiries]);
 
   const handleOpenDetail = async (id: string) => {
     setSelectedEnquiryId(id);
@@ -341,36 +386,52 @@ export default function AdminEnquiriesPage() {
                 </div>
 
                 <div className="space-y-3 overflow-y-auto max-h-[68vh] pr-1">
-                  {colEnquiries.map((enq) => (
-                    <div
-                      key={enq.id}
-                      onClick={() => handleOpenDetail(enq.id)}
-                      className="bg-white p-4 rounded-2xl border border-gray-200 hover:border-brand-300 shadow-2xs hover:shadow-sm cursor-pointer transition-all space-y-2 group"
-                    >
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-mono text-gray-400 group-hover:text-brand-500 font-medium">
-                          {enq.enquiryNumber}
-                        </span>
-                        <span className="text-gray-400">
-                          {new Date(enq.eventDate).toLocaleDateString()}
-                        </span>
-                      </div>
-
-                      <div>
-                        <div className="text-xs font-bold text-gray-900 group-hover:text-brand-600 transition-colors">
-                          {enq.customerName}
+                  {colEnquiries.map((enq) => {
+                    const isHighlighted = highlightedId === enq.id;
+                    return (
+                      <div
+                        id={`enquiry-item-${enq.id}`}
+                        key={enq.id}
+                        onClick={() => {
+                          setHighlightedId(enq.id);
+                          handleOpenDetail(enq.id);
+                        }}
+                        className={`bg-white p-4 rounded-2xl border cursor-pointer transition-all space-y-2 group ${
+                          isHighlighted
+                            ? "border-brand-500 ring-2 ring-brand-500/40 bg-brand-50/40 shadow-md"
+                            : "border-gray-200 hover:border-brand-300 shadow-2xs hover:shadow-sm"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-mono text-gray-400 group-hover:text-brand-500 font-medium flex items-center gap-1.5">
+                            {enq.enquiryNumber}
+                            {isHighlighted && (
+                              <span className="px-1.5 py-0.5 rounded-full bg-brand-500 text-white text-[9px] font-extrabold animate-pulse">
+                                NEW
+                              </span>
+                            )}
+                          </span>
+                          <span className="text-gray-400">
+                            {new Date(enq.eventDate).toLocaleDateString()}
+                          </span>
                         </div>
-                        <div className="text-[11px] text-gray-500 truncate mt-0.5">
-                          {enq.venue?.name} • {enq.eventType}
+
+                        <div>
+                          <div className="text-xs font-bold text-gray-900 group-hover:text-brand-600 transition-colors">
+                            {enq.customerName}
+                          </div>
+                          <div className="text-[11px] text-gray-500 truncate mt-0.5">
+                            {enq.venue?.name} • {enq.eventType}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-gray-50 text-[10px] text-gray-400">
+                          <span>{enq.customerPhone}</span>
+                          <span className="text-brand-600 font-semibold group-hover:underline">Manage & Details →</span>
                         </div>
                       </div>
-
-                      <div className="flex items-center justify-between pt-2 border-t border-gray-50 text-[10px] text-gray-400">
-                        <span>{enq.customerPhone}</span>
-                        <span className="text-brand-600 font-semibold group-hover:underline">Manage & Details →</span>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
 
                   {colEnquiries.length === 0 && (
                     <div className="p-6 text-center text-xs text-gray-400 border border-dashed border-gray-200 rounded-2xl">
@@ -399,10 +460,25 @@ export default function AdminEnquiriesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50 text-xs">
-                {enquiries.map((enq) => (
-                  <tr key={enq.id} className="hover:bg-gray-50/60 transition-colors">
+                {enquiries.map((enq) => {
+                  const isHighlighted = highlightedId === enq.id;
+                  return (
+                  <tr
+                    id={`enquiry-item-${enq.id}`}
+                    key={enq.id}
+                    className={`transition-colors ${
+                      isHighlighted ? "bg-brand-50/70 ring-1 ring-inset ring-brand-300" : "hover:bg-gray-50/60"
+                    }`}
+                  >
                     <td className="py-4 px-4 sm:px-6 font-mono font-bold text-gray-900">
-                      {enq.enquiryNumber}
+                      <span className="inline-flex items-center gap-1.5">
+                        {enq.enquiryNumber}
+                        {isHighlighted && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-brand-500 text-white text-[9px] font-extrabold animate-pulse">
+                            NEW
+                          </span>
+                        )}
+                      </span>
                     </td>
 
                     <td className="py-4 px-4">
@@ -437,14 +513,18 @@ export default function AdminEnquiriesPage() {
 
                     <td className="py-4 px-4 text-right">
                       <button
-                        onClick={() => handleOpenDetail(enq.id)}
+                        onClick={() => {
+                          setHighlightedId(enq.id);
+                          handleOpenDetail(enq.id);
+                        }}
                         className="px-3.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-600 font-bold text-[11px] transition-colors"
                       >
                         Manage Lead →
                       </button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -980,5 +1060,19 @@ export default function AdminEnquiriesPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function AdminEnquiriesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-8 text-center text-xs text-gray-400 animate-pulse">
+          Loading inquiry management pipeline...
+        </div>
+      }
+    >
+      <AdminEnquiriesContent />
+    </Suspense>
   );
 }

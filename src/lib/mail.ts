@@ -1,4 +1,20 @@
 import nodemailer from "nodemailer";
+import path from "path";
+import fs from "fs";
+
+function getVenuzaLogoAttachments() {
+  const logoPath = path.join(process.cwd(), "public", "images", "venuza-icon.png");
+  if (fs.existsSync(logoPath)) {
+    return [
+      {
+        filename: "venuza-logo.png",
+        path: logoPath,
+        cid: "venuza-logo",
+      },
+    ];
+  }
+  return [];
+}
 
 export interface SendEnquiryEmailParams {
   customerName: string;
@@ -117,8 +133,9 @@ export async function sendEnquiryConfirmationEmail(params: SendEnquiryEmailParam
 <body>
   <div class="container">
     <div class="header">
-      <h1>Venuza</h1>
-      <p>Find the Perfect Place for Every Celebration</p>
+      <img src="cid:venuza-logo" alt="Venuza" width="60" height="60" style="display: block; margin: 0 auto 12px auto; width: 60px; height: 60px; object-fit: contain; border-radius: 14px; background: #FDF9F0; padding: 6px;" />
+      <h1>VENUZA</h1>
+      <p>Discover. Celebrate. Cherish.</p>
     </div>
     
     <div class="content">
@@ -277,6 +294,7 @@ Venuza Team
         subject,
         text: textContent,
         html: htmlContent,
+        attachments: getVenuzaLogoAttachments(),
       });
 
       console.log(`[Mail] Email sent successfully to ${customerEmail}. Message ID: ${info.messageId}`);
@@ -405,6 +423,7 @@ export async function sendAdminEnquiryNotificationEmail(params: SendAdminEnquiry
 <body>
   <div class="container">
     <div class="header">
+      <img src="cid:venuza-logo" alt="Venuza" width="56" height="56" style="display: block; margin: 0 auto 10px auto; width: 56px; height: 56px; object-fit: contain; border-radius: 14px; background: #FDF9F0; padding: 6px;" />
       <h1>VENUZA ADMIN ALERT</h1>
       <p>New Customer Venue Enquiry Received</p>
     </div>
@@ -471,6 +490,7 @@ Manage in Admin Console: ${adminEnquiryUrl}
         subject,
         text: textContent,
         html: htmlContent,
+        attachments: getVenuzaLogoAttachments(),
       });
 
       console.log(`[Mail] Admin alert sent successfully to ${recipientEmail}. Message ID: ${info.messageId}`);
