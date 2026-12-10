@@ -4,6 +4,7 @@ import { User, City, Venue, Notification, AuditLog } from "@/models";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import crypto from "crypto";
+import { sendVenueOwnerWelcomeEmail } from "@/lib/mail";
 
 const OwnerRegisterSchema = z.object({
   ownerName: z.string().min(2, "Owner name must be at least 2 characters"),
@@ -155,6 +156,22 @@ export async function POST(request: Request) {
       entityId: profileId,
       newValue: JSON.stringify({ business: data.businessName, venue: data.venueName, status: "PENDING_APPROVAL" }),
     });
+
+    // Send branded welcome email to the newly registered Venue Owner
+    try {
+      await sendVenueOwnerWelcomeEmail({
+        ownerName: data.ownerName,
+        businessName: data.businessName,
+        ownerEmail: normalizedEmail,
+        phone: data.phone,
+        city: data.city,
+        address: data.address,
+        venueName: data.venueName,
+        venueType: data.venueType,
+      });
+    } catch (mailErr: any) {
+      console.warn("[Mail] Failed to send owner welcome email:", mailErr.message);
+    }
 
     return NextResponse.json({
       success: true,

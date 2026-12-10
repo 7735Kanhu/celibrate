@@ -2,6 +2,16 @@ import nodemailer from "nodemailer";
 import path from "path";
 import fs from "fs";
 
+const PRODUCTION_APP_URL = "https://celibrates.vercel.app";
+
+function getAppBaseUrl(): string {
+  const raw = (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "");
+  if (!raw || raw.includes("localhost") || raw.includes("127.0.0.1")) {
+    return PRODUCTION_APP_URL;
+  }
+  return raw;
+}
+
 function getVenuzaLogoAttachments() {
   const logoPath = path.join(process.cwd(), "public", "images", "venuza-icon.png");
   if (fs.existsSync(logoPath)) {
@@ -74,7 +84,7 @@ export async function sendEnquiryConfirmationEmail(params: SendEnquiryEmailParam
     isNewAccount,
   } = params;
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const appUrl = getAppBaseUrl();
   const loginUrl = `${appUrl}/login`;
   const formattedDate = new Date(eventDate).toLocaleDateString("en-IN", {
     weekday: "long",
@@ -233,8 +243,8 @@ export async function sendEnquiryConfirmationEmail(params: SendEnquiryEmailParam
     </div>
 
     <div class="footer">
-      <p style="margin: 0 0 6px 0;">© ${new Date().getFullYear()} Venuza. All rights reserved.</p>
-      <p style="margin: 0;">Find the perfect venue for Weddings, Birthdays, Receptions & Corporate Events.</p>
+      <p style="margin: 0 0 6px 0;">© ${new Date().getFullYear()} <a href="${appUrl}" target="_blank">Venuza</a>. All rights reserved.</p>
+      <p style="margin: 0;">Explore venues anytime at <a href="${appUrl}" target="_blank">${appUrl}</a></p>
     </div>
   </div>
 </body>
@@ -377,7 +387,7 @@ export async function sendAdminEnquiryNotificationEmail(params: SendAdminEnquiry
     return { success: false, error: "No admin recipient email configured" };
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const appUrl = getAppBaseUrl();
   const adminEnquiryUrl = `${appUrl}/admin/enquiries?search=${encodeURIComponent(enquiryNumber)}`;
   const formattedDate = new Date(eventDate).toLocaleDateString("en-IN", {
     weekday: "long",
@@ -516,6 +526,225 @@ Admin URL: ${adminEnquiryUrl}
     }
   } catch (error: any) {
     console.error("[Mail] Failed to send admin alert email:", error.message);
+    return { success: false, error: error.message };
+  }
+}
+
+export interface SendVenueOwnerWelcomeEmailParams {
+  ownerName: string;
+  businessName: string;
+  ownerEmail: string;
+  phone: string;
+  city: string;
+  address: string;
+  venueName: string;
+  venueType: string;
+}
+
+/**
+ * Send a branded welcome email when a new Venue Owner registers on Venuza.
+ */
+export async function sendVenueOwnerWelcomeEmail(params: SendVenueOwnerWelcomeEmailParams) {
+  const {
+    ownerName,
+    businessName,
+    ownerEmail,
+    phone,
+    city,
+    address,
+    venueName,
+    venueType,
+  } = params;
+
+  const appUrl = getAppBaseUrl();
+  const loginUrl = `${appUrl}/login`;
+
+  const fromEmail =
+    process.env.SMTP_FROM ||
+    (process.env.SMTP_USER
+      ? `"Venuza Partner Support" <${process.env.SMTP_USER}>`
+      : `"Venuza Partner Support" <noreply@venuza.in>`);
+
+  const subject = `✨ Welcome to Venuza, ${ownerName}! Your Partner Account & Venue Registration`;
+
+  const htmlContent = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to Venuza Partner Network</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 20px; }
+    .container { max-width: 620px; margin: 0 auto; background: #ffffff; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 30px rgba(88, 18, 63, 0.08); border: 1px solid #e2e8f0; }
+    .header { background: linear-gradient(135deg, #58123F 0%, #9d174d 60%, #e11d48 100%); color: #ffffff; padding: 36px 28px; text-align: center; }
+    .header h1 { margin: 0 0 8px 0; font-size: 26px; font-weight: 800; letter-spacing: -0.4px; }
+    .header p { margin: 0; font-size: 14px; color: #fde68a; font-weight: 600; letter-spacing: 0.4px; }
+    .content { padding: 32px 28px; }
+    .greeting { font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px; }
+    .intro { font-size: 15px; line-height: 1.65; color: #475569; margin-bottom: 24px; }
+    .status-banner { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 1px solid #f59e0b; border-radius: 12px; padding: 14px 18px; margin-bottom: 24px; font-size: 13.5px; color: #92400e; }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; margin-bottom: 24px; }
+    .card-title { font-size: 15px; font-weight: 800; color: #58123F; margin: 0 0 14px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+    .table-details { width: 100%; border-collapse: collapse; }
+    .table-details td { padding: 9px 0; font-size: 14px; border-bottom: 1px dashed #e2e8f0; vertical-align: top; }
+    .table-details tr:last-child td { border-bottom: none; }
+    .table-details td.label { font-weight: 600; color: #64748b; width: 38%; }
+    .table-details td.val { font-weight: 700; color: #0f172a; }
+    .steps { background: #fdf9f0; border: 1px solid #f3e8c8; border-radius: 14px; padding: 20px; margin-bottom: 26px; }
+    .steps h4 { margin: 0 0 12px 0; font-size: 15px; font-weight: 700; color: #58123F; }
+    .steps ol { margin: 0; padding-left: 20px; font-size: 14px; color: #475569; line-height: 1.65; }
+    .steps li { margin-bottom: 8px; }
+    .btn-container { text-align: center; margin: 28px 0 20px 0; }
+    .btn-login { display: inline-block; background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); color: #ffffff !important; text-decoration: none; font-size: 15px; font-weight: 700; padding: 14px 34px; border-radius: 12px; box-shadow: 0 6px 16px rgba(225, 29, 72, 0.28); }
+    .link-box { text-align: center; font-size: 13px; color: #64748b; margin-bottom: 20px; }
+    .link-box a { color: #e11d48; font-weight: 600; text-decoration: none; }
+    .footer { background: #f1f5f9; padding: 20px 24px; text-align: center; font-size: 12.5px; color: #64748b; border-top: 1px solid #e2e8f0; line-height: 1.6; }
+    .footer a { color: #e11d48; font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="cid:venuza-logo" alt="Venuza" width="64" height="64" style="display: block; margin: 0 auto 14px auto; width: 64px; height: 64px; object-fit: contain; border-radius: 16px; background: #FDF9F0; padding: 6px;" />
+      <h1>Welcome to Venuza!</h1>
+      <p>Discover. Celebrate. Cherish.</p>
+    </div>
+
+    <div class="content">
+      <div class="greeting">Dear ${ownerName},</div>
+      <p class="intro">
+        Welcome to the <strong>Venuza Venue Partner Network</strong>! Thank you for registering <strong>${venueName}</strong> under <strong>${businessName}</strong>. We are thrilled to partner with you in helping families and event planners discover and book unforgettable celebrations.
+      </p>
+
+      <div class="status-banner">
+        ⏳ <strong>Verification Status: Pending Admin Review</strong> — Our onboarding team is reviewing your venue details and will activate your public listing shortly.
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🏛️ Registration Summary</h3>
+        <table class="table-details">
+          <tr>
+            <td class="label">Partner Name</td>
+            <td class="val">${ownerName}</td>
+          </tr>
+          <tr>
+            <td class="label">Business Name</td>
+            <td class="val">${businessName}</td>
+          </tr>
+          <tr>
+            <td class="label">Primary Venue</td>
+            <td class="val" style="color: #e11d48;">${venueName} (${venueType})</td>
+          </tr>
+          <tr>
+            <td class="label">City &amp; Location</td>
+            <td class="val">${address}, ${city}</td>
+          </tr>
+          <tr>
+            <td class="label">Login Email</td>
+            <td class="val">${ownerEmail}</td>
+          </tr>
+          <tr>
+            <td class="label">Registered Phone</td>
+            <td class="val">${phone}</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="steps">
+        <h4>🚀 What Happens Next?</h4>
+        <ol>
+          <li><strong>Admin Verification:</strong> Our team verifies your venue profile and approves your partner account.</li>
+          <li><strong>Go Live on Venuza:</strong> Once approved, <strong>${venueName}</strong> appears to customers searching for celebration venues on <a href="${appUrl}" target="_blank" style="color: #e11d48; font-weight: 600;">${appUrl}</a>.</li>
+          <li><strong>Manage Enquiries &amp; Bookings:</strong> Sign in anytime to track leads, send professional quotations, manage bookings, and grow your revenue.</li>
+        </ol>
+      </div>
+
+      <div class="btn-container">
+        <a href="${loginUrl}" class="btn-login" target="_blank">Log In to Partner Portal →</a>
+      </div>
+
+      <div class="link-box">
+        Direct Login Link: <a href="${loginUrl}" target="_blank">${loginUrl}</a><br />
+        Venuza Website: <a href="${appUrl}" target="_blank">${appUrl}</a>
+      </div>
+
+      <p style="font-size: 13px; color: #64748b; line-height: 1.6; margin-bottom: 0;">
+        Need help onboarding or updating your listing? Simply reply to this email or contact our Partner Support team anytime.
+      </p>
+    </div>
+
+    <div class="footer">
+      <p style="margin: 0 0 6px 0;">© ${new Date().getFullYear()} <a href="${appUrl}" target="_blank">Venuza</a>. All rights reserved.</p>
+      <p style="margin: 0;">Visit us at <a href="${appUrl}" target="_blank">${appUrl}</a></p>
+    </div>
+  </div>
+</body>
+</html>
+  `.trim();
+
+  const textContent = `
+Welcome to Venuza, ${ownerName}!
+
+Thank you for registering your venue on the Venuza Partner Network.
+
+REGISTRATION SUMMARY:
+- Partner Name: ${ownerName}
+- Business Name: ${businessName}
+- Primary Venue: ${venueName} (${venueType})
+- Location: ${address}, ${city}
+- Login Email: ${ownerEmail}
+- Phone: ${phone}
+- Status: Pending Admin Verification
+
+WHAT HAPPENS NEXT:
+1. Our team reviews and approves your venue listing.
+2. Once approved, your venue goes live on ${appUrl}.
+3. Log in to your Partner Portal to view enquiries, quotations, bookings, and packages.
+
+Partner Login URL: ${loginUrl}
+Venuza Website: ${appUrl}
+
+Warm regards,
+Venuza Partner Support Team
+  `.trim();
+
+  try {
+    const transporter = createTransporter();
+
+    if (transporter) {
+      const info = await transporter.sendMail({
+        from: fromEmail,
+        to: ownerEmail,
+        subject,
+        text: textContent,
+        html: htmlContent,
+        attachments: getVenuzaLogoAttachments(),
+      });
+
+      console.log(`[Mail] Venue Owner welcome email sent to ${ownerEmail}. Message ID: ${info.messageId}`);
+      return { success: true, messageId: info.messageId };
+    } else {
+      console.log(`
+=================================================================================
+📧 [VENUZA PARTNER WELCOME EMAIL - SIMULATED PREVIEW]
+---------------------------------------------------------------------------------
+To: ${ownerEmail}
+Subject: ${subject}
+Owner: ${ownerName} | Business: ${businessName}
+Venue: ${venueName} (${venueType}) - ${city}
+Login URL: ${loginUrl}
+Website URL: ${appUrl}
+=================================================================================
+      `);
+      return {
+        success: true,
+        preview: true,
+        message: "Owner welcome email simulated (SMTP not configured)",
+      };
+    }
+  } catch (error: any) {
+    console.error("[Mail] Failed to send venue owner welcome email:", error.message);
     return { success: false, error: error.message };
   }
 }
