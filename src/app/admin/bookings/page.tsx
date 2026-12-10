@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { sanitizeAmountInput } from "@/lib/utils";
 import {
   CalendarCheck2,
   Search,
@@ -26,7 +27,7 @@ export default function AdminBookingsPage() {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedBooking, setSelectedBooking] = useState<any>(null);
   const [paymentData, setPaymentData] = useState({
-    amount: 50000,
+    amount: "50000",
     paymentMethod: "UPI",
     paymentType: "SECOND_PAYMENT",
     referenceNumber: "",
@@ -66,7 +67,7 @@ export default function AdminBookingsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           bookingId: selectedBooking.id,
-          amount: paymentData.amount,
+          amount: Number(paymentData.amount) || 0,
           paymentMethod: paymentData.paymentMethod,
           paymentType: paymentData.paymentType,
           referenceNumber: paymentData.referenceNumber,
@@ -76,7 +77,7 @@ export default function AdminBookingsPage() {
 
       const json = await res.json();
       if (json.success) {
-        alert(`Payment of ₹${paymentData.amount.toLocaleString("en-IN")} recorded! Receipt: ${json.data.payment.receiptNumber}`);
+        alert(`Payment of ₹${(Number(paymentData.amount) || 0).toLocaleString("en-IN")} recorded! Receipt: ${json.data.payment.receiptNumber}`);
         setShowPaymentModal(false);
         fetchBookings();
       } else {
@@ -248,10 +249,12 @@ export default function AdminBookingsPage() {
               <div>
                 <label className="block font-semibold mb-1">Amount (₹) *</label>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
                   required
+                  placeholder="e.g. 50000"
                   value={paymentData.amount}
-                  onChange={(e) => setPaymentData({ ...paymentData, amount: Number(e.target.value) })}
+                  onChange={(e) => setPaymentData({ ...paymentData, amount: sanitizeAmountInput(e.target.value) })}
                   className="w-full p-2.5 border border-gray-200 rounded-xl text-sm font-bold"
                 />
               </div>

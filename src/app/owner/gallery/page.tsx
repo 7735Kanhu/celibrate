@@ -304,7 +304,7 @@ export default function OwnerGalleryPage() {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-bold text-slate-800 text-base">Add Photos to Gallery</h3>
-                <p className="text-[11px] text-slate-400">Upload multiple photos directly to Cloudinary or enter an image URL.</p>
+                <p className="text-[11px] text-slate-400">Upload multiple photos or enter an image URL.</p>
               </div>
               <button
                 onClick={() => {
@@ -318,14 +318,14 @@ export default function OwnerGalleryPage() {
             </div>
 
             <form onSubmit={handleAddImage} className="space-y-4">
-              {/* Multi-Image Cloudinary Uploader */}
+              {/* Multi-Image Uploader */}
               <div className="bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200">
                 <MultiImageUpload
                   value={uploadedImages}
                   onChange={setUploadedImages}
                   maxFiles={10}
-                  label="Upload Photos (Cloudinary)"
-                  description="Select multiple images from your computer to store directly on Cloudinary."
+                  label="Upload Photos"
+                  description="Select multiple images from your computer to add to the venue gallery."
                 />
               </div>
 

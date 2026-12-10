@@ -113,8 +113,14 @@ export async function GET(request: Request) {
           const conn = await connectMongo();
           if (!conn) return;
 
+          const adminUserIds = [user.id, user._id].filter(Boolean) as string[];
           const docs = await Notification.find({
             role: "ADMIN",
+            $or: [
+              { userId: { $in: adminUserIds } },
+              { userId: null },
+              { userId: { $exists: false } },
+            ],
             createdAt: { $gt: new Date(cursorTime) },
             "meta.enquiryId": { $exists: true },
           })

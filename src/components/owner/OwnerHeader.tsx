@@ -34,12 +34,42 @@ export default function OwnerHeader({ onToggleSidebar, ownerUser, currentVenue }
 
   const fetchNotifications = async () => {
     try {
-      const res = await fetch("/api/notifications");
+      const res = await fetch("/api/notifications?scope=VENUE_OWNER", { cache: "no-store" });
       const json = await res.json();
       if (json.success) {
         setNotifications(json.data.notifications || []);
         setUnreadCount(json.data.unreadCount || 0);
       }
+    } catch {
+      // Ignore
+    }
+  };
+
+  const markAsRead = async (id: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+    );
+    setUnreadCount((c) => Math.max(0, c - 1));
+    try {
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, scope: "VENUE_OWNER" }),
+      });
+    } catch {
+      // Ignore
+    }
+  };
+
+  const markAllAsRead = async () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    setUnreadCount(0);
+    try {
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ markAllAsRead: true, scope: "VENUE_OWNER" }),
+      });
     } catch {
       // Ignore
     }
@@ -110,9 +140,20 @@ export default function OwnerHeader({ onToggleSidebar, ownerUser, currentVenue }
 
           {showNotifications && (
             <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-gray-100 py-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-              <div className="px-4 pb-2 border-b border-gray-100 flex items-center justify-between">
-                <span className="text-xs font-bold text-gray-900">Enquiry & Booking Alerts</span>
-                <span className="text-[11px] text-gray-400">{unreadCount} unread</span>
+              <div className="px-4 pb-2 border-b border-gray-100 flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-xs font-bold text-gray-900">Enquiry &amp; Venue Alerts</span>
+                  <span className="text-[11px] text-gray-400 ml-2">{unreadCount} unread</span>
+                </div>
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={markAllAsRead}
+                    className="text-[11px] font-semibold text-brand-600 hover:underline"
+                  >
+                    Mark all read
+                  </button>
+                )}
               </div>
               <div className="max-h-80 overflow-y-auto divide-y divide-gray-50">
                 {notifications.length === 0 ? (
@@ -122,7 +163,10 @@ export default function OwnerHeader({ onToggleSidebar, ownerUser, currentVenue }
                     <Link
                       key={n.id}
                       href={n.link || "/owner/enquiries"}
-                      onClick={() => setShowNotifications(false)}
+                      onClick={() => {
+                        if (!n.isRead) markAsRead(n.id);
+                        setShowNotifications(false);
+                      }}
                       className={`block px-4 py-3 hover:bg-gray-50 transition-colors text-left ${
                         !n.isRead ? "bg-brand-50/40" : ""
                       }`}

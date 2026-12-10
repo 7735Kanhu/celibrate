@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { sanitizeAmountInput } from "@/lib/utils";
 import {
   IndianRupee,
   Search,
@@ -322,11 +323,12 @@ export default function OwnerPaymentsPage() {
               <div>
                 <label className="font-semibold text-slate-600 block mb-1">Amount Received (₹) *</label>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
                   required
-                  min={1}
+                  placeholder="e.g. 25000"
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={(e) => setAmount(sanitizeAmountInput(e.target.value))}
                   className="w-full border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-900 text-sm focus:outline-rose-500"
                 />
               </div>

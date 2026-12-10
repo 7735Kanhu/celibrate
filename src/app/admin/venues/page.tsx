@@ -28,6 +28,7 @@ import {
   PlusCircle,
 } from "lucide-react";
 import MultiImageUpload, { VenueImageItem } from "@/components/ui/MultiImageUpload";
+import { sanitizeAmountInput } from "@/lib/utils";
 
 const STANDARD_AMENITIES = [
   "Air Conditioning (AC)",
@@ -54,7 +55,7 @@ const defaultVenueForm = {
   cityId: "",
   address: "",
   capacity: 500,
-  startingPrice: 100000,
+  startingPrice: "100000" as string | number,
   description: "",
   ownerId: "",
   indoorCap: 400,
@@ -78,6 +79,9 @@ export default function AdminVenuesPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [cityFilter, setCityFilter] = useState("ALL");
+
+  // Custom amenity options shown alongside standard amenities in create/edit selectors
+  const [customAmenityOptions, setCustomAmenityOptions] = useState<string[]>([]);
 
   // Create Modal state
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -149,14 +153,23 @@ export default function AdminVenuesPage() {
   const handleAddCustomAmenity = (isEdit = false) => {
     const val = (isEdit ? customEditAmenity : customAmenity).trim();
     if (!val) return;
+
+    const allKnown = [...STANDARD_AMENITIES, ...customAmenityOptions];
+    const existingMatch = allKnown.find((a) => a.toLowerCase() === val.toLowerCase());
+    const canonicalVal = existingMatch || val;
+
+    if (!existingMatch) {
+      setCustomAmenityOptions((prev) => [...prev, canonicalVal]);
+    }
+
     if (isEdit) {
-      if (!editVenue.amenities.includes(val)) {
-        setEditVenue((prev) => ({ ...prev, amenities: [...prev.amenities, val] }));
+      if (!editVenue.amenities.includes(canonicalVal)) {
+        setEditVenue((prev) => ({ ...prev, amenities: [...prev.amenities, canonicalVal] }));
       }
       setCustomEditAmenity("");
     } else {
-      if (!newVenue.amenities.includes(val)) {
-        setNewVenue((prev) => ({ ...prev, amenities: [...prev.amenities, val] }));
+      if (!newVenue.amenities.includes(canonicalVal)) {
+        setNewVenue((prev) => ({ ...prev, amenities: [...prev.amenities, canonicalVal] }));
       }
       setCustomAmenity("");
     }
@@ -207,8 +220,15 @@ export default function AdminVenuesPage() {
   const handleOpenEdit = (v: any) => {
     setEditingVenueId(v.id);
     const existingAmenities = Array.isArray(v.amenities)
-      ? v.amenities.map((a: any) => (typeof a === "string" ? a : a.name))
+      ? v.amenities.map((a: any) => (typeof a === "string" ? a : a.name)).filter(Boolean)
       : [];
+
+    const extraAmenities = existingAmenities.filter(
+      (a: string) => !STANDARD_AMENITIES.includes(a)
+    );
+    if (extraAmenities.length > 0) {
+      setCustomAmenityOptions((prev) => Array.from(new Set([...prev, ...extraAmenities])));
+    }
 
     setEditVenue({
       name: v.name || "",
@@ -236,7 +256,10 @@ export default function AdminVenuesPage() {
       const res = await fetch(`/api/admin/venues/${editingVenueId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editVenue),
+        body: JSON.stringify({
+          ...editVenue,
+          startingPrice: Number(editVenue.startingPrice) || 0,
+        }),
       });
       const json = await res.json();
       if (json.success) {
@@ -259,6 +282,7 @@ export default function AdminVenuesPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...newVenue,
+          startingPrice: Number(newVenue.startingPrice) || 0,
           images: newImages,
         }),
       });
@@ -277,6 +301,78 @@ export default function AdminVenuesPage() {
     } catch {
       alert("Error creating venue");
     }
+  };
+
+  const renderAmenitiesSection = (isEdit: boolean) => {
+    const selectedAmenities = isEdit ? editVenue.amenities : newVenue.amenities;
+    const inputVal = isEdit ? customEditAmenity : customAmenity;
+    const setInputVal = isEdit ? setCustomEditAmenity : setCustomAmenity;
+    const displayAmenities = Array.from(
+      new Set([...STANDARD_AMENITIES, ...customAmenityOptions, ...selectedAmenities])
+    );
+
+    return (
+      <div className="space-y-3 bg-emerald-50/40 p-4 rounded-2xl border border-emerald-100">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5 font-bold text-gray-900 text-sm">
+            <Sparkles className="w-4 h-4 text-emerald-600" />
+            <span>4. Amenities & Features</span>
+          </div>
+          <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
+            {selectedAmenities.length} Selected
+          </span>
+        </div>
+        <p className="text-[11px] text-gray-500">
+          Click badges to toggle venue amenities, or add custom ones below.
+        </p>
+
+        <div className="flex flex-wrap gap-2 pt-1">
+          {displayAmenities.map((item) => {
+            const isSelected = selectedAmenities.includes(item);
+            return (
+              <button
+                key={item}
+                type="button"
+                onClick={() => handleToggleAmenity(item, isEdit)}
+                className={`px-3 py-1.5 rounded-xl font-medium text-xs flex items-center gap-1.5 transition-all ${
+                  isSelected
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+                }`}
+              >
+                {isSelected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5 text-gray-400" />}
+                <span>{item}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Custom Amenity Adder */}
+        <div className="flex items-center gap-2 pt-2">
+          <input
+            type="text"
+            value={inputVal}
+            onChange={(e) => setInputVal(e.target.value)}
+            placeholder="Add custom amenity (e.g. Swimming Pool, Mandap Lawn)..."
+            className="flex-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleAddCustomAmenity(isEdit);
+              }
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => handleAddCustomAmenity(isEdit)}
+            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center gap-1"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add</span>
+          </button>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -711,10 +807,11 @@ export default function AdminVenuesPage() {
                   <div>
                     <label className="block font-semibold text-gray-700 mb-1">Starting Rent (₹) *</label>
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       required
                       value={newVenue.startingPrice}
-                      onChange={(e) => setNewVenue({ ...newVenue, startingPrice: Number(e.target.value) })}
+                      onChange={(e) => setNewVenue({ ...newVenue, startingPrice: sanitizeAmountInput(e.target.value) })}
                       className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white font-bold text-gray-900"
                       placeholder="e.g. 100000"
                     />
@@ -723,66 +820,7 @@ export default function AdminVenuesPage() {
               </div>
 
               {/* SECTION 4: Amenities & Features */}
-              <div className="space-y-3 bg-emerald-50/40 p-4 rounded-2xl border border-emerald-100">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 font-bold text-gray-900 text-sm">
-                    <Sparkles className="w-4 h-4 text-emerald-600" />
-                    <span>4. Amenities & Features</span>
-                  </div>
-                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                    {newVenue.amenities.length} Selected
-                  </span>
-                </div>
-                <p className="text-[11px] text-gray-500">
-                  Click badges to toggle standard venue amenities, or add custom ones below.
-                </p>
-
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {STANDARD_AMENITIES.map((item) => {
-                    const isSelected = newVenue.amenities.includes(item);
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => handleToggleAmenity(item, false)}
-                        className={`px-3 py-1.5 rounded-xl font-medium text-xs flex items-center gap-1.5 transition-all ${
-                          isSelected
-                            ? "bg-emerald-600 text-white shadow-xs"
-                            : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        {isSelected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5 text-gray-400" />}
-                        <span>{item}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Custom Amenity Adder */}
-                <div className="flex items-center gap-2 pt-2">
-                  <input
-                    type="text"
-                    value={customAmenity}
-                    onChange={(e) => setCustomAmenity(e.target.value)}
-                    placeholder="Add custom amenity (e.g. Swimming Pool, Mandap Lawn)..."
-                    className="flex-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleAddCustomAmenity(false);
-                      }
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleAddCustomAmenity(false)}
-                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center gap-1"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add</span>
-                  </button>
-                </div>
-              </div>
+              {renderAmenitiesSection(false)}
 
               {/* SECTION 5: Description */}
               <div>
@@ -796,13 +834,13 @@ export default function AdminVenuesPage() {
                 />
               </div>
 
-              {/* Multi-Image Cloudinary Upload */}
+              {/* Multi-Image Upload */}
               <div className="pt-2 border-t border-gray-100">
                 <MultiImageUpload
                   value={newImages}
                   onChange={setNewImages}
                   maxFiles={12}
-                  label="Venue Photos (Cloudinary)"
+                  label="Venue Photos"
                   description="Upload multiple venue photos. Choose one as Cover photo to showcase in search results."
                 />
               </div>
@@ -1006,10 +1044,12 @@ export default function AdminVenuesPage() {
                   <div>
                     <label className="block font-semibold text-gray-700 mb-1">Starting Rent (₹) *</label>
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       required
-                      value={editVenue.startingPrice}
-                      onChange={(e) => setEditVenue({ ...editVenue, startingPrice: Number(e.target.value) })}
+                      placeholder="e.g. 100000"
+                      value={editVenue.startingPrice ?? ""}
+                      onChange={(e) => setEditVenue({ ...editVenue, startingPrice: sanitizeAmountInput(e.target.value) })}
                       className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white font-bold text-gray-900"
                     />
                   </div>
@@ -1017,63 +1057,7 @@ export default function AdminVenuesPage() {
               </div>
 
               {/* SECTION 4: Amenities & Features */}
-              <div className="space-y-3 bg-emerald-50/40 p-4 rounded-2xl border border-emerald-100">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 font-bold text-gray-900 text-sm">
-                    <Sparkles className="w-4 h-4 text-emerald-600" />
-                    <span>4. Amenities & Features</span>
-                  </div>
-                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                    {editVenue.amenities.length} Selected
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {STANDARD_AMENITIES.map((item) => {
-                    const isSelected = editVenue.amenities.includes(item);
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => handleToggleAmenity(item, true)}
-                        className={`px-3 py-1.5 rounded-xl font-medium text-xs flex items-center gap-1.5 transition-all ${
-                          isSelected
-                            ? "bg-emerald-600 text-white shadow-xs"
-                            : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        {isSelected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5 text-gray-400" />}
-                        <span>{item}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Custom Amenity Adder */}
-                <div className="flex items-center gap-2 pt-2">
-                  <input
-                    type="text"
-                    value={customEditAmenity}
-                    onChange={(e) => setCustomEditAmenity(e.target.value)}
-                    placeholder="Add custom amenity..."
-                    className="flex-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleAddCustomAmenity(true);
-                      }
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleAddCustomAmenity(true)}
-                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center gap-1"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add</span>
-                  </button>
-                </div>
-              </div>
+              {renderAmenitiesSection(true)}
 
               {/* SECTION 5: Description */}
               <div>

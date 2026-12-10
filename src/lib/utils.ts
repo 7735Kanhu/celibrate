@@ -37,3 +37,14 @@ export function formatPhone(phone: string | null | undefined): string {
   if (!phone) return "";
   return phone;
 }
+
+/**
+ * Sanitize text input for currency/amount fields: strips non-numeric characters
+ * (such as commas, spaces, or currency symbols) while keeping digits and one optional decimal point.
+ */
+export function sanitizeAmountInput(value: string): string {
+  const cleaned = value.replace(/[^0-9.]/g, "");
+  const dotIndex = cleaned.indexOf(".");
+  if (dotIndex === -1) return cleaned;
+  return cleaned.slice(0, dotIndex + 1) + cleaned.slice(dotIndex + 1).replace(/\./g, "");
+}

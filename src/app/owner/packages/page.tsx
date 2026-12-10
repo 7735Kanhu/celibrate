@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { sanitizeAmountInput } from "@/lib/utils";
 import {
   Package,
   Plus,
@@ -26,7 +27,7 @@ export default function OwnerPackagesPage() {
   const [formData, setFormData] = useState({
     venueId: "",
     name: "Premium Wedding Package",
-    price: 175000,
+    price: "175000",
     guestLimit: 300,
     description: "All-inclusive celebration bundle with hall rental, mandap decor, DJ, and bridal suite.",
     includes: ["Venue Rental", "Decoration & Stage", "DJ & Lighting", "Generator Backup", "Bridal Room", "Valet Parking"],
@@ -83,7 +84,12 @@ export default function OwnerPackagesPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.venueId || !formData.name || !formData.price) return;
+    if (!formData.venueId || !formData.name || !(Number(formData.price) > 0)) return;
+
+    const payload = {
+      ...formData,
+      price: Number(formData.price) || 0,
+    };
 
     try {
       setSubmitting(true);
@@ -93,7 +99,7 @@ export default function OwnerPackagesPage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             id: editingPackageId,
-            ...formData,
+            ...payload,
           }),
         });
         const json = await res.json();
@@ -108,7 +114,7 @@ export default function OwnerPackagesPage() {
         const res = await fetch("/api/owner/packages", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(formData),
+          body: JSON.stringify(payload),
         });
         const json = await res.json();
         if (json.success) {
@@ -135,7 +141,7 @@ export default function OwnerPackagesPage() {
     setFormData({
       venueId: pkg.venueId,
       name: `${pkg.name} (Copy)`,
-      price: pkg.price,
+      price: String(pkg.price ?? ""),
       guestLimit: pkg.guestLimit,
       description: pkg.description || "",
       includes: Array.isArray(incList) ? incList : [],
@@ -281,7 +287,7 @@ export default function OwnerPackagesPage() {
                         setFormData({
                           venueId: pkg.venueId,
                           name: pkg.name,
-                          price: pkg.price,
+                          price: String(pkg.price ?? ""),
                           guestLimit: pkg.guestLimit,
                           description: pkg.description || "",
                           includes: incList,
@@ -358,11 +364,12 @@ export default function OwnerPackagesPage() {
                 <div>
                   <label className="font-semibold text-slate-700 block mb-1">Package Price (₹) *</label>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="decimal"
                     required
-                    min={1000}
+                    placeholder="e.g. 175000"
                     value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, price: sanitizeAmountInput(e.target.value) })}
                     className="w-full border border-slate-200 rounded-xl px-3 py-2 font-bold"
                   />
                 </div>

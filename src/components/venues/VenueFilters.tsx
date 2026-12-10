@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { X, Filter } from "lucide-react";
+import { sanitizeAmountInput } from "@/lib/utils";
 
 export default function VenueFilters() {
   const router = useRouter();
@@ -138,19 +139,21 @@ export default function VenueFilters() {
         <h3 className="text-sm font-semibold text-gray-900 mb-3">Budget</h3>
         <div className="flex items-center gap-2">
           <input 
-            type="number" 
+            type="text"
+            inputMode="decimal"
             placeholder="Min" 
             className="input-field py-2 w-full text-sm"
             value={minPrice}
-            onChange={(e) => setMinPrice(e.target.value)}
+            onChange={(e) => setMinPrice(sanitizeAmountInput(e.target.value))}
           />
           <span className="text-gray-400">-</span>
           <input 
-            type="number" 
+            type="text"
+            inputMode="decimal"
             placeholder="Max" 
             className="input-field py-2 w-full text-sm"
             value={maxPrice}
-            onChange={(e) => setMaxPrice(e.target.value)}
+            onChange={(e) => setMaxPrice(sanitizeAmountInput(e.target.value))}
           />
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { sanitizeAmountInput } from "@/lib/utils";
 import {
   Calendar,
   Search,
@@ -290,11 +291,12 @@ export default function OwnerBookingsPage() {
               <div>
                 <label className="text-xs font-semibold text-slate-600 block mb-1">Amount Received (₹) *</label>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
                   required
-                  min={1}
+                  placeholder="e.g. 25000"
                   value={paymentAmount}
-                  onChange={(e) => setPaymentAmount(e.target.value)}
+                  onChange={(e) => setPaymentAmount(sanitizeAmountInput(e.target.value))}
                   className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-900 focus:outline-rose-500"
                 />
               </div>

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { sanitizeAmountInput } from "@/lib/utils";
 import {
   MessageSquareText,
   Search,
@@ -56,8 +57,8 @@ function AdminEnquiriesContent() {
 
   const [showConvertModal, setShowConvertModal] = useState(false);
   const [convertData, setConvertData] = useState({
-    totalAmount: 150000,
-    advanceAmount: 50000,
+    totalAmount: "150000" as string | number,
+    advanceAmount: "50000" as string | number,
     paymentMethod: "UPI",
     referenceNumber: "",
     specialNotes: "",
@@ -269,8 +270,8 @@ function AdminEnquiriesContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           enquiryId: selectedEnquiryId,
-          totalAmount: Number(convertData.totalAmount),
-          advanceAmount: Number(convertData.advanceAmount),
+          totalAmount: Number(convertData.totalAmount) || 0,
+          advanceAmount: Number(convertData.advanceAmount) || 0,
           paymentMethod: convertData.paymentMethod,
           referenceNumber: convertData.referenceNumber,
           specialNotes: convertData.specialNotes,
@@ -994,21 +995,23 @@ function AdminEnquiriesContent() {
                 <div>
                   <label className="block font-semibold mb-1">Agreed Total Booking (₹)</label>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="decimal"
                     required
-                    min={1000}
+                    placeholder="e.g. 150000"
                     value={convertData.totalAmount}
-                    onChange={(e) => setConvertData({ ...convertData, totalAmount: Number(e.target.value) })}
+                    onChange={(e) => setConvertData({ ...convertData, totalAmount: sanitizeAmountInput(e.target.value) })}
                     className="w-full p-2.5 border border-gray-200 rounded-xl font-bold text-sm"
                   />
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Advance Amount Received (₹)</label>
                   <input
-                    type="number"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="e.g. 50000"
                     value={convertData.advanceAmount}
-                    onChange={(e) => setConvertData({ ...convertData, advanceAmount: Number(e.target.value) })}
+                    onChange={(e) => setConvertData({ ...convertData, advanceAmount: sanitizeAmountInput(e.target.value) })}
                     className="w-full p-2.5 border border-gray-200 rounded-xl font-bold text-sm"
                   />
                 </div>

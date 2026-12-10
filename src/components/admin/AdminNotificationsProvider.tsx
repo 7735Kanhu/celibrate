@@ -116,7 +116,7 @@ export function AdminNotificationsProvider({
   const refreshNotifications = useCallback(async () => {
     if (!isAdmin) return;
     try {
-      const res = await fetch("/api/notifications", { cache: "no-store" });
+      const res = await fetch("/api/notifications?scope=ADMIN", { cache: "no-store" });
       if (!res.ok) return;
       const json = await res.json();
       if (json.success && json.data) {
@@ -150,7 +150,7 @@ export function AdminNotificationsProvider({
       await fetch("/api/notifications", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({ id, scope: "ADMIN" }),
       });
       channelRef.current?.postMessage({ type: "MARK_READ", id });
     } catch {
@@ -167,7 +167,7 @@ export function AdminNotificationsProvider({
       await fetch("/api/notifications", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ markAllAsRead: true }),
+        body: JSON.stringify({ markAllAsRead: true, scope: "ADMIN" }),
       });
       channelRef.current?.postMessage({ type: "MARK_ALL_READ" });
     } catch {

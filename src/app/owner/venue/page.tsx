@@ -1,706 +1,397 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import Link from "next/link";
 import {
   Building2,
-  Save,
-  CheckCircle,
   MapPin,
   Users,
   IndianRupee,
-  Layers,
-  Plus,
-  X,
   Star,
-  Trash2,
   Sparkles,
-  ChevronDown,
-  UploadCloud,
   ImageIcon,
+  ShieldCheck,
+  ExternalLink,
+  Car,
+  BedDouble,
+  Lock,
+  X,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
 } from "lucide-react";
-import MultiImageUpload, { VenueImageItem } from "@/components/ui/MultiImageUpload";
+
+interface VenueImage {
+  id: string;
+  url: string;
+  caption?: string;
+  category?: string;
+  isPrimary?: boolean;
+}
+
+interface OwnerListedVenue {
+  id: string;
+  name: string;
+  slug: string;
+  type: string;
+  status: string;
+  address?: string;
+  city?: { id: string; name: string };
+  area?: { id: string; name: string } | null;
+  capacity?: number;
+  indoorCap?: number;
+  outdoorCap?: number;
+  startingPrice?: number;
+  parkingCap?: number;
+  roomCount?: number;
+  description?: string;
+  coverImage?: string;
+  isVerified?: boolean;
+  amenities?: Array<{ id?: string; name: string } | string>;
+  images?: VenueImage[];
+}
 
 export default function OwnerVenuePage() {
-  const [venue, setVenue] = useState<any>(null);
-  const [venues, setVenues] = useState<any[]>([]);
-  const [cities, setCities] = useState<any[]>([]);
+  const [venues, setVenues] = useState<OwnerListedVenue[]>([]);
   const [loading, setLoading] = useState(true);
-  const [saved, setSaved] = useState(false);
-  const [selectedVenueId, setSelectedVenueId] = useState<string>("");
-
-  // Additional images to append to current venue
-  const [additionalImages, setAdditionalImages] = useState<VenueImageItem[]>([]);
-  const [appendingPhotos, setAppendingPhotos] = useState(false);
-
-  // Add New Venue Modal state
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [newVenueImages, setNewVenueImages] = useState<VenueImageItem[]>([]);
-  const [newVenue, setNewVenue] = useState({
-    name: "",
-    type: "Kalyan Mandap",
-    cityId: "",
-    address: "",
-    capacity: 400,
-    startingPrice: 80000,
-    parkingCap: 30,
-    roomCount: 4,
-    description: "",
-  });
+  const [previewImage, setPreviewImage] = useState<{ url: string; caption?: string; venueName: string } | null>(null);
 
   useEffect(() => {
-    fetchVenueData();
+    const fetchListedVenues = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch("/api/owner/venue");
+        const json = await res.json();
+        if (json.success && json.data) {
+          setVenues(Array.isArray(json.data.venues) ? json.data.venues : []);
+        }
+      } catch (err) {
+        console.error("Failed to load listed venues:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchListedVenues();
   }, []);
 
-  const fetchVenueData = async (targetVenueId?: string) => {
-    try {
-      setLoading(true);
-      const url = targetVenueId ? `/api/owner/venue?venueId=${targetVenueId}` : "/api/owner/venue";
-      const res = await fetch(url);
-      const json = await res.json();
-      if (json.success && json.data) {
-        setVenue(json.data.venue);
-        setVenues(json.data.venues || []);
-        setCities(json.data.cities || []);
-        if (json.data.venue) {
-          setSelectedVenueId(json.data.venue.id);
-        }
-        if (!newVenue.cityId && json.data.cities?.length > 0) {
-          setNewVenue((prev) => ({ ...prev, cityId: json.data.cities[0].id }));
-        }
-      }
-    } catch (err) {
-      console.error("Failed to load venue:", err);
-    } finally {
-      setLoading(false);
+  const renderStatusBadge = (status: string) => {
+    if (status === "APPROVED") {
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          Approved & Live
+        </span>
+      );
     }
-  };
-
-  const handleSelectVenue = (venueId: string) => {
-    setSelectedVenueId(venueId);
-    setAdditionalImages([]);
-    fetchVenueData(venueId);
-  };
-
-  const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!venue) return;
-
-    try {
-      const res = await fetch("/api/owner/venue", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          venueId: venue.id,
-          name: venue.name,
-          type: venue.type,
-          description: venue.description,
-          address: venue.address,
-          capacity: venue.capacity,
-          startingPrice: venue.startingPrice,
-          parkingCap: venue.parkingCap,
-          roomCount: venue.roomCount,
-        }),
-      });
-
-      if (res.ok) {
-        setSaved(true);
-        setTimeout(() => setSaved(false), 3000);
-        fetchVenueData(venue.id);
-      } else {
-        alert("Failed to update venue details");
-      }
-    } catch {
-      alert("Error updating venue details");
+    if (status === "PENDING") {
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+          <Clock className="w-3.5 h-3.5" />
+          Pending Review
+        </span>
+      );
     }
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700 border border-gray-200">
+        <AlertCircle className="w-3.5 h-3.5" />
+        {status || "Listed"}
+      </span>
+    );
   };
 
-  const handleCreateVenue = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      setCreating(true);
-      const res = await fetch("/api/owner/venue", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...newVenue,
-          images: newVenueImages,
-        }),
-      });
-
-      const json = await res.json();
-      if (json.success && json.data?.venue) {
-        setShowAddModal(false);
-        setNewVenueImages([]);
-        setNewVenue({
-          name: "",
-          type: "Kalyan Mandap",
-          cityId: cities[0]?.id || "",
-          address: "",
-          capacity: 400,
-          startingPrice: 80000,
-          parkingCap: 30,
-          roomCount: 4,
-          description: "",
-        });
-        // Switch to newly created venue
-        fetchVenueData(json.data.venue.id);
-      } else {
-        alert(json.error?.message || "Failed to create venue");
-      }
-    } catch {
-      alert("Error creating venue");
-    } finally {
-      setCreating(false);
-    }
-  };
-
-  const handleAppendPhotos = async () => {
-    if (!venue || additionalImages.length === 0) return;
-
-    try {
-      setAppendingPhotos(true);
-      const res = await fetch("/api/owner/venue", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          venueId: venue.id,
-          imagesToAdd: additionalImages,
-        }),
-      });
-
-      const json = await res.json();
-      if (json.success) {
-        setAdditionalImages([]);
-        fetchVenueData(venue.id);
-      } else {
-        alert(json.error?.message || "Failed to add photos");
-      }
-    } catch {
-      alert("Error adding photos");
-    } finally {
-      setAppendingPhotos(false);
-    }
-  };
-
-  const handleSetPrimaryPhoto = async (imageId: string) => {
-    if (!venue) return;
-    try {
-      const res = await fetch("/api/owner/gallery", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: imageId,
-          venueId: venue.id,
-          setPrimary: true,
-        }),
-      });
-      if (res.ok) {
-        fetchVenueData(venue.id);
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleDeletePhoto = async (imageId: string) => {
-    if (!confirm("Delete this photo from your venue profile?")) return;
-    try {
-      const res = await fetch(`/api/owner/gallery?id=${imageId}`, {
-        method: "DELETE",
-      });
-      if (res.ok) {
-        fetchVenueData(venue?.id);
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  if (loading && !venue) {
+  if (loading) {
     return (
       <div className="p-16 text-center text-xs text-gray-400">
         <Building2 className="w-8 h-8 mx-auto text-gray-300 animate-pulse mb-2" />
-        Loading venue details & Cloudinary gallery...
+        Loading your listed venues...
       </div>
     );
   }
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
-      {/* Top Header & Venue Switcher */}
+      {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-100 shadow-xs">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
             Venue Profile & Photo Management
           </h1>
           <p className="text-xs text-gray-500 mt-0.5">
-            Manage your venue details, guest capacities, and Cloudinary image gallery.
+            View your listed venues, capacities, amenities, and photo gallery.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          {/* Venue Switcher if owner has multiple venues */}
-          {venues.length > 1 && (
-            <div className="relative">
-              <select
-                value={selectedVenueId}
-                onChange={(e) => handleSelectVenue(e.target.value)}
-                className="text-xs font-bold text-gray-800 bg-gray-50 border border-gray-200 rounded-xl py-2 px-3 pr-8 focus:outline-none focus:border-brand-500 appearance-none cursor-pointer"
-              >
-                {venues.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="w-4 h-4 text-gray-400 absolute right-2.5 top-2.5 pointer-events-none" />
-            </div>
-          )}
-
-          {/* Add New Venue Button */}
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add New Venue</span>
-          </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
+            <Lock className="w-3.5 h-3.5 text-slate-500" />
+            Read-Only View
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold border border-brand-100">
+            <Building2 className="w-3.5 h-3.5" />
+            {venues.length} {venues.length === 1 ? "Listed Venue" : "Listed Venues"}
+          </span>
         </div>
       </div>
 
-      {/* Empty State if owner has no venue yet */}
-      {!venue ? (
+      {/* Admin Managed Info Notice */}
+      <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-blue-50/70 border border-blue-100 text-xs text-blue-800">
+        <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
+        <span>
+          Venue details and gallery photos are managed by Venuza Admin. Contact your administrator if you need to update or remove any listing information.
+        </span>
+      </div>
+
+      {/* Empty State */}
+      {venues.length === 0 ? (
         <div className="bg-white rounded-3xl border border-dashed border-gray-200 p-12 text-center max-w-lg mx-auto shadow-xs">
           <div className="w-16 h-16 rounded-3xl bg-brand-50 text-brand-500 flex items-center justify-center mx-auto mb-4 border border-brand-100">
             <Building2 className="w-8 h-8" />
           </div>
-          <h2 className="text-lg font-bold text-gray-900 mb-1">No Venues Found</h2>
-          <p className="text-xs text-gray-500 mb-6 leading-relaxed">
-            You don't have an active venue linked to your owner account yet. Add your first venue along with high-quality Cloudinary photos to start receiving booking enquiries!
+          <h2 className="text-lg font-bold text-gray-900 mb-1">No Listed Venues Yet</h2>
+          <p className="text-xs text-gray-500 leading-relaxed">
+            No venues are currently linked to your owner account. Once an administrator lists and assigns your venue, it will appear here.
           </p>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm inline-flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create Your First Venue</span>
-          </button>
         </div>
       ) : (
-        <>
-          {/* Active Venue Details Form */}
-          <div className="bg-white rounded-3xl border border-gray-100 shadow-card p-6 sm:p-8">
-            {saved && (
-              <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2 animate-in fade-in duration-200">
-                <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Venue details updated successfully!</span>
-              </div>
-            )}
+        <div className="space-y-6">
+          {venues.map((v, idx) => {
+            const coverPhoto =
+              v.images?.find((img) => img.isPrimary)?.url ||
+              v.images?.[0]?.url ||
+              v.coverImage;
+            const amenityNames = (v.amenities || [])
+              .map((a) => (typeof a === "string" ? a : a.name))
+              .filter(Boolean);
 
-            <form onSubmit={handleUpdateProfile} className="space-y-6 text-xs">
-              {/* Section 1: Basic Info */}
-              <div>
-                <h2 className="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2 mb-4 flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-brand-500" />
-                  <span>Basic Venue Details</span>
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block font-semibold text-gray-700 mb-1">Venue Name *</label>
-                    <input
-                      type="text"
-                      required
-                      value={venue.name}
-                      onChange={(e) => setVenue({ ...venue, name: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 font-bold text-gray-900"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-gray-700 mb-1">Venue Type *</label>
-                    <select
-                      value={venue.type}
-                      onChange={(e) => setVenue({ ...venue, type: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white font-medium text-xs focus:outline-none focus:border-brand-500"
-                    >
-                      <option value="Kalyan Mandap">Kalyan Mandap</option>
-                      <option value="Banquet Hall">Banquet Hall</option>
-                      <option value="Hotel">Hotel</option>
-                      <option value="Resort">Resort</option>
-                      <option value="Lawn">Lawn</option>
-                      <option value="Convention Centre">Convention Centre</option>
-                    </select>
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block font-semibold text-gray-700 mb-1">Description *</label>
-                    <textarea
-                      rows={4}
-                      required
-                      value={venue.description}
-                      onChange={(e) => setVenue({ ...venue, description: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 leading-relaxed"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Section 2: Capacity & Pricing */}
-              <div>
-                <h2 className="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2 mb-4 flex items-center gap-2">
-                  <IndianRupee className="w-4 h-4 text-brand-500" />
-                  <span>Capacities & Base Rental Pricing</span>
-                </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div>
-                    <label className="block font-semibold text-gray-700 mb-1">Max Guests</label>
-                    <input
-                      type="number"
-                      value={venue.capacity}
-                      onChange={(e) => setVenue({ ...venue, capacity: Number(e.target.value) })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-gray-700 mb-1">Starting Price (₹)</label>
-                    <input
-                      type="number"
-                      value={venue.startingPrice}
-                      onChange={(e) => setVenue({ ...venue, startingPrice: Number(e.target.value) })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 font-bold"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-gray-700 mb-1">Parking Slots</label>
-                    <input
-                      type="number"
-                      value={venue.parkingCap || 0}
-                      onChange={(e) => setVenue({ ...venue, parkingCap: Number(e.target.value) })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-gray-700 mb-1">AC Rooms Count</label>
-                    <input
-                      type="number"
-                      value={venue.roomCount || 0}
-                      onChange={(e) => setVenue({ ...venue, roomCount: Number(e.target.value) })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Section 3: Physical Address */}
-              <div>
-                <h2 className="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2 mb-4 flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-brand-500" />
-                  <span>Location & Address</span>
-                </h2>
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Full Physical Address</label>
-                  <input
-                    type="text"
-                    required
-                    value={venue.address}
-                    onChange={(e) => setVenue({ ...venue, address: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end pt-4 border-t border-gray-100">
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all"
-                >
-                  <Save className="w-4 h-4" />
-                  <span>Save Venue Profile</span>
-                </button>
-              </div>
-            </form>
-          </div>
-
-          {/* Section 4: Dynamic Cloudinary Photo Gallery */}
-          <div className="bg-white rounded-3xl border border-gray-100 shadow-card p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
-              <div>
-                <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                  <ImageIcon className="w-5 h-5 text-brand-500" />
-                  <span>Venue Photo Gallery ({venue.images?.length || 0} photos)</span>
-                </h2>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  Photos are hosted and delivered via Cloudinary CDN for optimal loading speed.
-                </p>
-              </div>
-            </div>
-
-            {/* Current Photos Grid */}
-            {venue.images && venue.images.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                {venue.images.map((img: any) => (
-                  <div
-                    key={img.id}
-                    className={`relative rounded-2xl border overflow-hidden bg-white shadow-2xs group transition-all ${
-                      img.isPrimary ? "border-brand-500 ring-2 ring-brand-500/20" : "border-gray-200"
-                    }`}
-                  >
-                    <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
-                      <img
-                        src={img.url}
-                        alt={img.caption || venue.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-
-                      {/* Primary Cover Badge */}
-                      {img.isPrimary && (
-                        <div className="absolute top-2 left-2 bg-brand-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-sm">
-                          <Star className="w-3 h-3 fill-white" />
-                          Cover Photo
-                        </div>
+            return (
+              <div
+                key={v.id}
+                className="bg-white rounded-3xl border border-gray-100 shadow-card overflow-hidden"
+              >
+                {/* Venue Summary Banner */}
+                <div className="p-6 sm:p-8 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-slate-50/80 to-white">
+                  <div className="flex items-start gap-4">
+                    <div className="w-20 h-20 rounded-2xl bg-gray-100 border border-gray-200 overflow-hidden shrink-0 flex items-center justify-center">
+                      {coverPhoto ? (
+                        <img
+                          src={coverPhoto}
+                          alt={v.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <Building2 className="w-7 h-7 text-gray-300" />
                       )}
+                    </div>
 
-                      {/* Action buttons */}
-                      <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        {!img.isPrimary && (
-                          <button
-                            type="button"
-                            onClick={() => handleSetPrimaryPhoto(img.id)}
-                            title="Set as Cover Photo"
-                            className="p-1.5 bg-black/60 hover:bg-brand-500 text-white rounded-lg transition-colors shadow-sm"
-                          >
-                            <Star className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => handleDeletePhoto(img.id)}
-                          title="Delete Photo"
-                          className="p-1.5 bg-black/60 hover:bg-rose-600 text-white rounded-lg transition-colors shadow-sm"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] font-bold text-gray-400">#{idx + 1}</span>
+                        <h2 className="text-lg sm:text-xl font-black text-gray-900">{v.name}</h2>
+                        <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                          {v.type}
+                        </span>
+                        {renderStatusBadge(v.status)}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-brand-500" />
+                          {v.address}
+                          {v.city?.name ? `, ${v.city.name}` : ""}
+                        </span>
                       </div>
                     </div>
+                  </div>
 
-                    <div className="p-2.5 bg-white border-t border-gray-100 flex items-center justify-between">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-gray-100 text-gray-700">
-                        {img.category}
+                  {v.status === "APPROVED" && v.slug && (
+                    <Link
+                      href={`/venues/${v.slug}`}
+                      target="_blank"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-bold transition-colors shrink-0 self-start md:self-center"
+                    >
+                      <span>View Live Listing</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </Link>
+                  )}
+                </div>
+
+                {/* Venue Specs & Details (Read-Only) */}
+                <div className="p-6 sm:p-8 space-y-6 text-xs">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                      <span className="text-[11px] text-gray-500 flex items-center gap-1 mb-1">
+                        <IndianRupee className="w-3.5 h-3.5 text-brand-500" />
+                        Starting Rent
                       </span>
-                      <span className="text-[11px] text-gray-500 truncate max-w-[120px]">
-                        {img.caption}
+                      <span className="text-sm font-black text-gray-900">
+                        ₹{Number(v.startingPrice || 0).toLocaleString("en-IN")}
+                      </span>
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                      <span className="text-[11px] text-gray-500 flex items-center gap-1 mb-1">
+                        <Users className="w-3.5 h-3.5 text-brand-500" />
+                        Max Guest Capacity
+                      </span>
+                      <span className="text-sm font-black text-gray-900">
+                        {v.capacity || 0} Guests
+                      </span>
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                      <span className="text-[11px] text-gray-500 flex items-center gap-1 mb-1">
+                        <Car className="w-3.5 h-3.5 text-brand-500" />
+                        Parking Capacity
+                      </span>
+                      <span className="text-sm font-black text-gray-900">
+                        {v.parkingCap ?? 0} Vehicles
+                      </span>
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                      <span className="text-[11px] text-gray-500 flex items-center gap-1 mb-1">
+                        <BedDouble className="w-3.5 h-3.5 text-brand-500" />
+                        AC / Guest Rooms
+                      </span>
+                      <span className="text-sm font-black text-gray-900">
+                        {v.roomCount ?? 0} Rooms
                       </span>
                     </div>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="p-8 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-200 text-xs text-gray-500">
-                No photos uploaded yet. Upload high-resolution photos below to attract event planners!
-              </div>
-            )}
 
-            {/* Upload Additional Photos Section */}
-            <div className="pt-4 border-t border-gray-100 space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-600">
-                Upload Additional Photos to Cloudinary
-              </h3>
+                  {v.description && (
+                    <div className="space-y-1.5">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                        Venue Description
+                      </h3>
+                      <p className="text-gray-700 leading-relaxed bg-gray-50/70 p-4 rounded-2xl border border-gray-100">
+                        {v.description}
+                      </p>
+                    </div>
+                  )}
 
-              <MultiImageUpload
-                value={additionalImages}
-                onChange={setAdditionalImages}
-                maxFiles={10}
-                label="Select Additional Photos"
-                description="Upload hall, lawn, stage, and dining images to expand your venue profile."
-              />
+                  {amenityNames.length > 0 && (
+                    <div className="space-y-2">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Amenities & Features ({amenityNames.length})</span>
+                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        {amenityNames.map((amenity) => (
+                          <span
+                            key={amenity}
+                            className="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-100 font-semibold text-xs"
+                          >
+                            {amenity}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-              {additionalImages.length > 0 && (
-                <div className="flex justify-end pt-2">
-                  <button
-                    type="button"
-                    disabled={appendingPhotos}
-                    onClick={handleAppendPhotos}
-                    className="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm disabled:opacity-50 transition-all"
-                  >
-                    <UploadCloud className="w-4 h-4" />
-                    <span>{appendingPhotos ? "Saving Photos..." : `Save ${additionalImages.length} Photo(s) to Gallery`}</span>
-                  </button>
+                  {/* Read-Only Photo Gallery */}
+                  <div className="pt-4 border-t border-gray-100 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                        <ImageIcon className="w-4 h-4 text-brand-500" />
+                        <span>Listed Venue Photos ({v.images?.length || 0})</span>
+                      </h3>
+                    </div>
+
+                    {v.images && v.images.length > 0 ? (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                        {v.images.map((img) => (
+                          <button
+                            key={img.id}
+                            type="button"
+                            onClick={() =>
+                              setPreviewImage({
+                                url: img.url,
+                                caption: img.caption,
+                                venueName: v.name,
+                              })
+                            }
+                            className={`text-left rounded-2xl border overflow-hidden bg-white shadow-2xs group transition-all ${
+                              img.isPrimary
+                                ? "border-brand-500 ring-2 ring-brand-500/20"
+                                : "border-gray-200 hover:border-gray-300"
+                            }`}
+                          >
+                            <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
+                              <img
+                                src={img.url}
+                                alt={img.caption || v.name}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                              {img.isPrimary && (
+                                <div className="absolute top-2 left-2 bg-brand-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-sm">
+                                  <Star className="w-3 h-3 fill-white" />
+                                  Cover Photo
+                                </div>
+                              )}
+                            </div>
+
+                            {(img.category || img.caption) && (
+                              <div className="p-2.5 bg-white border-t border-gray-100 flex items-center justify-between gap-2">
+                                {img.category && (
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 shrink-0">
+                                    {img.category}
+                                  </span>
+                                )}
+                                <span className="text-[11px] text-gray-500 truncate">
+                                  {img.caption || ""}
+                                </span>
+                              </div>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="p-6 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-200 text-xs text-gray-500">
+                        No photos listed for this venue yet.
+                      </div>
+                    )}
+                  </div>
                 </div>
-              )}
-            </div>
-          </div>
-        </>
+              </div>
+            );
+          })}
+        </div>
       )}
 
-      {/* Add New Venue Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+      {/* Read-Only Lightbox Image Preview */}
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setPreviewImage(null)}
+        >
+          <div
+            className="relative max-w-3xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">Add New Venue</h2>
-                <p className="text-xs text-gray-500">
-                  Register another venue under your owner account with Cloudinary photos.
-                </p>
+                <h3 className="text-sm font-bold text-gray-900">{previewImage.venueName}</h3>
+                {previewImage.caption && (
+                  <p className="text-xs text-gray-500">{previewImage.caption}</p>
+                )}
               </div>
               <button
-                onClick={() => {
-                  setShowAddModal(false);
-                  setNewVenueImages([]);
-                }}
-                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+                type="button"
+                onClick={() => setPreviewImage(null)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-
-            <form onSubmit={handleCreateVenue} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Venue Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={newVenue.name}
-                  onChange={(e) => setNewVenue({ ...newVenue, name: e.target.value })}
-                  placeholder="e.g. Royal Palace Banquet & Lawns"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 font-bold text-gray-900"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Venue Type *</label>
-                  <select
-                    value={newVenue.type}
-                    onChange={(e) => setNewVenue({ ...newVenue, type: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
-                  >
-                    <option value="Kalyan Mandap">Kalyan Mandap</option>
-                    <option value="Banquet Hall">Banquet Hall</option>
-                    <option value="Hotel">Hotel</option>
-                    <option value="Resort">Resort</option>
-                    <option value="Lawn">Lawn</option>
-                    <option value="Convention Centre">Convention Centre</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">City *</label>
-                  <select
-                    value={newVenue.cityId}
-                    onChange={(e) => setNewVenue({ ...newVenue, cityId: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
-                  >
-                    {cities.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Physical Address *</label>
-                <input
-                  type="text"
-                  required
-                  value={newVenue.address}
-                  onChange={(e) => setNewVenue({ ...newVenue, address: e.target.value })}
-                  placeholder="e.g. Near Info City, Patia, Bhubaneswar"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Max Guests</label>
-                  <input
-                    type="number"
-                    value={newVenue.capacity}
-                    onChange={(e) => setNewVenue({ ...newVenue, capacity: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Starting Price (₹)</label>
-                  <input
-                    type="number"
-                    value={newVenue.startingPrice}
-                    onChange={(e) => setNewVenue({ ...newVenue, startingPrice: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 font-bold"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Parking Slots</label>
-                  <input
-                    type="number"
-                    value={newVenue.parkingCap}
-                    onChange={(e) => setNewVenue({ ...newVenue, parkingCap: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">AC Rooms</label>
-                  <input
-                    type="number"
-                    value={newVenue.roomCount}
-                    onChange={(e) => setNewVenue({ ...newVenue, roomCount: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Description</label>
-                <textarea
-                  rows={3}
-                  value={newVenue.description}
-                  onChange={(e) => setNewVenue({ ...newVenue, description: e.target.value })}
-                  placeholder="Highlights, bridal room availability, catering policies..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 leading-relaxed"
-                />
-              </div>
-
-              {/* Cloudinary Multiple Image Upload */}
-              <div className="pt-2 border-t border-gray-100">
-                <MultiImageUpload
-                  value={newVenueImages}
-                  onChange={setNewVenueImages}
-                  maxFiles={12}
-                  label="Venue Photos (Cloudinary)"
-                  description="Upload multiple venue photos. Choose one as Cover photo to showcase in search results."
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-4 border-t border-gray-100 sticky bottom-0 bg-white py-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowAddModal(false);
-                    setNewVenueImages([]);
-                  }}
-                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={creating}
-                  className="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold shadow-sm disabled:opacity-50"
-                >
-                  {creating ? "Creating Venue..." : "Create Venue"}
-                </button>
-              </div>
-            </form>
+            <div className="bg-black flex items-center justify-center max-h-[75vh]">
+              <img
+                src={previewImage.url}
+                alt={previewImage.caption || previewImage.venueName}
+                className="max-h-[75vh] w-auto object-contain"
+              />
+            </div>
           </div>
         </div>
       )}

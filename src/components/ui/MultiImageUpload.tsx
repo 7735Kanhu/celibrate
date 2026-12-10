@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import Image from "next/image";
 import {
   UploadCloud,
@@ -10,7 +10,6 @@ import {
   Loader2,
   Image as ImageIcon,
   AlertCircle,
-  Sparkles,
 } from "lucide-react";
 
 export interface VenueImageItem {
@@ -45,25 +44,12 @@ export default function MultiImageUpload({
   value = [],
   onChange,
   maxFiles = 10,
-  label = "Venue Photos (Cloudinary)",
+  label = "Venue Photos",
   description = "Upload multiple high-resolution photos of your venue. The cover photo will appear on search listings.",
 }: MultiImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isCloudinaryConfigured, setIsCloudinaryConfigured] = useState<boolean | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Check Cloudinary connection status
-  useEffect(() => {
-    fetch("/api/upload/cloudinary")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && data.data) {
-          setIsCloudinaryConfigured(data.data.isCloudinaryConfigured);
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   const handleFilesSelected = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -94,7 +80,7 @@ export default function MultiImageUpload({
       const json = await res.json();
 
       if (!res.ok || !json.success) {
-        throw new Error(json.error?.message || "Failed to upload images to Cloudinary");
+        throw new Error(json.error?.message || "Failed to upload images");
       }
 
       const uploadedImages: VenueImageItem[] = json.data.images.map(
@@ -164,19 +150,7 @@ export default function MultiImageUpload({
           <p className="text-[11px] text-gray-500 mt-0.5">{description}</p>
         </div>
 
-        {/* Cloudinary connection badge */}
         <div className="flex items-center gap-1.5 self-start sm:self-auto">
-          {isCloudinaryConfigured ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <Sparkles className="w-3 h-3 text-emerald-600" />
-              Cloudinary Active
-            </span>
-          ) : isCloudinaryConfigured === false ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
-              <AlertCircle className="w-3 h-3" />
-              Local Storage Fallback
-            </span>
-          ) : null}
           <span className="text-[11px] font-medium text-gray-400">
             ({value.length}/{maxFiles} photos)
           </span>
@@ -211,8 +185,8 @@ export default function MultiImageUpload({
         {uploading ? (
           <div className="flex flex-col items-center gap-2 py-2">
             <Loader2 className="w-8 h-8 text-brand-500 animate-spin" />
-            <p className="text-xs font-bold text-gray-700">Uploading to Cloudinary...</p>
-            <p className="text-[11px] text-gray-400">Optimizing resolution and generating dynamic URLs</p>
+            <p className="text-xs font-bold text-gray-700">Uploading photos...</p>
+            <p className="text-[11px] text-gray-400">Optimizing resolution and generating image URLs</p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-1.5 py-1">

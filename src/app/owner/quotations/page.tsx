@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { sanitizeAmountInput } from "@/lib/utils";
 import {
   FileText,
   Plus,
@@ -54,8 +55,8 @@ function OwnerQuotationsContent() {
     eventType: prefillEventType,
     eventDate: prefillEventDate,
     guestCount: Number(prefillGuests) || 300,
-    discount: 0,
-    tax: 0,
+    discount: "0" as string | number,
+    tax: "0" as string | number,
     validUntil: "",
     terms: "1. 25% Advance payment required to confirm booking.\n2. Music allowed until 10:00 PM per city guidelines.\n3. Outside decor allowed with prior approval.",
     notes: "We look forward to hosting your dream celebration with Venuza!",
@@ -158,7 +159,12 @@ function OwnerQuotationsContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
-          items,
+          discount: Number(formData.discount) || 0,
+          tax: Number(formData.tax) || 0,
+          items: items.map((item) => ({
+            ...item,
+            unitPrice: Number(item.unitPrice) || 0,
+          })),
         }),
       });
       const json = await res.json();
@@ -491,10 +497,11 @@ function OwnerQuotationsContent() {
                           </td>
                           <td className="p-2">
                             <input
-                              type="number"
-                              min={0}
+                              type="text"
+                              inputMode="decimal"
+                              placeholder="0"
                               value={item.unitPrice}
-                              onChange={(e) => handleItemChange(idx, "unitPrice", Number(e.target.value))}
+                              onChange={(e) => handleItemChange(idx, "unitPrice", sanitizeAmountInput(e.target.value))}
                               className="w-full text-xs border border-slate-200 rounded-lg p-1.5"
                             />
                           </td>
@@ -523,10 +530,10 @@ function OwnerQuotationsContent() {
                   <div>
                     <label className="text-xs font-semibold text-slate-600 block mb-1">Special Discount (₹)</label>
                     <input
-                      type="number"
-                      min={0}
+                      type="text"
+                      inputMode="decimal"
                       value={formData.discount}
-                      onChange={(e) => setFormData({ ...formData, discount: Number(e.target.value) })}
+                      onChange={(e) => setFormData({ ...formData, discount: sanitizeAmountInput(e.target.value) })}
                       className="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white"
                       placeholder="0"
                     />

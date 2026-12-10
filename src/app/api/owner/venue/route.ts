@@ -44,36 +44,37 @@ export async function GET(request: Request) {
       cityMap[c.name] = c;
     });
 
-    const allVenues = allVenuesRaw.map((v: any) => ({
-      id: v._id,
-      name: v.name,
-      slug: v.slug,
-      status: v.status,
-    }));
+    const formatVenue = (raw: any) => {
+      const c = cityMap[raw.cityId] || { name: raw.cityId, id: raw.cityId, areas: [] };
+      const matchingArea = c.areas?.find((a: any) => a._id === raw.areaId || a.id === raw.areaId);
 
-    let targetVenueRaw = null;
-    if (venueId) {
-      targetVenueRaw = allVenuesRaw.find((v: any) => v._id === venueId);
-    } else if (allVenuesRaw.length > 0) {
-      targetVenueRaw = allVenuesRaw[0];
-    }
-
-    let venue = null;
-    if (targetVenueRaw) {
-      const c = cityMap[targetVenueRaw.cityId] || { name: targetVenueRaw.cityId, id: targetVenueRaw.cityId, areas: [] };
-      const matchingArea = c.areas?.find((a: any) => a._id === targetVenueRaw.areaId || a.id === targetVenueRaw.areaId);
-
-      venue = {
-        ...targetVenueRaw,
-        id: targetVenueRaw._id,
-        type: targetVenueRaw.venueType,
-        capacity: targetVenueRaw.maxCapacity,
+      return {
+        ...raw,
+        id: String(raw._id || raw.id),
+        type: raw.venueType || raw.type || "Venue",
+        capacity: raw.maxCapacity ?? raw.capacity ?? 0,
+        startingPrice: raw.rentPerDay ?? raw.startingPrice ?? 0,
         city: { id: c.id, name: c.name },
         area: matchingArea ? { id: matchingArea._id || matchingArea.id, name: matchingArea.name } : null,
-        packages: (targetVenueRaw.packages || []).map((p: any) => ({ ...p, id: p._id || p.id })),
-        amenities: (targetVenueRaw.amenities || []).map((a: any) => ({ ...a, id: a._id || a.id })),
-        images: (targetVenueRaw.images || []).map((img: any) => ({ ...img, id: img._id || img.id, isPrimary: img.isCover })),
+        packages: (raw.packages || []).map((p: any) => ({ ...p, id: p._id || p.id })),
+        amenities: (raw.amenities || []).map((a: any) =>
+          typeof a === "string" ? { id: a, name: a } : { ...a, id: a._id || a.id }
+        ),
+        images: (raw.images || []).map((img: any) => ({
+          ...img,
+          id: img._id || img.id,
+          isPrimary: Boolean(img.isCover),
+        })),
       };
+    };
+
+    const allVenues = allVenuesRaw.map(formatVenue);
+
+    let venue = null;
+    if (venueId) {
+      venue = allVenues.find((v: any) => v.id === venueId) || null;
+    } else if (allVenues.length > 0) {
+      venue = allVenues[0];
     }
 
     return NextResponse.json({
@@ -96,9 +97,9 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const currentUser = await getCurrentUser();
-    if (!currentUser || (currentUser.role !== "VENUE_OWNER" && currentUser.role !== "ADMIN")) {
+    if (!currentUser || currentUser.role !== "ADMIN") {
       return NextResponse.json(
-        { success: false, error: { code: "FORBIDDEN", message: "Unauthorized. Venue Owner or Admin required." } },
+        { success: false, error: { code: "FORBIDDEN", message: "Only Admin can add venues." } },
         { status: 403 }
       );
     }
@@ -198,9 +199,9 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   try {
     const currentUser = await getCurrentUser();
-    if (!currentUser || (currentUser.role !== "VENUE_OWNER" && currentUser.role !== "ADMIN")) {
+    if (!currentUser || currentUser.role !== "ADMIN") {
       return NextResponse.json(
-        { success: false, error: { code: "FORBIDDEN", message: "Unauthorized" } },
+        { success: false, error: { code: "FORBIDDEN", message: "Venue profile editing is restricted to Admin." } },
         { status: 403 }
       );
     }

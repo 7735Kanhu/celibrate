@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { sanitizeAmountInput } from "@/lib/utils";
 import {
   ArrowLeft,
   Calendar,
@@ -737,12 +738,12 @@ export default function OwnerBookingDetailPage() {
               <div>
                 <label className="font-semibold text-slate-700 block mb-1">Amount Spent (₹) *</label>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
                   required
-                  min={1}
                   placeholder="e.g. 25000"
                   value={expenseForm.amount}
-                  onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })}
+                  onChange={(e) => setExpenseForm({ ...expenseForm, amount: sanitizeAmountInput(e.target.value) })}
                   className="w-full border border-slate-200 rounded-xl px-3 py-2 font-bold"
                 />
               </div>
@@ -795,11 +796,12 @@ export default function OwnerBookingDetailPage() {
               <div>
                 <label className="font-semibold text-slate-700 block mb-1">Amount Received (₹) *</label>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
                   required
-                  min={1}
+                  placeholder="e.g. 25000"
                   value={paymentAmount}
-                  onChange={(e) => setPaymentAmount(e.target.value)}
+                  onChange={(e) => setPaymentAmount(sanitizeAmountInput(e.target.value))}
                   className="w-full border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-900"
                 />
               </div>

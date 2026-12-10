@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { sanitizeAmountInput } from "@/lib/utils";
 import {
   FileSpreadsheet,
   Search,
@@ -50,8 +51,8 @@ function AdminQuotationsContent() {
     eventType: prefillEventType,
     eventDate: prefillEventDate,
     guestCount: Number(prefillGuests) || 300,
-    discount: 0,
-    tax: 0,
+    discount: "0" as string | number,
+    tax: "0" as string | number,
     validUntil: "",
     terms: "1. 25% Advance payment required to confirm booking.\n2. Music allowed until 10:00 PM per city guidelines.\n3. Outside decor allowed with prior approval.",
     notes: "We look forward to hosting your dream celebration with Venuza!",
@@ -150,7 +151,12 @@ function AdminQuotationsContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
-          items,
+          discount: Number(formData.discount) || 0,
+          tax: Number(formData.tax) || 0,
+          items: items.map((item) => ({
+            ...item,
+            unitPrice: Number(item.unitPrice) || 0,
+          })),
         }),
       });
       const json = await res.json();
@@ -448,10 +454,10 @@ function AdminQuotationsContent() {
 
                       <div className="col-span-6 sm:col-span-2">
                         <input
-                          type="number"
-                          min={0}
+                          type="text"
+                          inputMode="decimal"
                           value={item.unitPrice}
-                          onChange={(e) => handleItemChange(idx, "unitPrice", e.target.value)}
+                          onChange={(e) => handleItemChange(idx, "unitPrice", sanitizeAmountInput(e.target.value))}
                           placeholder="Unit Price"
                           className="w-full p-2 bg-white border border-gray-200 rounded-lg text-xs font-semibold"
                         />
@@ -477,20 +483,22 @@ function AdminQuotationsContent() {
                   <div>
                     <label className="block font-semibold mb-1 text-gray-700">Special Discount (₹)</label>
                     <input
-                      type="number"
-                      min={0}
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="0"
                       value={formData.discount}
-                      onChange={(e) => setFormData({ ...formData, discount: Number(e.target.value) })}
+                      onChange={(e) => setFormData({ ...formData, discount: sanitizeAmountInput(e.target.value) })}
                       className="w-full p-2 bg-white border border-gray-200 rounded-lg"
                     />
                   </div>
                   <div>
                     <label className="block font-semibold mb-1 text-gray-700">GST / Tax (₹)</label>
                     <input
-                      type="number"
-                      min={0}
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="0"
                       value={formData.tax}
-                      onChange={(e) => setFormData({ ...formData, tax: Number(e.target.value) })}
+                      onChange={(e) => setFormData({ ...formData, tax: sanitizeAmountInput(e.target.value) })}
                       className="w-full p-2 bg-white border border-gray-200 rounded-lg"
                     />
                   </div>
