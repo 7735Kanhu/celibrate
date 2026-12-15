@@ -57,8 +57,18 @@ export default async function VenuesPage(props: { searchParams: Promise<{ [key: 
 
   if (city) {
     const matched = cityMap[city.toLowerCase()];
-    if (matched) query.cityId = matched._id;
-    else query.cityId = city;
+    if (matched) {
+      const cityTokens = [matched._id, matched.id, matched.slug, matched.name].filter(Boolean);
+      const cityFilter = {
+        $or: [
+          { cityId: { $in: cityTokens } },
+          { cityName: new RegExp(`^${matched.name}$`, "i") },
+        ],
+      };
+      query.$and = [...(query.$and || []), cityFilter];
+    } else {
+      query.cityId = city;
+    }
   }
 
   if (area) {

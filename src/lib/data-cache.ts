@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { connectMongo } from "@/lib/mongodb";
-import { City, EventCategory, Venue } from "@/models";
+import { City, EventCategory, Venue, BlogPost } from "@/models";
 
 const VENUE_CARD_SELECT =
   "_id name slug venueType type maxCapacity capacity rentPerDay startingPrice pricePerPlateVeg pricePerPlateNonVeg rating reviewCount cityId cityName areaId address coverImage images isFeatured isVerified";
@@ -47,34 +47,77 @@ function formatCardVenue(v: any, cityMap: Record<string, any>) {
   };
 }
 
+/**
+ * Count active (non-archived) venues grouped by canonical city _id,
+ * matching venues stored by cityId (_id, slug, or name) or cityName.
+ */
+export async function getCityVenueCountMap(allCities: any[]): Promise<Record<string, number>> {
+  const cityLookup: Record<string, string> = {};
+  allCities.forEach((c: any) => {
+    const canonicalId = String(c._id || c.id);
+    cityLookup[canonicalId] = canonicalId;
+    if (c.id) cityLookup[String(c.id)] = canonicalId;
+    if (c.slug) cityLookup[String(c.slug).toLowerCase()] = canonicalId;
+    if (c.name) cityLookup[String(c.name).toLowerCase()] = canonicalId;
+  });
+
+  const rawVenues = await Venue.find({ isArchived: { $ne: true } })
+    .select("cityId cityName")
+    .lean();
+
+  const counts: Record<string, number> = {};
+  rawVenues.forEach((v: any) => {
+    const cityIdStr = v.cityId ? String(v.cityId) : "";
+    const keyById = cityIdStr
+      ? cityLookup[cityIdStr] || cityLookup[cityIdStr.toLowerCase()]
+      : undefined;
+    const keyByName = v.cityName
+      ? cityLookup[String(v.cityName).toLowerCase()]
+      : undefined;
+    const matchedCityId = keyById || keyByName;
+    if (matchedCityId) {
+      counts[matchedCityId] = (counts[matchedCityId] || 0) + 1;
+    }
+  });
+
+  return counts;
+}
+
 export const getCachedCities = unstable_cache(
   async () => {
     try {
       const conn = await connectMongo();
       if (!conn) return [];
-      const rawCities = await City.find().sort({ isPopular: -1, venueCount: -1 }).lean();
-      return rawCities.map((c: any) => ({
-        _id: String(c._id),
-        id: String(c._id),
-        name: c.name,
-        slug: c.slug,
-        image: c.image || `/images/cities/${c.slug}.jpg`,
-        venueCount: c.venueCount ?? 0,
-        isPopular: Boolean(c.isPopular),
-        areas: (c.areas || []).map((a: any) => ({
-          _id: String(a._id || a.id || ""),
-          id: String(a._id || a.id || ""),
-          name: a.name,
-          slug: a.slug,
-        })),
-      }));
+      const rawCities = await City.find().sort({ isPopular: -1, name: 1 }).lean();
+      const countsByCity = await getCityVenueCountMap(rawCities);
+
+      return rawCities
+        .map((c: any) => ({
+          _id: String(c._id),
+          id: String(c._id),
+          name: c.name,
+          slug: c.slug,
+          image: c.image || `/images/cities/${c.slug}.jpg`,
+          venueCount: countsByCity[String(c._id)] ?? 0,
+          isPopular: Boolean(c.isPopular),
+          areas: (c.areas || []).map((a: any) => ({
+            _id: String(a._id || a.id || ""),
+            id: String(a._id || a.id || ""),
+            name: a.name,
+            slug: a.slug,
+          })),
+        }))
+        .sort((a, b) => {
+          if (a.isPopular !== b.isPopular) return a.isPopular ? -1 : 1;
+          return b.venueCount - a.venueCount;
+        });
     } catch (err) {
       console.warn("getCachedCities fallback:", err);
       return [];
     }
   },
-  ["celibrate-cities-v1"],
-  { revalidate: 120, tags: ["cities"] }
+  ["celibrate-cities-v2"],
+  { revalidate: 60, tags: ["cities", "venues"] }
 );
 
 export const getCachedCategories = unstable_cache(
@@ -103,15 +146,20 @@ export const getCachedHomeData = unstable_cache(
   async () => {
     try {
       const conn = await connectMongo();
-      if (!conn) return { categories: [], popularVenues: [], cities: [] };
+      if (!conn) return { categories: [], popularVenues: [], cities: [], blogPosts: [] };
 
-      const [categoriesRaw, popularVenuesRaw, allCities] = await Promise.all([
+      const [categoriesRaw, popularVenuesRaw, allCities, blogPostsRaw] = await Promise.all([
         EventCategory.find().limit(8).lean(),
         Venue.find({ isFeatured: true, isArchived: { $ne: true } })
           .select(VENUE_CARD_SELECT)
           .limit(6)
           .lean(),
         City.find().sort({ isPopular: -1, venueCount: -1 }).lean(),
+        BlogPost.find({ $or: [{ isPublished: true }, { isPublished: { $exists: false } }] })
+          .select("_id title slug excerpt image category author readTime createdAt")
+          .sort({ createdAt: -1 })
+          .limit(3)
+          .lean(),
       ]);
 
       const cityMap: Record<string, any> = {};
@@ -120,6 +168,8 @@ export const getCachedHomeData = unstable_cache(
         cityMap[c.slug] = c;
         cityMap[c.name.toLowerCase()] = c;
       });
+
+      const countsByCity = await getCityVenueCountMap(allCities);
 
       return {
         categories: categoriesRaw.map((c: any) => ({
@@ -130,19 +180,37 @@ export const getCachedHomeData = unstable_cache(
           image: c.image || `/images/categories/${c.slug}.jpg`,
         })),
         popularVenues: popularVenuesRaw.map((v: any) => formatCardVenue(v, cityMap)),
-        cities: allCities.slice(0, 6).map((c: any) => ({
-          id: String(c._id),
-          name: c.name,
-          slug: c.slug,
-          image: c.image || `/images/cities/${c.slug}.jpg`,
-          venueCount: c.venueCount ?? 0,
+        cities: allCities
+          .map((c: any) => ({
+            id: String(c._id),
+            name: c.name,
+            slug: c.slug,
+            image: c.image || `/images/cities/${c.slug}.jpg`,
+            venueCount: countsByCity[String(c._id)] ?? 0,
+            isPopular: Boolean(c.isPopular),
+          }))
+          .sort((a: any, b: any) => {
+            if (a.isPopular !== b.isPopular) return a.isPopular ? -1 : 1;
+            return b.venueCount - a.venueCount;
+          })
+          .slice(0, 6),
+        blogPosts: (blogPostsRaw || []).map((b: any) => ({
+          id: String(b._id),
+          title: b.title,
+          slug: b.slug,
+          excerpt: b.excerpt,
+          image: b.image,
+          category: b.category,
+          author: b.author,
+          readTime: b.readTime,
+          createdAt: b.createdAt ? new Date(b.createdAt).toISOString() : new Date().toISOString(),
         })),
       };
     } catch (err) {
       console.warn("getCachedHomeData fallback:", err);
-      return { categories: [], popularVenues: [], cities: [] };
+      return { categories: [], popularVenues: [], cities: [], blogPosts: [] };
     }
   },
   ["venuza-home-v1"],
-  { revalidate: 60, tags: ["home", "venues", "cities", "categories"] }
+  { revalidate: 60, tags: ["home", "venues", "cities", "categories", "blog"] }
 );

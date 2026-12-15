@@ -3,7 +3,7 @@ import { getCachedCities } from "@/lib/data-cache";
 import Link from "next/link";
 import Image from "next/image";
 
-export const revalidate = 120;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Cities | Venuza",
@@ -39,7 +39,9 @@ export default async function CitiesPage() {
               </div>
               <div>
                 <h3 className="font-bold text-gray-900 text-lg group-hover:text-brand-500 transition-colors">{city.name}</h3>
-                <p className="text-sm text-gray-500">{city.venueCount} Venues</p>
+                <p className="text-sm text-gray-500">
+                  {city.venueCount} {city.venueCount === 1 ? "Venue" : "Venues"}
+                </p>
               </div>
             </Link>
           ))}

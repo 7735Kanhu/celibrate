@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Sparkles, MapPin, Search as SearchIcon, Calendar, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Sparkles, MapPin, Search as SearchIcon, Calendar, CheckCircle2, Clock } from "lucide-react";
 import HeroSearch from "@/components/home/HeroSearch";
 import VenueCard from "@/components/ui/VenueCard";
 import { connectMongo } from "@/lib/mongodb";
@@ -9,7 +9,7 @@ import { getCachedHomeData } from "@/lib/data-cache";
 export const revalidate = 60;
 
 export default async function Home() {
-  const { categories, popularVenues, cities } = await getCachedHomeData();
+  const { categories, popularVenues, cities, blogPosts } = await getCachedHomeData();
 
   return (
     <>
@@ -185,13 +185,80 @@ export default async function Home() {
                 </div>
                 <div className="text-center">
                   <h3 className="font-bold text-gray-900 text-lg group-hover:text-brand-500 transition-colors">{city.name}</h3>
-                  <p className="text-sm text-gray-500">{city.venueCount} Venues</p>
+                  <p className="text-sm text-gray-500">
+                    {city.venueCount} {city.venueCount === 1 ? "Venue" : "Venues"}
+                  </p>
                 </div>
               </Link>
             ))}
           </div>
         </div>
       </section>
+
+      {/* Latest Celebration Guides & Blog */}
+      {blogPosts && blogPosts.length > 0 && (
+        <section className="py-20 bg-white">
+          <div className="container mx-auto px-4">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+              <div>
+                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                  Event Planning Guides &amp; Tips
+                </h2>
+                <p className="text-gray-600 max-w-2xl text-lg">
+                  Expert venue guides, wedding budgets, and celebration checklists from Venuza.
+                </p>
+              </div>
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-2 text-brand-500 font-semibold hover:text-brand-600 transition-colors"
+              >
+                Read All Articles <ArrowRight className="w-5 h-5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+              {blogPosts.map((post: any) => (
+                <Link
+                  key={post.id}
+                  href={`/blog/${post.slug}`}
+                  className="group bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover transition-all border border-gray-100 flex flex-col"
+                >
+                  <div className="relative aspect-[16/9] bg-gray-100 overflow-hidden">
+                    <img
+                      src={
+                        post.image ||
+                        "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1200"
+                      }
+                      alt={post.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <span className="absolute top-3 left-3 px-2.5 py-1 bg-white/90 backdrop-blur-sm text-gray-900 text-[10px] font-bold uppercase tracking-wider rounded shadow-sm">
+                      {post.category}
+                    </span>
+                  </div>
+                  <div className="p-6 flex flex-col flex-1">
+                    <h3 className="font-bold text-lg text-gray-900 mb-2 group-hover:text-brand-600 transition-colors line-clamp-2">
+                      {post.title}
+                    </h3>
+                    <p className="text-gray-600 text-sm line-clamp-2 flex-1 mb-4">
+                      {post.excerpt}
+                    </p>
+                    <div className="flex items-center justify-between pt-3 border-t border-gray-100 text-xs text-gray-500">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-brand-500" />
+                        {post.readTime || "5 min read"}
+                      </span>
+                      <span className="font-semibold text-brand-500 group-hover:text-brand-600 inline-flex items-center gap-1">
+                        Read More <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Final CTA */}
       <section className="py-24 bg-brand-500 relative overflow-hidden">

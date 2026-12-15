@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { connectMongo } from "@/lib/mongodb";
 import { Venue, City, User, Enquiry, Booking, Review, AuditLog } from "@/models";
 import { authenticateApi } from "@/lib/auth";
@@ -265,6 +265,9 @@ export async function POST(request: Request) {
 
     revalidateTag("home");
     revalidateTag("venues");
+    revalidateTag("cities");
+    revalidatePath("/");
+    revalidatePath("/cities");
 
     return NextResponse.json({
       success: true,

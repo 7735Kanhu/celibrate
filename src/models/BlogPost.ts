@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document, Model } from "mongoose";
+import mongoose, { Schema, Model } from "mongoose";
 import crypto from "crypto";
 
 export interface IBlogPost {
@@ -12,7 +12,9 @@ export interface IBlogPost {
   author: string;
   category: string;
   readTime: string;
+  isPublished: boolean;
   createdAt: Date;
+  updatedAt?: Date;
 }
 
 const BlogPostSchema = new Schema<IBlogPost>(
@@ -26,9 +28,10 @@ const BlogPostSchema = new Schema<IBlogPost>(
     author: { type: String, default: "Venuza Team" },
     category: { type: String, required: true, index: true },
     readTime: { type: String, default: "5 min read" },
+    isPublished: { type: Boolean, default: true, index: true },
   },
   {
-    timestamps: { createdAt: true, updatedAt: false },
+    timestamps: { createdAt: true, updatedAt: true },
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
   }
