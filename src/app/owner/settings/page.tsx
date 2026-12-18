@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ChangePasswordForm from "@/components/auth/ChangePasswordForm";
 import {
   User,
   Building,
@@ -229,6 +230,13 @@ export default function OwnerSettingsPage() {
           </div>
         </div>
       </div>
+
+      {/* Password & Security */}
+      <ChangePasswordForm
+        title="Change Owner Password"
+        subtitle="Update the password used to sign in to your Venue Owner portal."
+        forgotHref="/forgot-password"
+      />
     </div>
   );
 }

@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
-import { Mail, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Mail, ArrowRight, CheckCircle2, AlertCircle, RotateCcw } from "lucide-react";
 import VenuzaLogo from "@/components/ui/VenuzaLogo";
 
-export default function ForgotPasswordPage() {
+function ForgotPasswordContent() {
+  const searchParams = useSearchParams();
+  const fromAdmin = searchParams.get("from") === "admin";
+  const backLoginHref = fromAdmin ? "/admin/login" : "/login";
+
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -16,11 +21,24 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     setError("");
 
-    // Simulate password reset email send
-    setTimeout(() => {
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      const json = await res.json();
+      if (res.ok && json.success) {
+        setSent(true);
+      } else {
+        setError(json.error?.message || "Failed to send password reset instructions");
+      }
+    } catch {
+      setError("Network error while requesting password reset. Please try again.");
+    } finally {
       setLoading(false);
-      setSent(true);
-    }, 800);
+    }
   };
 
   return (
@@ -33,7 +51,7 @@ export default function ForgotPasswordPage() {
           Reset your password
         </h2>
         <p className="mt-2 text-sm text-gray-600">
-          Enter your registered email address to receive password reset instructions.
+          Enter your registered email address to receive a secure password reset link.
         </p>
       </div>
 
@@ -44,23 +62,31 @@ export default function ForgotPasswordPage() {
               <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900">Reset Link Sent</h3>
-              <p className="text-sm text-gray-600">
-                If an account exists for <span className="font-semibold text-gray-800">{email}</span>, you will receive password reset instructions shortly.
+              <h3 className="text-lg font-bold text-gray-900">Check Your Email</h3>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                If an active Venuza account exists for{" "}
+                <span className="font-semibold text-gray-900">{email}</span>, we have sent a password reset link that expires in{" "}
+                <strong>30 minutes</strong>.
               </p>
-              <div className="pt-4">
+              <p className="text-xs text-gray-400">
+                Didn&apos;t see the email? Check your spam or promotions folder.
+              </p>
+
+              <div className="pt-4 space-y-2.5">
                 <Link
-                  href="/reset-password?token=demo-token"
-                  className="block w-full py-2.5 px-4 bg-brand-50 hover:bg-brand-100 text-brand-600 rounded-xl font-semibold text-sm transition-colors mb-2 text-center"
-                >
-                  Proceed to Reset Password (Demo Simulation)
-                </Link>
-                <Link
-                  href="/login"
-                  className="text-xs text-gray-500 hover:text-gray-700 font-medium"
+                  href={backLoginHref}
+                  className="block w-full py-2.5 px-4 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold text-sm transition-colors text-center shadow-sm"
                 >
                   Back to Sign In
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => setSent(false)}
+                  className="inline-flex items-center justify-center gap-1.5 w-full py-2 text-xs text-gray-500 hover:text-gray-800 font-semibold"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Try another email address
+                </button>
               </div>
             </div>
           ) : (
@@ -92,12 +118,12 @@ export default function ForgotPasswordPage() {
                 disabled={loading}
                 className="w-full py-3 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold text-sm transition-all shadow-md hover:shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                {loading ? "Sending link..." : "Send Reset Link"}
+                {loading ? "Sending reset email..." : "Send Reset Link"}
                 <ArrowRight className="w-4 h-4" />
               </button>
 
               <div className="text-center pt-2">
-                <Link href="/login" className="text-xs text-brand-600 hover:underline">
+                <Link href={backLoginHref} className="text-xs text-brand-600 hover:underline">
                   Remember password? Sign In
                 </Link>
               </div>
@@ -106,5 +132,19 @@ export default function ForgotPasswordPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ForgotPasswordPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center text-xs text-gray-400">
+          Loading password reset...
+        </div>
+      }
+    >
+      <ForgotPasswordContent />
+    </Suspense>
   );
 }

@@ -110,6 +110,8 @@ export default function VenueFilters() {
           <option value="Resort">Resort</option>
           <option value="Lawn">Lawn</option>
           <option value="Convention Centre">Convention Centre</option>
+          <option value="Farmhouse">Farmhouse</option>
+          <option value="Restaurant">Restaurant</option>
           <option value="Party Hall">Party Hall</option>
         </select>
       </div>

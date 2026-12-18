@@ -49,3 +49,33 @@ export const ProfileSchema = z.object({
   phone: z.string().min(10, { message: "Please enter a valid phone number" }),
   city: z.string().optional(),
 });
+
+export const ForgotPasswordSchema = z.object({
+  email: z.string().email({ message: "Please enter a valid email address" }),
+});
+
+export const ResetPasswordSchema = z
+  .object({
+    token: z.string().min(10, { message: "Invalid or missing reset token" }),
+    password: z.string().min(6, { message: "Password must be at least 6 characters" }),
+    confirmPassword: z.string().min(6, { message: "Please confirm your new password" }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+export const ChangePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, { message: "Please enter your current password" }),
+    newPassword: z.string().min(6, { message: "New password must be at least 6 characters" }),
+    confirmPassword: z.string().min(6, { message: "Please confirm your new password" }),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "New passwords do not match",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: "New password must be different from your current password",
+    path: ["newPassword"],
+  });

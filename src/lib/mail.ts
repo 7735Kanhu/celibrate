@@ -2,11 +2,16 @@ import nodemailer from "nodemailer";
 import path from "path";
 import fs from "fs";
 
-const PRODUCTION_APP_URL = "https://celibrates.vercel.app";
+const PRODUCTION_APP_URL = "https://www.venuza.co.in";
 
 function getAppBaseUrl(): string {
   const raw = (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "");
-  if (!raw || raw.includes("localhost") || raw.includes("127.0.0.1")) {
+  if (
+    !raw ||
+    raw.includes("localhost") ||
+    raw.includes("127.0.0.1") ||
+    raw.includes("celibrates.vercel.app")
+  ) {
     return PRODUCTION_APP_URL;
   }
   return raw;
@@ -745,6 +750,150 @@ Website URL: ${appUrl}
     }
   } catch (error: any) {
     console.error("[Mail] Failed to send venue owner welcome email:", error.message);
+    return { success: false, error: error.message };
+  }
+}
+
+export interface SendPasswordResetEmailParams {
+  userName: string;
+  email: string;
+  role?: string;
+  resetToken: string;
+  expiresMinutes?: number;
+}
+
+/**
+ * Send a secure password reset email containing a single-use token link.
+ */
+export async function sendPasswordResetEmail(params: SendPasswordResetEmailParams) {
+  const { userName, email, role = "USER", resetToken, expiresMinutes = 30 } = params;
+
+  const appUrl = getAppBaseUrl();
+  const resetUrl = `${appUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;
+  const loginUrl = role === "ADMIN" ? `${appUrl}/admin/login` : `${appUrl}/login`;
+
+  const fromEmail =
+    process.env.SMTP_FROM ||
+    (process.env.SMTP_USER
+      ? `"Venuza Security" <${process.env.SMTP_USER}>`
+      : `"Venuza Security" <noreply@venuza.in>`);
+
+  const subject = "🔐 Reset Your Venuza Password";
+
+  const htmlContent = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset Your Venuza Password</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 20px; }
+    .container { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06); border: 1px solid #e2e8f0; }
+    .header { background: linear-gradient(135deg, #58123F 0%, #9d174d 60%, #e11d48 100%); color: #ffffff; padding: 32px 24px; text-align: center; }
+    .header h1 { margin: 0 0 6px 0; font-size: 24px; font-weight: 800; }
+    .header p { margin: 0; font-size: 13.5px; color: #fde68a; font-weight: 600; }
+    .content { padding: 32px 26px; }
+    .greeting { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 12px; }
+    .intro { font-size: 15px; line-height: 1.6; color: #475569; margin-bottom: 22px; }
+    .btn-container { text-align: center; margin: 28px 0; }
+    .btn-reset { display: inline-block; background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); color: #ffffff !important; text-decoration: none; font-size: 15px; font-weight: 700; padding: 14px 34px; border-radius: 12px; box-shadow: 0 6px 16px rgba(225, 29, 72, 0.28); }
+    .notice { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 14px 16px; font-size: 13px; color: #92400e; line-height: 1.5; margin-bottom: 20px; }
+    .fallback { font-size: 12px; color: #64748b; word-break: break-all; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+    .fallback a { color: #e11d48; text-decoration: none; }
+    .footer { background: #f1f5f9; padding: 18px 24px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; }
+    .footer a { color: #e11d48; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="cid:venuza-logo" alt="Venuza" width="58" height="58" style="display: block; margin: 0 auto 12px auto; width: 58px; height: 58px; object-fit: contain; border-radius: 14px; background: #FDF9F0; padding: 6px;" />
+      <h1>Password Reset Request</h1>
+      <p>Venuza Account Security</p>
+    </div>
+
+    <div class="content">
+      <div class="greeting">Hello ${userName || "there"},</div>
+      <p class="intro">
+        We received a request to reset the password for your Venuza account (<strong>${email}</strong>). Click the button below to choose a new password:
+      </p>
+
+      <div class="btn-container">
+        <a href="${resetUrl}" class="btn-reset" target="_blank">Reset My Password →</a>
+      </div>
+
+      <div class="notice">
+        ⏳ <strong>Important:</strong> This reset link is valid for <strong>${expiresMinutes} minutes</strong> and can only be used once. If you did not request a password reset, you can safely ignore this email—your password will remain unchanged.
+      </div>
+
+      <div class="fallback">
+        If the button does not work, copy and paste this link into your browser:<br />
+        <a href="${resetUrl}" target="_blank">${resetUrl}</a>
+      </div>
+
+      <p style="font-size: 13px; color: #64748b; margin-bottom: 0;">
+        After resetting your password, you can sign in anytime at <a href="${loginUrl}" style="color: #e11d48; font-weight: 600;">${loginUrl}</a>.
+      </p>
+    </div>
+
+    <div class="footer">
+      <p style="margin: 0 0 6px 0;">© ${new Date().getFullYear()} <a href="${appUrl}" target="_blank">Venuza</a>. All rights reserved.</p>
+      <p style="margin: 0;">Visit <a href="${appUrl}" target="_blank">${appUrl}</a></p>
+    </div>
+  </div>
+</body>
+</html>
+  `.trim();
+
+  const textContent = `
+Hello ${userName || "there"},
+
+We received a request to reset your Venuza account password (${email}).
+
+Reset your password using this link (expires in ${expiresMinutes} minutes):
+${resetUrl}
+
+If you did not request this, you can safely ignore this email and your password will remain unchanged.
+
+Sign in anytime at: ${loginUrl}
+Venuza Website: ${appUrl}
+  `.trim();
+
+  try {
+    const transporter = createTransporter();
+
+    if (transporter) {
+      const info = await transporter.sendMail({
+        from: fromEmail,
+        to: email,
+        subject,
+        text: textContent,
+        html: htmlContent,
+        attachments: getVenuzaLogoAttachments(),
+      });
+
+      console.log(`[Mail] Password reset email sent to ${email}. Message ID: ${info.messageId}`);
+      return { success: true, messageId: info.messageId };
+    } else {
+      console.log(`
+=================================================================================
+📧 [VENUZA PASSWORD RESET EMAIL - SIMULATED PREVIEW]
+---------------------------------------------------------------------------------
+To: ${email}
+Subject: ${subject}
+Reset Link: ${resetUrl}
+Expires in: ${expiresMinutes} minutes
+=================================================================================
+      `);
+      return {
+        success: true,
+        preview: true,
+        message: "Password reset email simulated (SMTP not configured)",
+      };
+    }
+  } catch (error: any) {
+    console.error("[Mail] Failed to send password reset email:", error.message);
     return { success: false, error: error.message };
   }
 }

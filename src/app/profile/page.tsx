@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { User, Phone, MapPin, Mail, ChevronRight, Heart, MessageSquareText, FileText } from "lucide-react";
 import ProfileClient from "./ProfileClient";
+import ChangePasswordForm from "@/components/auth/ChangePasswordForm";
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -178,6 +179,15 @@ export default async function ProfilePage() {
                   </button>
                 </div>
               </form>
+            </div>
+
+            {/* Change Password Section */}
+            <div className="mt-8">
+              <ChangePasswordForm
+                title="Password & Security"
+                subtitle="Change your Venuza account password anytime."
+                forgotHref="/forgot-password"
+              />
             </div>
 
             {/* My Enquiries in Customer Panel */}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Settings, Save, CheckCircle, Percent, Phone, Mail, MessageSquare, Globe } from "lucide-react";
+import ChangePasswordForm from "@/components/auth/ChangePasswordForm";
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Record<string, string>>({
@@ -167,6 +168,13 @@ export default function AdminSettingsPage() {
           </div>
         </form>
       </div>
+
+      {/* Admin Password Update */}
+      <ChangePasswordForm
+        title="Admin Password & Security"
+        subtitle="Change your administrator login password anytime."
+        forgotHref="/forgot-password?from=admin"
+      />
     </div>
   );
 }

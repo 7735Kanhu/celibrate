@@ -30,6 +30,17 @@ import {
 import MultiImageUpload, { VenueImageItem } from "@/components/ui/MultiImageUpload";
 import { sanitizeAmountInput } from "@/lib/utils";
 
+const VENUE_TYPES = [
+  "Kalyan Mandap",
+  "Banquet Hall",
+  "Hotel",
+  "Resort",
+  "Lawn",
+  "Convention Centre",
+  "Farmhouse",
+  "Restaurant",
+];
+
 const STANDARD_AMENITIES = [
   "Air Conditioning (AC)",
   "Power Backup / Generator",
@@ -671,13 +682,11 @@ export default function AdminVenuesPage() {
                       onChange={(e) => setNewVenue({ ...newVenue, type: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
                     >
-                      <option value="Kalyan Mandap">Kalyan Mandap</option>
-                      <option value="Banquet Hall">Banquet Hall</option>
-                      <option value="Hotel">Hotel</option>
-                      <option value="Resort">Resort</option>
-                      <option value="Lawn">Lawn</option>
-                      <option value="Convention Centre">Convention Centre</option>
-                      <option value="Farmhouse">Farmhouse</option>
+                      {VENUE_TYPES.map((vt) => (
+                        <option key={vt} value={vt}>
+                          {vt}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -917,13 +926,11 @@ export default function AdminVenuesPage() {
                       onChange={(e) => setEditVenue({ ...editVenue, type: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-brand-500 bg-white"
                     >
-                      <option value="Kalyan Mandap">Kalyan Mandap</option>
-                      <option value="Banquet Hall">Banquet Hall</option>
-                      <option value="Hotel">Hotel</option>
-                      <option value="Resort">Resort</option>
-                      <option value="Lawn">Lawn</option>
-                      <option value="Convention Centre">Convention Centre</option>
-                      <option value="Farmhouse">Farmhouse</option>
+                      {VENUE_TYPES.map((vt) => (
+                        <option key={vt} value={vt}>
+                          {vt}
+                        </option>
+                      ))}
                     </select>
                   </div>
 

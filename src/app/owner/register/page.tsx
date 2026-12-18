@@ -248,6 +248,8 @@ export default function OwnerRegisterPage() {
                     <option value="Resort">Resort</option>
                     <option value="Lawn">Lawn / Open Air Ground</option>
                     <option value="Convention Centre">Convention Centre</option>
+                    <option value="Farmhouse">Farmhouse</option>
+                    <option value="Restaurant">Restaurant</option>
                     <option value="Party Hall">Party Hall</option>
                   </select>
                 </div>

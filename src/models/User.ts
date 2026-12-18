@@ -29,6 +29,8 @@ export interface IUser {
   isActive: boolean;
   isVerified: boolean;
   prismaId?: string;
+  resetPasswordTokenHash?: string | null;
+  resetPasswordExpiresAt?: Date | null;
   ownerProfile?: IVenueOwnerProfile;
   createdAt: Date;
   updatedAt: Date;
@@ -72,6 +74,8 @@ const UserSchema = new Schema<IUser, IUserModel>(
     isActive: { type: Boolean, default: true },
     isVerified: { type: Boolean, default: true },
     prismaId: { type: String, index: true },
+    resetPasswordTokenHash: { type: String, default: null, index: true },
+    resetPasswordExpiresAt: { type: Date, default: null },
     ownerProfile: { type: VenueOwnerProfileSchema, default: null },
   },
   {
