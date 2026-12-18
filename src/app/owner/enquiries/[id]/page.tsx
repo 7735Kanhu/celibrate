@@ -122,7 +122,7 @@ export default function OwnerEnquiryDetailPage() {
         </div>
 
         {/* Quick Contact Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* <div className="flex flex-wrap items-center gap-2">
           <a
             href={`tel:${enquiry.customerPhone}`}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 font-medium text-xs shadow-sm transition-colors"
@@ -148,7 +148,7 @@ export default function OwnerEnquiryDetailPage() {
               View Booking ({enquiry.booking.bookingNumber})
             </Link>
           )}
-        </div>
+        </div> */}
       </div>
 
       {/* Admin Managed Notice Banner */}
@@ -373,15 +373,17 @@ export default function OwnerEnquiryDetailPage() {
             <div className="space-y-2.5 pt-3 border-t border-slate-100 text-xs">
               <div className="flex items-center gap-2 text-slate-600">
                 <Phone className="w-3.5 h-3.5 text-slate-400" />
-                <span className="font-medium">{enquiry.customerPhone}</span>
+                {/* <span className="font-medium">{enquiry.customerPhone}</span> */}
+                <span className="font-medium">XXXXXXXXXX</span>
               </div>
               <div className="flex items-center gap-2 text-slate-600 truncate">
                 <Mail className="w-3.5 h-3.5 text-slate-400" />
-                <span className="font-medium truncate">{enquiry.customerEmail}</span>
+                {/* <span className="font-medium truncate">{enquiry.customerEmail}</span> */}
+                <span className="font-medium truncate">XXXXXXXXXXXXXXXX</span>
               </div>
             </div>
 
-            <div className="pt-2 flex flex-col gap-2">
+            {/* <div className="pt-2 flex flex-col gap-2">
               <a
                 href={whatsappUrl}
                 target="_blank"
@@ -390,7 +392,7 @@ export default function OwnerEnquiryDetailPage() {
               >
                 <MessageCircle className="w-3.5 h-3.5 text-emerald-600" /> Send WhatsApp Message
               </a>
-            </div>
+            </div> */}
           </div>
 
           {/* Follow-Ups Card */}
