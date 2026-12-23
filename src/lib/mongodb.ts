@@ -22,63 +22,104 @@ if (!global.mongooseCache) {
 }
 
 /**
- * Connect to MongoDB with connection reuse and caching across serverless invocations.
+ * Connect to MongoDB with connection reuse, automatic reconnect after idle drops,
+ * and retry protection across serverless and long-lived server invocations.
  */
 export async function connectMongo(): Promise<typeof mongoose | null> {
+  const existingConn = cached.conn;
   if (
-    cached.conn &&
-    cached.conn.connection.readyState === 1 &&
-    cached.conn.connection.name === "celibrate"
+    existingConn &&
+    existingConn.connection.readyState === 1 &&
+    existingConn.connection.name === "celibrate"
   ) {
-    return cached.conn;
+    return existingConn;
   }
 
-  // If connected to another database like 'test', disconnect and reconnect to 'celibrate'
-  if (cached.conn && cached.conn.connection.name !== "celibrate") {
+  // Disconnect if attached to a different database (e.g. 'test')
+  if (existingConn && existingConn.connection.name !== "celibrate") {
     try {
-      await cached.conn.disconnect();
+      await existingConn.disconnect();
     } catch {}
+    cached.conn = null;
+    cached.promise = null;
+  } else if (existingConn && existingConn.connection.readyState !== 2) {
+    // readyState is 0 (disconnected) or 3 (disconnecting): clear the stale resolved promise
+    // so we open a fresh connection instead of reusing a dead one.
     cached.conn = null;
     cached.promise = null;
   }
 
-  if (!cached.promise) {
-    const opts: mongoose.ConnectOptions = {
-      bufferCommands: false,
-      serverSelectionTimeoutMS: 5000,
-      connectTimeoutMS: 5000,
-      socketTimeoutMS: 20000,
-      maxPoolSize: 15,
-      minPoolSize: 2,
-      maxIdleTimeMS: 60000,
-      autoIndex: process.env.NODE_ENV !== "production",
-      dbName: "celibrate",
-    };
+  const openFreshConnection = async (): Promise<typeof mongoose | null> => {
+    if (!cached.promise) {
+      const opts: mongoose.ConnectOptions = {
+        bufferCommands: true,
+        serverSelectionTimeoutMS: 15000,
+        connectTimeoutMS: 15000,
+        socketTimeoutMS: 45000,
+        heartbeatFrequencyMS: 10000,
+        maxPoolSize: 10,
+        minPoolSize: 0,
+        maxIdleTimeMS: 180000,
+        autoIndex: process.env.NODE_ENV !== "production",
+        dbName: "celibrate",
+      };
 
-    cached.promise = mongoose
-      .connect(MONGODB_URI, opts)
-      .then((m) => {
-        const maskedUri = MONGODB_URI.includes("@")
-          ? MONGODB_URI.replace(/:([^:@]+)@/, ":****@")
-          : MONGODB_URI;
-        console.log(`[MongoDB] Connected successfully to ${maskedUri} (Database: ${m.connection.name})`);
-        return m;
-      })
-      .catch((err) => {
-        console.warn(`[MongoDB] Connection failed: ${err.message}`);
-        cached.promise = null;
-        return null;
-      });
-  }
+      const connEvents = mongoose.connection as any;
+      if (!connEvents.__venuzaListenersAttached) {
+        connEvents.__venuzaListenersAttached = true;
+        mongoose.connection.on("disconnected", () => {
+          cached.conn = null;
+          cached.promise = null;
+        });
+        mongoose.connection.on("error", () => {
+          cached.conn = null;
+          cached.promise = null;
+        });
+      }
 
-  try {
-    cached.conn = await cached.promise;
-    return cached.conn;
-  } catch (err: any) {
-    console.warn(`[MongoDB] Failed to resolve connection: ${err.message}`);
-    cached.promise = null;
-    return null;
+      cached.promise = mongoose
+        .connect(MONGODB_URI, opts)
+        .then((m) => {
+          if (m.connection.readyState !== 1) {
+            cached.promise = null;
+            return null;
+          }
+          const maskedUri = MONGODB_URI.includes("@")
+            ? MONGODB_URI.replace(/:([^:@]+)@/, ":****@")
+            : MONGODB_URI;
+          console.log(`[MongoDB] Connected successfully to ${maskedUri} (Database: ${m.connection.name})`);
+          return m;
+        })
+        .catch((err) => {
+          console.warn(`[MongoDB] Connection failed: ${err.message}`);
+          cached.promise = null;
+          return null;
+        });
+    }
+
+    try {
+      const resolved = await cached.promise;
+      if (resolved && resolved.connection.readyState === 1 && resolved.connection.name === "celibrate") {
+        cached.conn = resolved;
+        return resolved;
+      }
+      cached.conn = null;
+      cached.promise = null;
+      return null;
+    } catch (err: any) {
+      console.warn(`[MongoDB] Failed to resolve connection: ${err.message}`);
+      cached.conn = null;
+      cached.promise = null;
+      return null;
+    }
+  };
+
+  let conn = await openFreshConnection();
+  if (!conn) {
+    // Retry once automatically in case MongoDB Atlas woke from idle or dropped a socket
+    conn = await openFreshConnection();
   }
+  return conn;
 }
 
 /**
