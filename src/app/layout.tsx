@@ -5,6 +5,7 @@ import "./globals.css";
 import Header from "@/components/layout/Header";
 import AppChrome from "@/components/layout/AppChrome";
 import NavigationProgress from "@/components/ui/NavigationProgress";
+import VisitorTracker from "@/components/analytics/VisitorTracker";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -30,6 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable} font-sans min-h-screen flex flex-col bg-lightBg text-gray-900`}>
+        <VisitorTracker />
         <NavigationProgress />
         <AppChrome
           header={

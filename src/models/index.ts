@@ -16,3 +16,4 @@ export * from "./BlogPost";
 export * from "./ContactMessage";
 export * from "./Commission";
 export * from "./Event";
+export * from "./VisitorLog";

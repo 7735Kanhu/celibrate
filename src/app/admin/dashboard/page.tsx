@@ -33,6 +33,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import VisitorWorldMap from "@/components/admin/VisitorWorldMap";
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState<any>(null);
@@ -377,6 +378,9 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Visitor IP City Geolocation, World Map & Device Access Breakdown */}
+      <VisitorWorldMap analytics={data?.visitorAnalytics} />
     </div>
   );
 }
